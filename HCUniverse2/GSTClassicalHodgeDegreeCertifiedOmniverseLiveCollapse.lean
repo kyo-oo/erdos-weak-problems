@@ -177,7 +177,11 @@ theorem omniverseLiveCollapseCycle_spec
       (∑ j ∈ ((classicalHodgeBasis V H (p + 1)).repr alpha).support,
         ((classicalHodgeBasis V H (p + 1)).repr alpha j) •
           (classicalHodgeBasis V H (p + 1) j).1) = alpha.1 :=
-    (hodgeClass_eq_support_sum alpha).symm
+    (Finset.sum_coe_sort
+      (s := ((classicalHodgeBasis V H (p + 1)).repr alpha).support)
+      (f := fun j => ((classicalHodgeBasis V H (p + 1)).repr alpha j) •
+        (classicalHodgeBasis V H (p + 1) j).1)).symm.trans
+      (hodgeClass_eq_support_sum alpha).symm
   rw [← hval]
   apply Finset.sum_congr rfl
   intro j hj

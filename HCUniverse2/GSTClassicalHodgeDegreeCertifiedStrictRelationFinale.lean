@@ -122,7 +122,8 @@ theorem pushPull_source_action_of_related
   have hpush :
       BettiRelated H.analytification K (2 * p)
         S.hodge.1 ((RightFiniteBettiTrace.pushPull H.analytification K (2 * p) T) S.hodge.1) := by
-    simpa [alpha] using T.pushPull_related_of_transferable alpha
+    simpa [alpha] using RightFiniteBettiTrace.pushPull_related_of_transferable
+      H.analytification K (2 * p) T alpha
   have huniq := related_target_unique
     H.analytification K (2 * p) T.rightPullback_injective hpush hrel
   exact huniq

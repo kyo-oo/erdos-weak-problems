@@ -191,16 +191,15 @@ noncomputable def PositiveWeightSeparatorSeed.localSeed
     P.degreeTrace.separator_successor_nativeHodgeSeed
       G P.prevWeight P.sourcePoint P.source_live P.successor_exact
   have hAlg0 : S0.hodge ∈ AlgebraicHodgeSubspace V H (P.prevWeight + 1) := by
+    rw [mem_AlgebraicHodgeSubspace_iff]
     rw [← smoothProjective_cycleClass_range_eq_atomic_span V H (P.prevWeight + 1)]
     exact ⟨S0.cycle, S0.class_eq⟩
-  let a : ClassicalHodgeFiber V H M.weight :=
-    P.weight_eq.symm ▸ S0.hodge
-  have ha0 : a ≠ 0 := by
-    subst P.weight_eq
-    exact S0.hodge_ne_zero
-  have haAlg : a ∈ AlgebraicHodgeSubspace V H M.weight := by
-    subst P.weight_eq
-    exact hAlg0
+  have key : ∀ q : Nat, P.prevWeight + 1 = q → ∃ b : ClassicalHodgeFiber V H q,
+      b ≠ 0 ∧ b ∈ AlgebraicHodgeSubspace V H q := by
+    intro q hq
+    subst hq
+    exact ⟨S0.hodge, S0.hodge_ne_zero, hAlg0⟩
+  obtain ⟨a, ha0, haAlg⟩ := key M.weight P.weight_eq.symm
   exact localSeedOfNonzeroAlgebraic G M a haAlg ha0
 
 /-- **POSITIVE-WEIGHT MINIMAL-GHOST EXTINCTION.**

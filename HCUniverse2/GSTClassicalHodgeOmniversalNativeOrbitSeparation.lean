@@ -294,7 +294,7 @@ theorem nativeCycle_of_geometricGSTPlaneCompleteness
     ∃ Z : codimensionCycles V.X q, H.cycleClass q Z = alpha := by
   have hle := hodge_of_geometricGSTPlaneCompleteness G hplane q
   obtain ⟨Z, hZ⟩ := LinearMap.mem_range.mp
-    ((Submodule.le_def.mp hle) halpha)
+    (hle halpha)
   exact ⟨Z, hZ⟩
 
 #check GeometricGSTPlaneCompleteness

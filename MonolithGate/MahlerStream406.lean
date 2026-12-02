@@ -121,8 +121,8 @@ theorem rider_head_unique (a a' u s : Nat) (hs2 : 2 ≤ s)
     rw [h3] at hle
     exact hle
   rcases Nat.le_total a a' with hle | hge
-  · have hd : (3:ℤ)^(s+1) ∣ D a' u s - D a u s := h2.sub h1
-    have hEq : D a' u s - D a u s = ((2 * (a' - a) : ℕ) : ℤ) := by
+  · have hd : (3:ℤ)^(s+1) ∣ D a u s - D a' u s := h1.sub h2
+    have hEq : D a u s - D a' u s = ((2 * (a' - a) : ℕ) : ℤ) := by
       unfold D
       have hbase : ((2 * (a' - a) : ℕ) : ℤ) = 2 * ((a':ℤ) - (a:ℤ)) := by
         push_cast [Int.ofNat_sub hle]
@@ -136,11 +136,11 @@ theorem rider_head_unique (a a' u s : Nat) (hs2 : 2 ≤ s)
     have hz : 2 * (a' - a) = 0 :=
       MahlerRider406.nat_eq_zero_of_dvd_of_lt hnat hlt
     omega
-  · have hd : (3:ℤ)^(s+1) ∣ D a u s - D a' u s := h1.sub h2
-    have hEq : D a u s - D a' u s = ((2 * (a - a') : ℕ) : ℤ) := by
+  · have hd : (3:ℤ)^(s+1) ∣ D a' u s - D a u s := h2.sub h1
+    have hEq : D a' u s - D a u s = ((2 * (a - a') : ℕ) : ℤ) := by
       unfold D
       have hbase : ((2 * (a - a') : ℕ) : ℤ) = 2 * ((a:ℤ) - (a':ℤ)) := by
-        push_cast [Int.ofNat_sub (Nat.le_of_lt hge)]
+        push_cast [Int.ofNat_sub hge]
         ring
       rw [hbase]
       ring
@@ -174,9 +174,9 @@ core is a rider: lock → exact diagonal (the green diagonal-chain law)
 → divisibility at every depth (the green global pin). -/
 theorem relative_lock_to_riderGE (u : Nat) (hu : ¬ 3 ∣ u)
     (hlock : GSTWorldtraceMahler.RelativeLock u) :
-    RiderGE GSTWorldtraceMahler.worldtraceHead u u := by
+    RiderGE (GSTWorldtraceMahler.worldtraceHead u) u := by
   have hW : ∀ q : Nat, ∃ S : Nat, ∀ s : Nat, S ≤ s →
-      (3:ℤ)^(s+q) ∣ W GSTWorldtraceMahler.worldtraceHead u u s := by
+      (3:ℤ)^(s+q) ∣ W (GSTWorldtraceMahler.worldtraceHead u) u s := by
     intro q
     obtain ⟨S, hS⟩ := hlock q
     refine ⟨S, fun s hs => ?_⟩
@@ -187,8 +187,8 @@ theorem relative_lock_to_riderGE (u : Nat) (hu : ¬ 3 ∣ u)
     exact h1
   obtain ⟨S₀, hS₀⟩ :=
     MahlerDiagonal406.diagonal_chain_of_lock
-      GSTWorldtraceMahler.worldtraceHead u u hu hW
-  exact MahlerRider406.rider_global_pin GSTWorldtraceMahler.worldtraceHead u u
+      (GSTWorldtraceMahler.worldtraceHead u) u hu hW
+  exact MahlerRider406.rider_global_pin (GSTWorldtraceMahler.worldtraceHead u) u
     ⟨S₀, fun s hs => (hS₀ s hs).1⟩
 
 /-! ## §5 THE THREE-HEAD SOCKET — hypothesis to theorem, three heads -/
@@ -199,7 +199,7 @@ residual as a THEOREM. -/
 theorem the_last_hypothesis_of_compression_and_three_heads
     (HC : GSTWorldtraceMahler.WorldtraceScaledCompression)
     (H3 : ∀ u : Nat, ¬ 3 ∣ u → u % 3 = 1 →
-      ¬ RiderGE GSTWorldtraceMahler.worldtraceHead u u) :
+      ¬ RiderGE (GSTWorldtraceMahler.worldtraceHead u) u) :
     ¬ ∃ K : Nat, 8 ≤ K ∧ GSTClimbInfiniteFamily.CantorianPower K := by
   rintro ⟨K, hK8, hC⟩
   by_cases h500 : K ≤ 500
@@ -229,14 +229,14 @@ theorem the_last_hypothesis_of_compression_and_three_heads
 the new socket's arithmetic input is strictly weaker than MahlerSharp. -/
 theorem three_heads_of_mahler_sharp (H : GSTWorldtraceMahler.MahlerSharp) :
     ∀ u : Nat, ¬ 3 ∣ u → u % 3 = 1 →
-      ¬ RiderGE GSTWorldtraceMahler.worldtraceHead u u := by
+      ¬ RiderGE (GSTWorldtraceMahler.worldtraceHead u) u := by
   intro u hu _ hrge
   have hadm := GSTWorldtraceMahler.worldtraceHead_admissible u hu
   obtain ⟨S₀, hS₀⟩ := MahlerRider406.chain_of_riderGE
-    GSTWorldtraceMahler.worldtraceHead u u hu hrge
+    (GSTWorldtraceMahler.worldtraceHead u) u hu hrge
   exact H ⟨GSTWorldtraceMahler.worldtraceHead u, u, hadm, hu,
     MahlerDiagonal406.lock_of_diagonal_chain
-      GSTWorldtraceMahler.worldtraceHead u u ⟨S₀, fun s hs => (hS₀ s hs).1⟩⟩
+      (GSTWorldtraceMahler.worldtraceHead u) u ⟨S₀, fun s hs => (hS₀ s hs).1⟩⟩
 
 /-- The Mahler theory route recovered through the three-head socket —
 the corridor parity check against the green S104 crown. -/

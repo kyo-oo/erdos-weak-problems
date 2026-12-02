@@ -129,8 +129,8 @@ theorem canonicalWindow_has_ncohomology_packet
         (basis i).1 i =
           GSTNCohomology.towerWindow R
             ((liveSupportNShape alpha).channel i) 1 := by
-  simpa [canonicalWindow_rank_eq_ncohomology_holes alpha] using
-    (liveSupport_ncohomology_rank R alpha)
+  rw [canonicalWindow_rank_eq_ncohomology_holes alpha]
+  exact liveSupport_ncohomology_rank R alpha
 
 /-- **CANONICAL-SUPPORT SPECTRAL COLLAPSE.**
 No finite support cover is supplied.  It is derived from `alpha` itself.
