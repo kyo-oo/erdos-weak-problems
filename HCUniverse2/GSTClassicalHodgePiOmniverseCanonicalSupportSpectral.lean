@@ -129,7 +129,9 @@ theorem canonicalWindow_has_ncohomology_packet
         (basis i).1 i =
           GSTNCohomology.towerWindow R
             ((liveSupportNShape alpha).channel i) 1 := by
-  rw [canonicalWindow_rank_eq_ncohomology_holes alpha]
+  -- the window rank equality is rfl, so the two packaged statements are
+  -- definitionally equal; the dependent binder blocks `rw`, but `exact`
+  -- typechecks directly.
   exact liveSupport_ncohomology_rank R alpha
 
 /-- **CANONICAL-SUPPORT SPECTRAL COLLAPSE.**

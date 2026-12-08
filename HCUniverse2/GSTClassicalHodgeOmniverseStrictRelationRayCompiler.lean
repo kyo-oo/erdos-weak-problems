@@ -74,8 +74,9 @@ theorem pushPull_eq_of_related
     (T : RightFiniteBettiTrace H.analytification K (2 * p))
     {alpha beta : RationalSingularCohomology H.analytification (2 * p)}
     (hrel : BettiRelated H.analytification K (2 * p) alpha beta) :
-    T.pushPull alpha = beta :=
-  T.pushPull_eq_of_bettiRelated hrel
+    (RightFiniteBettiTrace.pushPull H.analytification K (2 * p) T) alpha =
+      beta :=
+  pushPull_eq_of_bettiRelated H.analytification K (2 * p) T hrel
 
 /-- The genuine geometric packet required for ONE primitive GST causal edge.
 
@@ -99,7 +100,8 @@ value. -/
 theorem pushPull_source_eq_target
     {u v : HodgeBranchNode (V := V) (H := H) (p := p)}
     (R : StrictRelationEdgePacket u v) :
-    R.trace.pushPull u.state.1 = v.state.1 :=
+    (RightFiniteBettiTrace.pushPull H.analytification R.correspondence
+      (2 * p) R.trace) u.state.1 = v.state.1 :=
   pushPull_eq_of_related R.correspondence R.trace R.related
 
 /-- Compile one raw geometric relation into the already-established genuine
@@ -116,7 +118,9 @@ theorem expression_materializes
     (R : StrictRelationEdgePacket u v) :
     ExprMaterializesBranch R.expression u v := by
   unfold ExprMaterializesBranch
-  change v.state.1 = R.trace.pushPull u.state.1
+  change v.state.1 =
+    (RightFiniteBettiTrace.pushPull H.analytification R.correspondence
+      (2 * p) R.trace) u.state.1
   exact R.pushPull_source_eq_target.symm
 
 end StrictRelationEdgePacket
@@ -182,8 +186,9 @@ theorem reachable_preserves_algebraic_of_strictRelations
       (hodgeBranchGraph (V := V) (H := H) (p := p)) u v) :
     AlgebraicBranchNode (V := V) (H := H) (p := p) v := by
   rcases hreach with ⟨gamma⟩
-  exact gamma.preserves
-    (primitive_event_algebraic_of_strictRelations C) hu
+  exact OmniversalGraph.Path.preserves
+    (hodgeBranchGraph (V := V) (H := H) (p := p))
+    (primitive_event_algebraic_of_strictRelations C) gamma hu
 
 #check pushPull_eq_of_related
 #check StrictRelationEdgePacket
