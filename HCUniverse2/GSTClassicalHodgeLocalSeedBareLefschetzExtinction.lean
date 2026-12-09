@@ -199,7 +199,14 @@ noncomputable def PositiveWeightSeparatorSeed.localSeed
     intro q hq
     subst hq
     exact ⟨S0.hodge, S0.hodge_ne_zero, hAlg0⟩
-  obtain ⟨a, ha0, haAlg⟩ := key M.weight P.weight_eq.symm
+  -- the algebraic-source existence is Prop-level and the seed goal is a
+  -- Type: extract the witness with Classical.choose (in-file idiom of
+  -- localSeedOfNonzeroAlgebraic, line 154).
+  have hEx := key M.weight P.weight_eq.symm
+  let a := Classical.choose hEx
+  have ha0 : a ≠ 0 := (Classical.choose_spec hEx).1
+  have haAlg : a ∈ AlgebraicHodgeSubspace V H M.weight :=
+    (Classical.choose_spec hEx).2
   exact localSeedOfNonzeroAlgebraic G M a haAlg ha0
 
 /-- **POSITIVE-WEIGHT MINIMAL-GHOST EXTINCTION.**

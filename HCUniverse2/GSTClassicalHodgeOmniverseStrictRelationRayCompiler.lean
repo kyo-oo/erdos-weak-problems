@@ -76,7 +76,8 @@ theorem pushPull_eq_of_related
     (hrel : BettiRelated H.analytification K (2 * p) alpha beta) :
     (RightFiniteBettiTrace.pushPull H.analytification K (2 * p) T) alpha =
       beta :=
-  pushPull_eq_of_bettiRelated H.analytification K (2 * p) T hrel
+  RightFiniteBettiTrace.pushPull_eq_of_bettiRelated
+    H.analytification K (2 * p) T hrel
 
 /-- The genuine geometric packet required for ONE primitive GST causal edge.
 

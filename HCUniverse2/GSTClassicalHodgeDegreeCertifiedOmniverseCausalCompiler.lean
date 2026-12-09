@@ -141,7 +141,13 @@ noncomputable def degreeCertifiedProgramOfPrimitiveCompiler
   have hev : HodgeBranchEvent u v := by
     simpa [u, v, S] using
       degreeCertified_causal_event_to_target G D p x hlive hExact j
-  obtain ⟨E, hE⟩ := C hev
+  -- the compiler promise is a Prop-level existence; the program goal is a
+  -- Type, so the witness must be extracted with Classical.choose (same
+  -- idiom as localSeedOfNonzeroAlgebraic in LocalSeedBareLefschetzExtinction).
+  have hEx : ∃ E : RealizedCorrespondenceExpr V H (p + 1),
+      ExprMaterializesBranch E u v := C hev
+  let E := Classical.choose hEx
+  have hE : ExprMaterializesBranch E u v := Classical.choose_spec hEx
   have haction :
       E.cohomologyOperator S.hodge.1 =
         (classicalHodgeBasis V H (p + 1)).repr S.hodge S.sourceIndex •
