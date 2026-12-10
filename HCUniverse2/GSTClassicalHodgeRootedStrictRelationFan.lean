@@ -56,6 +56,11 @@ open GSTClassicalHodgePiOmniverseBranchSynthesis
 open GSTClassicalHodgeOmniverseStrictRelationRayCompiler
 open GSTClassicalHodgeGSTDegreeCertifiedSource
 open GSTGraphV2OmniversalCore
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeHeightOneProjectiveRelevance
+open GSTClassicalHodgePrincipalCutSuccessorOperator
+open GSTClassicalHodgeSeparatorRelativeCoheightOne
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -103,7 +108,7 @@ this structure carries strict geometry ONLY on the finitely many edges actually
 used by one selected path. -/
 inductive StrictRelationRay :
     HodgeBranchNode (V := V) (H := H) (p := p) →
-      HodgeBranchNode (V := V) (H := H) (p := p) → Type
+      HodgeBranchNode (V := V) (H := H) (p := p) → Type 1
   | nil (u) : StrictRelationRay u u
   | cons {u v w}
       (event : HodgeBranchEvent u v)
@@ -247,14 +252,14 @@ abbrev DegreeCertifiedRootedStrictRelationFan
     (G : GSTClassicalHodgeGeometricCycleClassSpine.GeometricCycleClassSpine V H)
     (D : GSTClassicalHodgeProjectiveDegreeTrace.ProjectiveDegreeTraceSemantics V H)
     (q : Nat)
-    (x : GSTGeometricRealizationStage2D.CodimensionPoint V.X q)
-    (hlive : GSTClassicalHodgeSingleExactSuccessorSurvival.ProjectivelyLiveSource
+    (x : CodimensionPoint V.X q)
+    (hlive : ProjectivelyLiveSource
       V.projective.n (V.projective.immersion x.1))
     (hExact :
       Order.coheight
-        (GSTClassicalHodgePrincipalCutSuccessorOperator.ambientSuccessorPoint
+        (ambientSuccessorPoint
           V x.1
-          (GSTClassicalHodgePointClosureRelativeCut.relativeHeightOneSeparatorSuccessor
+          (relativeHeightOneSeparatorSuccessor
             V x.1 hlive)) = q + 1) :=
   RootedStrictRelationFan
     (degreeCertifiedSuccessorSeed G D q x hlive hExact)
@@ -265,14 +270,14 @@ theorem hodge_weight_of_degreeCertifiedRootedFan
     (G : GSTClassicalHodgeGeometricCycleClassSpine.GeometricCycleClassSpine V H)
     (D : GSTClassicalHodgeProjectiveDegreeTrace.ProjectiveDegreeTraceSemantics V H)
     (q : Nat)
-    (x : GSTGeometricRealizationStage2D.CodimensionPoint V.X q)
-    (hlive : GSTClassicalHodgeSingleExactSuccessorSurvival.ProjectivelyLiveSource
+    (x : CodimensionPoint V.X q)
+    (hlive : ProjectivelyLiveSource
       V.projective.n (V.projective.immersion x.1))
     (hExact :
       Order.coheight
-        (GSTClassicalHodgePrincipalCutSuccessorOperator.ambientSuccessorPoint
+        (ambientSuccessorPoint
           V x.1
-          (GSTClassicalHodgePointClosureRelativeCut.relativeHeightOneSeparatorSuccessor
+          (relativeHeightOneSeparatorSuccessor
             V x.1 hlive)) = q + 1)
     (F : DegreeCertifiedRootedStrictRelationFan G D q x hlive hExact) :
     rationalHodgeSubspace (H.hodgeBigrading (q + 1)) ≤

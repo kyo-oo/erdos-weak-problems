@@ -65,6 +65,13 @@ open GSTClassicalHodgeRealizedClosedCorrespondenceAlgebra
 open GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra
 open GSTClassicalHodgeAmbientCorrespondenceKernelAction
 open GSTClassicalHodgeThreeUniverseSeedIdentification
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeAmbientIntersectionFromPrimitives
+open GSTClassicalHodgeFiberedTransferCompletion
+open GSTClassicalHodgeTransferSeedUniverse
+open GSTClassicalHodgeNativeCycleCosmicShadow
+open GSTClassicalHodgeNativeTransferAddressIdentification
+open GSTTransferBridgeV2
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -125,19 +132,15 @@ theorem degreeCertified_source_threeUniverse_identity
     let y : CodimensionPoint V.X (p + 1) :=
       ⟨ambientSuccessorPoint V x.1
           (relativeHeightOneSeparatorSuccessor V x.1 hlive), hExact⟩
-    GSTClassicalHodgeFiberedTransferCompletion.forgetMultiplicityToGST
-        (GSTClassicalHodgeFiberedTransferCompletion.fiberedSheetGenerator
-          V H ⟨p + 1, S.sourceIndex⟩) =
-      GSTClassicalHodgeNativeTransferAddressIdentification.pureWeightToUniversalAddress
-        (GSTClassicalHodgeNativeCycleCosmicShadow.nativeCycleCosmicShadow
-          V (p + 1)
+    forgetMultiplicityToGST
+        (fiberedSheetGenerator V H ⟨p + 1, S.sourceIndex⟩) =
+      pureWeightToUniversalAddress
+        (nativeCycleCosmicShadow V (p + 1)
           (codimensionPointCycle V.X (p + 1) y))
-    ∧ GSTClassicalHodgeNativeTransferAddressIdentification.pureWeightToUniversalAddress
-        (GSTClassicalHodgeNativeCycleCosmicShadow.nativeCycleCosmicShadow
-          V (p + 1)
+    ∧ pureWeightToUniversalAddress
+        (nativeCycleCosmicShadow V (p + 1)
           (codimensionPointCycle V.X (p + 1) y)) =
-      GSTTransferBridgeV2.rationalizeCompactAddress
-        (GSTClassicalHodgeTransferSeedUniverse.compactClMono (p + 1)) := by
+      rationalizeCompactAddress (compactClMono (p + 1)) := by
   dsimp
   exact classicalSheet_eq_nativePoint_eq_transfer
     V H (p + 1)

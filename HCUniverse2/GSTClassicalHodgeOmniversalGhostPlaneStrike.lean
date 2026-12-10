@@ -46,6 +46,7 @@ open GSTClassicalHodgeSynchronizedDefectOrbit
 open GSTClassicalHodgeOmniversalSeparatorGhostCrown
 open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgeOmniverseStrictRelationRayCompiler
+open GSTGraphV2OmniversalCore
 open GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra
 
 variable {V : SmoothProjectiveComplexScheme}

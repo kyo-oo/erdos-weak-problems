@@ -74,7 +74,7 @@ theorem separatorSuccessorAmbientExact_of_ground
       (ambientSuccessorPoint V x.1
         (relativeHeightOneSeparatorSuccessor V x.1 hlive)) = 0 + 1 := by
   exact
-    relativeSuccessorAmbientExact_of_coheight_zero V x
+    relativeSuccessorAmbientExact_of_coheight_zero x
       (relativeHeightOneSeparatorSuccessor V x.1 hlive)
       (relativeHeightOneSeparatorSuccessor_mem_finset V x.1 hlive)
 

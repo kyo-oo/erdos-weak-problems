@@ -1,5 +1,6 @@
 import HCUniverse2.GSTClassicalHodgeLocalSeedBareLefschetzExtinction
 import HCUniverse2.GSTClassicalHodgeLimitlessSpinePropagation
+import HCUniverse2.GSTClassicalHodgeSingleSheetCrown
 
 /-!
 # GST CLASSICAL HODGE — BARE LEFSCHETZ SPINE FINALE
@@ -56,6 +57,7 @@ open GSTClassicalHodgeNativeGeneratorNaturality
 open GSTClassicalHodgeUniversalTwoSlotNativeClosure
 open GSTClassicalHodgeLocalSeedBareLefschetzExtinction
 open GSTClassicalHodgeLimitlessSpinePropagation
+open GSTClassicalHodgeSingleSheetCrown
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
