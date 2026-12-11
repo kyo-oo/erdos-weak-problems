@@ -53,6 +53,7 @@ open GSTClassicalHodgeOmniversalSeparatorGhostCrown
 open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgeOmniverseStrictRelationRayCompiler
 open GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra
+open GSTGraphV2OmniversalCore
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

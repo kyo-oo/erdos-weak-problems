@@ -48,9 +48,9 @@ open GSTClassicalHodgeUniversalTwoSlotNativeClosure
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
 
+attribute [local instance] specializationOrder in
 /-- A generic point of an irreducible component is maximal in the
 specialization order of a T0 sober space. -/
-attribute [local instance] specializationOrder in
 theorem genericPointOfComponent_isMax
     {X : Type*} [TopologicalSpace X] [T0Space X] [QuasiSober X]
     (C : irreducibleComponents X) :
@@ -67,7 +67,7 @@ theorem genericPointOfComponent_isMax
   have hyIrred : IsIrreducible (closure ({y} : Set X)) :=
     isIrreducible_singleton.closure
   have hyleC : closure ({y} : Set X) ⊆ C.1 := by
-    exact C.2.2 (closure ({y} : Set X)) hyIrred hCg_le
+    exact C.2.2 hyIrred hCg_le
   have hEq : closure ({y} : Set X) = C.1 :=
     Set.Subset.antisymm hyleC hCg_le
   have hyGen : IsGenericPoint y C.1 := hEq
@@ -133,16 +133,25 @@ noncomputable def zeroWeightLocalSeed
     (hM : M.weight = 0) :
     MinimalGhostLocalSeed G M := by
   let S0 := zeroWeightNativeHodgeSeed G D
-  have hAlg0 : S0.hodge ∈ AlgebraicHodgeSubspace V H 0 := by
+  have hAlg0 : S0.hodge ∈
+      GSTClassicalHodgeRankFreeArsenalIrreducibility.AlgebraicHodgeSubspace V H 0 := by
+    rw [GSTClassicalHodgeRankFreeArsenalIrreducibility.mem_AlgebraicHodgeSubspace_iff]
     rw [← GSTClassicalHodgeAtomicSpan.smoothProjective_cycleClass_range_eq_atomic_span V H 0]
     exact ⟨S0.cycle, S0.class_eq⟩
-  let a : ClassicalHodgeFiber V H M.weight := hM.symm ▸ S0.hodge
-  have ha0 : a ≠ 0 := by
-    subst hM
-    exact S0.hodge_ne_zero
-  have haAlg : a ∈ AlgebraicHodgeSubspace V H M.weight := by
-    subst hM
-    exact hAlg0
+  have key : ∀ q : Nat, 0 = q → ∃ b : ClassicalHodgeFiber V H q,
+      b ≠ 0 ∧ b ∈
+        GSTClassicalHodgeRankFreeArsenalIrreducibility.AlgebraicHodgeSubspace V H q := by
+    intro q hq
+    subst hq
+    exact ⟨S0.hodge, S0.hodge_ne_zero, hAlg0⟩
+  -- the weight-zero source is Prop-level and the seed goal is a Type: extract
+  -- with Classical.choose (green idiom of PositiveWeightSeparatorSeed.localSeed)
+  have hEx := key M.weight hM.symm
+  let a := Classical.choose hEx
+  have ha0 : a ≠ 0 := (Classical.choose_spec hEx).1
+  have haAlg : a ∈
+      GSTClassicalHodgeRankFreeArsenalIrreducibility.AlgebraicHodgeSubspace V H M.weight :=
+    (Classical.choose_spec hEx).2
   exact localSeedOfNonzeroAlgebraic G M a haAlg ha0
 
 /-- **WEIGHT-ZERO MINIMAL-GHOST EXTINCTION.**

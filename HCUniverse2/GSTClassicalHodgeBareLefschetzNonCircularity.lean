@@ -123,7 +123,7 @@ theorem targetBasis_algebraic_of_nativePointLifts
     mul_ne_zero twoSlot_forwardScalar_ne_zero hi
   have hscaled :=
     (pointCycleClassSpan p (H.cycleClass p)).smul_mem c⁻¹ himage
-  simpa [c, hc, smul_smul] using hscaled
+  simpa [smul_smul, inv_mul_cancel₀ hc] using hscaled
 
 /-- **BARE L² NATIVE NATURALITY = TARGET ALGEBRAICITY.**
 With one algebraic source carrying a nonzero source coordinate, native point

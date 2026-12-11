@@ -125,7 +125,9 @@ def toPath :
       StrictRelationRay u v →
       OmniversalGraph.Path
         (hodgeBranchGraph (V := V) (H := H) (p := p)) u v
-  | _, _, .nil u => OmniversalGraph.Path.nil u
+  | _, _, .nil u =>
+      OmniversalGraph.Path.nil
+        (G := hodgeBranchGraph (V := V) (H := H) (p := p)) u
   | _, _, .cons event _ tail =>
       OmniversalGraph.Path.cons event tail.toPath
 
@@ -234,11 +236,9 @@ theorem hodge_weight_of_rootedStrictRelationFan
       (classicalHodgeBasis V H p j).1 ∈
         LinearMap.range (H.cycleClass p) :=
     fun j => basis_mem_cycleClass_range_of_rootedFan S F j
-  rw [show alphaH =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr alphaH).support,
-        ((classicalHodgeBasis V H p).repr alphaH j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr alphaH]
+  have hexp := (classicalHodgeBasis V H p).sum_repr alphaH
+  have hval : alpha = alphaH.1 := rfl
+  rw [hval, hexp]
   simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
   apply Submodule.sum_mem
   intro j hj
