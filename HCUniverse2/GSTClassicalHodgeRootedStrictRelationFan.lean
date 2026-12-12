@@ -236,9 +236,13 @@ theorem hodge_weight_of_rootedStrictRelationFan
       (classicalHodgeBasis V H p j).1 ∈
         LinearMap.range (H.cycleClass p) :=
     fun j => basis_mem_cycleClass_range_of_rootedFan S F j
-  have hexp := (classicalHodgeBasis V H p).sum_repr alphaH
   have hval : alpha = alphaH.1 := rfl
-  rw [hval, hexp]
+  rw [show alpha =
+      ↑(∑ j ∈ ((classicalHodgeBasis V H p).repr alphaH).support,
+        ((classicalHodgeBasis V H p).repr alphaH j) •
+          classicalHodgeBasis V H p j) by
+    exact hval.trans (congrArg Subtype.val
+      ((classicalHodgeBasis V H p).sum_repr alphaH).symm]
   simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
   apply Submodule.sum_mem
   intro j hj

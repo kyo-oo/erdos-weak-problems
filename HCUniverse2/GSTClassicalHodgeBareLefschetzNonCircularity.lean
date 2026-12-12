@@ -121,9 +121,12 @@ theorem targetBasis_algebraic_of_nativePointLifts
     (forwardScalar sourceSlot targetSlot : ℚ) * hodgeCoordinate i a
   have hc : c ≠ 0 :=
     mul_ne_zero twoSlot_forwardScalar_ne_zero hi
+  have hmem : c • (classicalHodgeBasis V H p j).1 ∈
+      pointCycleClassSpan p (H.cycleClass p) := himage
   have hscaled :=
-    (pointCycleClassSpan p (H.cycleClass p)).smul_mem c⁻¹ himage
-  simpa [smul_smul, inv_mul_cancel₀ hc] using hscaled
+    (pointCycleClassSpan p (H.cycleClass p)).smul_mem c⁻¹ hmem
+  rw [smul_smul, inv_mul_cancel₀ hc, one_smul] at hscaled
+  exact hscaled
 
 /-- **BARE L² NATIVE NATURALITY = TARGET ALGEBRAICITY.**
 With one algebraic source carrying a nonzero source coordinate, native point

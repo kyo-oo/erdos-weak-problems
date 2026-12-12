@@ -54,6 +54,7 @@ open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgeOmniverseStrictRelationRayCompiler
 open GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra
 open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

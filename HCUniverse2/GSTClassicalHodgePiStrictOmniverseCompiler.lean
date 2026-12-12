@@ -72,6 +72,8 @@ open GSTClassicalHodgeTransferSeedUniverse
 open GSTClassicalHodgeNativeCycleCosmicShadow
 open GSTClassicalHodgeNativeTransferAddressIdentification
 open GSTTransferBridgeV2
+open GSTClassicalHodgeHeightOneProjectiveRelevance
+open GSTClassicalHodgePrincipalCutSuccessorOperator
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
