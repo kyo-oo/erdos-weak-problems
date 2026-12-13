@@ -32,6 +32,7 @@ open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeProjectiveDegreeTrace
 open GSTClassicalHodgeSynchronizedDefectOrbit
 open GSTClassicalHodgeOmniversalGhostBranchClosure
+open GSTNativeCodimensionCyclePresentation
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

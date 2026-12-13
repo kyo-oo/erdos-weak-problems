@@ -236,18 +236,12 @@ theorem hodge_weight_of_rootedStrictRelationFan
       (classicalHodgeBasis V H p j).1 ∈
         LinearMap.range (H.cycleClass p) :=
     fun j => basis_mem_cycleClass_range_of_rootedFan S F j
-  have hval : alpha = alphaH.1 := rfl
-  rw [show alpha =
-      ↑(∑ j ∈ ((classicalHodgeBasis V H p).repr alphaH).support,
-        ((classicalHodgeBasis V H p).repr alphaH j) •
-          classicalHodgeBasis V H p j) by
-    exact hval.trans (congrArg Subtype.val
-      ((classicalHodgeBasis V H p).sum_repr alphaH).symm]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
+  rw [show alpha = alphaH.1 by rfl]
+  rw [hodgeClass_eq_support_sum alphaH]
   apply Submodule.sum_mem
-  intro j hj
+  intro i hi
   exact (LinearMap.range (H.cycleClass p)).smul_mem
-    ((classicalHodgeBasis V H p).repr alphaH j) (hbasis j)
+    ((classicalHodgeBasis V H p).repr alphaH i.1) (hbasis i.1)
 
 /-- Degree-certified specialization: the projective-degree seed supplies the
 nonzero algebraic apex, after which ONLY targetwise local strict-relation rays

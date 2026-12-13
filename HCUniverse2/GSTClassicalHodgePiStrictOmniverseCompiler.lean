@@ -74,6 +74,7 @@ open GSTClassicalHodgeNativeTransferAddressIdentification
 open GSTTransferBridgeV2
 open GSTClassicalHodgeHeightOneProjectiveRelevance
 open GSTClassicalHodgePrincipalCutSuccessorOperator
+open GSTClassicalHodgeSeparatorRelativeCoheightOne
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

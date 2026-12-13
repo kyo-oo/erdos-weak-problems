@@ -69,6 +69,8 @@ open GSTClassicalHodgeOmniversalGhostBranchClosure
 open GSTClassicalHodgeSchemeFiniteCorrespondenceFirewall
 open GSTClassicalHodgeStrictCorrespondenceAnalyticSpan
 open GSTClassicalHodgeStrictCorrespondenceBettiTracePushPull
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTGraphV2OmniversalCore
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -128,7 +130,8 @@ through the existing finite-trace uniqueness theorem.  No source-action field
 occurs in `CommonClassPlanePacket`. -/
 theorem pushPull_source_eq_target
     (P : CommonClassPlanePacket u v) :
-    P.trace.pushPull u.state.1 = v.state.1 := by
+    (RightFiniteBettiTrace.pushPull H.analytification P.correspondence
+      (2 * p) P.trace) u.state.1 = v.state.1 := by
   exact P.toStrictRelationEdgePacket.pushPull_source_eq_target
 
 end CommonClassPlanePacket
