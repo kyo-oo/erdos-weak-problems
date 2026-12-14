@@ -42,6 +42,8 @@ open GSTGeometricRealizationStage2G
 open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeProjectiveDegreeTrace
 open GSTClassicalHodgeSynchronizedDefectOrbit
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeFiberedCosmology
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

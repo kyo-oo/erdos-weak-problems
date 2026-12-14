@@ -46,6 +46,7 @@ open GSTGraphV2OmniversalCore
 open GSTGraphV2OmniversalHyperEvents
 open GSTGraphV2SelfExpandingCosmology
 open GSTGraphV2UnboundedHigherCausality
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -88,20 +89,20 @@ finite causal dimension of one unbounded GST higher-causal cosmos. -/
 theorem branchWorld_has_unbounded_higher_tower
     (u : HodgeBranchNode (V := V) (H := H) (p := p)) :
     ∀ n : Nat,
-      ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+      ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
         c = u := by
   intro n
   refine ⟨HigherCausalCosmos.identityTower
-      (hodgeSelfExpandingCosmos (V := V) (H := H) (p := p))
-      (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)) u n, ?_⟩
+      (hodgeSelfExpandingCosmos.{0, 0} (V := V) (H := H) (p := p))
+      (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)) u n, ?_⟩
   induction n with
   | zero => rfl
   | succ n ih =>
       change HigherCausalCosmos.identity
-        (hodgeHigherCausalCosmos (V := V) (H := H) (p := p))
+        (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p))
         (HigherCausalCosmos.identityTower
-          (hodgeSelfExpandingCosmos (V := V) (H := H) (p := p))
-          (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)) u n) = u
+          (hodgeSelfExpandingCosmos.{0, 0} (V := V) (H := H) (p := p))
+          (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)) u n) = u
       simpa [hodgeHigherCausalCosmos] using ih
 
 /-- Strict scheme materialization of the primitive GST edges makes genuine
@@ -130,7 +131,7 @@ theorem algebraicBranch_has_unbounded_higher_certificate
     (u : HodgeBranchNode (V := V) (H := H) (p := p))
     (hu : AlgebraicBranchNode (V := V) (H := H) (p := p) u) :
     ∀ n : Nat,
-      ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+      ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
         c = u ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   intro n
   obtain ⟨c, hc⟩ := branchWorld_has_unbounded_higher_tower
@@ -159,7 +160,7 @@ theorem generatedBranch_algebraic_at_every_causal_dimension
       (hodgeBranchHyperEvents (V := V) (H := H) (p := p)) Seed u) :
     AlgebraicBranchNode (V := V) (H := H) (p := p) u
     ∧ ∀ n : Nat,
-      ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+      ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
         c = u ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   have halg := fullHyperEvent_algebraic_of_strictMaterialization
     hgeom Seed hSeed hu
@@ -185,7 +186,7 @@ theorem targetBasis_has_unbounded_algebraic_branch
             i.1 j a⟩
       AlgebraicBranchNode (V := V) (H := H) (p := p) target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧
           AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   obtain ⟨i, hreach, hi⟩ := reachable_arbitrary_target

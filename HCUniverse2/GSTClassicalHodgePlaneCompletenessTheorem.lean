@@ -49,6 +49,7 @@ open GSTClassicalHodgeOmniversalSeparatorGhostCrown
 open GSTClassicalHodgeOmniversalGhostBranchClosure
 open GSTClassicalHodgeCommonClassPlaneRealization
 open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -216,7 +217,7 @@ theorem ghostWeightPrimitiveStrictClosure_of_hodge
     GhostWeightPrimitiveStrictClosure G := by
   have hEmpty := (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
   intro E
-  exact isEmptyElim E
+  exact absurd E hEmpty.false
 
 /-- Hodge likewise makes the historical ghost-weight common-class plane closure
 a theorem. -/
@@ -226,7 +227,7 @@ theorem ghostWeightPrimitiveCommonClassClosure_of_hodge
     GhostWeightPrimitiveCommonClassClosure G := by
   have hEmpty := (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
   intro E
-  exact isEmptyElim E
+  exact absurd E hEmpty.false
 
 /-- **STRICT-GHOST PACKAGE EXACT STATUS.**
 Source survival plus strict branch closure is not a weaker foundation: as a
@@ -325,21 +326,26 @@ algebraic plane completeness. -/
 theorem intrinsic_gst_plane_completeness
     (alpha : ClassicalHodgeFiber V H p)
     (halpha : alpha ≠ 0) :
-    ∃ i : ClassicalHodgeBasisIndex V H p,
-      hodgeCoordinate i alpha ≠ 0 ∧
-      (∀ sigma : Sector,
-       ∀ j : ClassicalHodgeBasisIndex V H p,
-         HodgeBranchEvent
-           (⟨gstPlus, alpha.1⟩ : HodgeBranchNode V H p)
-           (⟨sigma, augmentedConcreteHodgeMatrixUnit alpha j i⟩ :
-             HodgeBranchNode V H p)
-         ∧ OmniversalGraph.Reachable (hodgeBranchGraph V H p)
-           (⟨gstPlus, alpha.1⟩ : HodgeBranchNode V H p)
-           (⟨sigma, augmentedConcreteHodgeMatrixUnit alpha j i⟩ :
-             HodgeBranchNode V H p)) ∧
-      (∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
-          hodgeCoordinate j alpha •
-            augmentedConcreteHodgeMatrixUnit alpha j i) = alpha.1 :=
+    ∃ i : HodgeSupportIndex alpha,
+      hodgeCoordinate i.1 alpha ≠ 0
+      ∧ (∀ sigma : Sector, ∀ j : ClassicalHodgeBasisIndex V H p,
+          HodgeBranchEvent
+            (⟨Sector.gstPlus, alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := p))
+            (⟨sigma, hodgeMatrixUnit i.1 j alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := p)))
+      ∧ (∀ sigma : Sector, ∀ j : ClassicalHodgeBasisIndex V H p,
+          OmniversalGraph.Reachable
+            (hodgeBranchGraph (V := V) (H := H) (p := p))
+            (⟨Sector.gstPlus, alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := p))
+            (⟨sigma, hodgeMatrixUnit i.1 j alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := p)))
+      ∧ alpha =
+          ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
+            (((classicalHodgeBasis V H p).repr alpha j) *
+                (hodgeCoordinate i.1 alpha)⁻¹) •
+              hodgeMatrixUnit i.1 j alpha :=
   gst_plane_completeness alpha halpha
 
 #check gst_plane_completeness

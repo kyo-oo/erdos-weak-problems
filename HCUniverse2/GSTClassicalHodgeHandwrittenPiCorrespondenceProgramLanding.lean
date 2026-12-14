@@ -132,6 +132,10 @@ structure SourceTargetCorrespondenceExpressions
 
 namespace SourceTargetCorrespondenceExpressions
 
+variable {G : GeometricCycleClassSpine V H}
+variable {P0 : GradedCorrespondenceProgram V H 0 p}
+variable {hne : P0.cohomologyEval G (correspondenceGeometricOriginClass V H) ≠ 0}
+
 /-- Compose the actual source program with the actual realized correspondence
 expression for target `j`. -/
 noncomputable def targetProgram
