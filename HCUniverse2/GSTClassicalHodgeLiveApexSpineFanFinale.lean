@@ -62,7 +62,7 @@ uses the canonical cut spine and its rooted strict-relation fan. -/
 theorem singleProgramGeneration_of_live_apexSpineFans
     (G : GeometricCycleClassSpine V H)
     (tower_live : ∀ p : Nat, HodgeWeightLive H p ->
-      H.cycleClass p (projectiveCutTower V p) != 0)
+      H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (fan : ∀ p : Nat, ∀ hlive : HodgeWeightLive H p,
       RootedStrictRelationFan
         (canonicalCutOrbitSeed G p (tower_live p hlive))) :
@@ -92,7 +92,7 @@ Hodge statement. -/
 theorem exactHodge_of_live_apexSpineFans
     (G : GeometricCycleClassSpine V H)
     (tower_live : ∀ p : Nat, HodgeWeightLive H p ->
-      H.cycleClass p (projectiveCutTower V p) != 0)
+      H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (fan : ∀ p : Nat, ∀ hlive : HodgeWeightLive H p,
       RootedStrictRelationFan
         (canonicalCutOrbitSeed G p (tower_live p hlive))) :

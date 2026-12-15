@@ -127,7 +127,7 @@ This is the literal root-to-node path suggested by the GST Graph V2 picture. -/
 noncomputable def canonicalRootToTargetProgram
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (F : RootedStrictRelationFan (canonicalCutOrbitSeed G p hne))
     (j : ClassicalHodgeBasisIndex V H p) :
     GradedCorrespondenceProgram V H 0 p :=
@@ -141,7 +141,7 @@ the selected rooted-fan target. -/
 theorem canonicalRootToTargetProgram_origin_action
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (F : RootedStrictRelationFan (canonicalCutOrbitSeed G p hne))
     (j : ClassicalHodgeBasisIndex V H p) :
     (canonicalRootToTargetProgram G p hne F j).cohomologyEval G
@@ -165,7 +165,7 @@ scaled fan endpoint. -/
 noncomputable def canonicalRootToBasisProgram
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (F : RootedStrictRelationFan (canonicalCutOrbitSeed G p hne))
     (j : ClassicalHodgeBasisIndex V H p) :
     GradedCorrespondenceProgram V H 0 p :=
@@ -179,7 +179,7 @@ from the canonical geometric origin. -/
 theorem canonicalRootToBasisProgram_origin_action
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (F : RootedStrictRelationFan (canonicalCutOrbitSeed G p hne))
     (j : ClassicalHodgeBasisIndex V H p) :
     (canonicalRootToBasisProgram G p hne F j).cohomologyEval G
@@ -197,7 +197,7 @@ span), because its witness is the explicit root-to-basis program above. -/
 theorem basis_mem_fullCorrespondenceOrbitModule_of_apexSpineFan
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (F : RootedStrictRelationFan (canonicalCutOrbitSeed G p hne))
     (j : ClassicalHodgeBasisIndex V H p) :
     (classicalHodgeBasis V H p j).1 ∈
@@ -215,7 +215,7 @@ Hodge class admits one executable causal history of the form
 theorem exists_singleProgram_of_canonicalCut_rootedFan
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (F : RootedStrictRelationFan (canonicalCutOrbitSeed G p hne))
     (alpha : RationalSingularCohomology H.analytification (2 * p))
     (halpha : alpha ∈ rationalHodgeSubspace (H.hodgeBigrading p)) :
@@ -243,7 +243,7 @@ nonvanishing of that spine and one locally materialized strict-relation ray per
 target basis node suffice for the literal rational Hodge statement. -/
 theorem exactHodge_of_canonicalCut_rootedFans
     (G : GeometricCycleClassSpine V H)
-    (hne : ∀ p : Nat, H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : ∀ p : Nat, H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (fan : ∀ p : Nat,
       RootedStrictRelationFan (canonicalCutOrbitSeed G p (hne p))) :
     EveryHodgeClassIsRationalAlgebraic H := by

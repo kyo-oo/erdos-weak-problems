@@ -62,6 +62,7 @@ open GSTClassicalHodgeRankFreeArsenalIrreducibility
 open GSTClassicalHodgeCodimensionZeroFundamentalCycle
 open GSTClassicalHodgeHandwrittenPiEquationDerivation
 open GSTClassicalHodgeHandwrittenPiCorrespondenceProgramLanding
+open GSTClassicalHodgeLocalCyclicCriterion
 open GSTClassicalHodgeHandwrittenPiCorrespondenceProgramLanding.SourceTargetCorrespondenceExpressions
 open GSTClassicalHodgeGradedCorrespondenceProgramOrbit
 open GSTClassicalHodgeGradedCorrespondenceProgramOrbit.GradedCorrespondenceProgram
@@ -211,6 +212,7 @@ theorem handwrittenCollapseCycle_spec
 
 /-- Zero-inclusive constructive form: every target state receives an explicit
 native cycle rather than merely an existential range witness. -/
+open Classical in
 noncomputable def handwrittenCycle
     (R : SourceTargetCorrespondenceExpressions G P0 hne)
     (alpha : ClassicalHodgeFiber V H p) :

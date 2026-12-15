@@ -198,12 +198,11 @@ theorem targetBasis_has_unbounded_algebraic_branch
     ⟨Sector.gstPlus,
       GSTClassicalHodgeRankFreeArsenalIrreducibility.hodgeMatrixUnit i.1 j a⟩
   rcases hreach with ⟨path⟩
-  have hstable :=
-    algebraic_eventStable_of_strictMaterialization hgeom
   have htarget : AlgebraicNode (V := V) (H := H) (p := p) target := by
     exact OmniversalGraph.Path.preserves
       (hodgeBranchGraph (V := V) (H := H) (p := p))
-      hstable path haAlg
+      (algebraic_eventStable_of_strictMaterialization hgeom)
+      path haAlg
   have htarget' : AlgebraicBranchNode (V := V) (H := H) (p := p) target :=
     htarget
   exact ⟨htarget', algebraicBranch_has_unbounded_higher_certificate target htarget'⟩

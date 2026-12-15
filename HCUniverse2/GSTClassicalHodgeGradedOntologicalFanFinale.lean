@@ -58,6 +58,7 @@ open GSTClassicalHodgeCrossWeightNativePropagation
 open GSTClassicalHodgeCodimensionZeroDegreeApex
 open GSTClassicalHodgeRootedStrictRelationFan
 open GSTClassicalHodgeExactClayStatement
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

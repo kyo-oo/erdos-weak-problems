@@ -116,18 +116,14 @@ theorem fixedSource_branch_collapse
           hodgeMatrixUnit i.1 j alpha := by
   have hi : hodgeCoordinate i.1 alpha ≠ 0 :=
     liveSource_coordinate_ne_zero alpha i
-  have hsum :
-      alpha =
-        ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
-          ((classicalHodgeBasis V H p).repr alpha j) •
-            classicalHodgeBasis V H p j :=
-    (classicalHodgeBasis V H p).sum_repr alpha
-  rw [hsum]
-  apply Finset.sum_congr rfl
-  intro j hj
   rw [hodgeMatrixUnit_apply]
-  simp only [smul_smul]
-  simp [hi, mul_assoc, hodgeCoordinate]
+  apply Subtype.ext
+  simp only [Submodule.coe_sum, Submodule.coe_smul]
+  rw [hodgeClass_eq_support_sum alpha]
+  simp only [smul_smul, mul_assoc, inv_mul_cancel₀ hi, mul_one]
+  exact Finset.sum_coe_sort ((classicalHodgeBasis V H p).repr alpha).support
+    (fun j => ((classicalHodgeBasis V H p).repr alpha j) •
+      ((classicalHodgeBasis V H p j).1))
 
 /-- **UNCONDITIONAL GST PLANE COMPLETENESS CROWN.**
 
@@ -216,8 +212,8 @@ theorem ghostWeightPrimitiveStrictClosure_of_hodge
     (hHodge : BigradedBettiHodgeStatement V H) :
     GhostWeightPrimitiveStrictClosure G := by
   have hEmpty := (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
-  intro E
-  exact absurd E hEmpty.false
+  intro E u v huv
+  exact isEmptyElim E
 
 /-- Hodge likewise makes the historical ghost-weight common-class plane closure
 a theorem. -/
@@ -226,8 +222,8 @@ theorem ghostWeightPrimitiveCommonClassClosure_of_hodge
     (hHodge : BigradedBettiHodgeStatement V H) :
     GhostWeightPrimitiveCommonClassClosure G := by
   have hEmpty := (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
-  intro E
-  exact absurd E hEmpty.false
+  intro E u v huv
+  exact isEmptyElim E
 
 /-- **STRICT-GHOST PACKAGE EXACT STATUS.**
 Source survival plus strict branch closure is not a weaker foundation: as a

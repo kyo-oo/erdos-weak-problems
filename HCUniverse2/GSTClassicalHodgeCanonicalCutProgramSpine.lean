@@ -20,7 +20,7 @@ the genuine cycle class of that same tower by the master naturality square.
 No free source program remains.  The only vertical nonvanishing statement left
 is therefore the concrete equation
 
-  cycleClass p (projectiveCutTower V p) != 0,
+  cycleClass p (projectiveCutTower V p) ≠ 0,
 
 which is precisely the point at which the projective tower must be identified
 with the nonzero limitless GST/Lefschetz tower.
@@ -84,7 +84,10 @@ theorem canonicalCutProgram_origin_cycle
   intro p
   induction p with
   | zero =>
-      simp [canonicalCutProgram, projectiveCutTower]
+      simp [canonicalCutProgram, projectiveCutTower,
+        GradedCorrespondenceProgram.cycleEval,
+        GradedCorrespondenceProgram.toPair,
+        GradedCycleClassOperatorPair.idPair]
   | succ p ih =>
       rw [canonicalCutProgram_cycleEval_succ G p]
       rw [ih]
@@ -111,8 +114,8 @@ theorem canonicalCutProgram_origin_ne_zero_iff
     (G : GeometricCycleClassSpine V H)
     (p : Nat) :
     (canonicalCutProgram (V := V) (H := H) p).cohomologyEval G
-        (correspondenceGeometricOriginClass V H) != 0
-      <-> H.cycleClass p (projectiveCutTower V p) != 0 := by
+        (correspondenceGeometricOriginClass V H) ≠ 0
+      <-> H.cycleClass p (projectiveCutTower V p) ≠ 0 := by
   rw [canonicalCutProgram_origin_class G p]
 
 /-- Canonical same-weight synchronized source extracted from the actual
@@ -120,7 +123,7 @@ principal-cut tower.  No arbitrary source program is supplied. -/
 noncomputable def canonicalCutOrbitSeed
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0) :=
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0) :=
   fullOrbitSeedOfProgram G
     (canonicalCutProgram (V := V) (H := H) p)
     ((canonicalCutProgram_origin_ne_zero_iff G p).2 hne)
@@ -132,7 +135,7 @@ arbitrary target Hodge class by the existing handwritten finite collapse. -/
 theorem native_cycle_of_canonicalCut_strict_branches
     (G : GeometricCycleClassSpine V H)
     (p : Nat)
-    (hne : H.cycleClass p (projectiveCutTower V p) != 0)
+    (hne : H.cycleClass p (projectiveCutTower V p) ≠ 0)
     (hstrict : forall j : ClassicalHodgeBasisIndex V H p,
       StrictlyMaterializedBranch
         (derivedSourceNode G

@@ -58,6 +58,9 @@ open GSTClassicalHodgeStrictCorrespondenceAnalyticSpan
 open GSTClassicalHodgeStrictCorrespondenceBettiTracePushPull
 open GSTClassicalHodgeCodimensionPointTower
 open GSTClassicalHodgeAtomicSpan
+open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTNativeCodimensionCyclePresentation
 open GSTClassicalHodgeAtomicAnnihilator
 
 variable {V : SmoothProjectiveComplexScheme}
@@ -196,7 +199,9 @@ theorem ghost_tracePushPull_nativeCycle_eq_zero
     (T : RightFiniteBettiTrace H.analytification K (2 * E.weight))
     (C : PointCycleCompatibility (n := E.weight) K T)
     (Z : codimensionCycles V.X E.weight) :
-    E.separator.detector (T.pushPull (H.cycleClass E.weight Z)) = 0 := by
+    E.separator.detector
+      ((RightFiniteBettiTrace.pushPull H.analytification K (2 * E.weight) T)
+        (H.cycleClass E.weight Z)) = 0 := by
   have hker :
       pointCycleClassSpan E.weight (H.cycleClass E.weight) ≤
         LinearMap.ker E.separator.detector :=
@@ -224,11 +229,15 @@ theorem ghostSeedTarget_traceMismatch_formula
     (T : RightFiniteBettiTrace H.analytification K (2 * E.weight))
     (C : PointCycleCompatibility (n := E.weight) K T) :
     E.separator.detector
-        (T.pushPull S.hodge.1 -
+        ((RightFiniteBettiTrace.pushPull H.analytification K (2 * E.weight) T)
+          S.hodge.1 -
           (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1) =
       -(hodgeCoordinate S.sourceIndex S.hodge *
         E.separator.detector (classicalHodgeBasis V H E.weight E.sheet).1) := by
-  have hkill : E.separator.detector (T.pushPull S.hodge.1) = 0 := by
+  have hkill :
+      E.separator.detector
+        ((RightFiniteBettiTrace.pushPull H.analytification K (2 * E.weight) T)
+          S.hodge.1) = 0 := by
     rw [← S.class_eq]
     exact ghost_tracePushPull_nativeCycle_eq_zero G E K T C S.cycle
   have hbranch := congrArg Subtype.val
@@ -246,8 +255,9 @@ theorem ghostSeedTarget_traceMismatch_ne_zero
     (T : RightFiniteBettiTrace H.analytification K (2 * E.weight))
     (C : PointCycleCompatibility (n := E.weight) K T) :
     E.separator.detector
-      (T.pushPull S.hodge.1 -
-        (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1) ≠ 0 := by
+        ((RightFiniteBettiTrace.pushPull H.analytification K (2 * E.weight) T)
+          S.hodge.1 -
+          (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1) ≠ 0 := by
   rw [ghostSeedTarget_traceMismatch_formula G E S K T C]
   apply neg_ne_zero.mpr
   apply mul_ne_zero
@@ -264,7 +274,8 @@ theorem ghostSeedTarget_pushPull_ne_target
     (K : SchemeBiFiniteClosedCorrespondence V)
     (T : RightFiniteBettiTrace H.analytification K (2 * E.weight))
     (C : PointCycleCompatibility (n := E.weight) K T) :
-    T.pushPull S.hodge.1 ≠
+    (RightFiniteBettiTrace.pushPull H.analytification K (2 * E.weight) T)
+      S.hodge.1 ≠
       (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1 := by
   intro heq
   have hnonzero := ghostSeedTarget_traceMismatch_ne_zero G E S K T C
@@ -299,7 +310,7 @@ theorem ghostSeedTargetStrictPacket_isEmpty
   refine ⟨?_⟩
   intro R
   exact ghostSeedTarget_pushPull_ne_target G E S
-    R.correspondence R.trace R.pointCompatibility R.pushPull_source_eq_target
+    R.correspondence R.trace R.pointCompatibility
 
 /-- **ABSTRACT GST BRANCH EXISTS WHILE STRICT GEOMETRIC REALIZATION IS FORBIDDEN BY A GHOST.**
 
@@ -339,9 +350,8 @@ theorem ghostBranchEvent_exists_but_strictPacket_empty
       chosenLiveSource S.hodge S.hodge_ne_zero
     refine ⟨E.sheet, i, ?_⟩
     simpa [i, NativeHodgeOrbitSeed.sourceIndex] using
-      (GSTClassicalHodgeAugmentedTargetMatrixUnit
-        .augmentedConcreteHodgeMatrixUnit_eq
-          S.hodge E.sheet i).symm
+      (GSTClassicalHodgeAugmentedTargetMatrixUnit.augmentedConcreteHodgeMatrixUnit_eq
+        S.hodge E.sheet i).symm
   · exact ghostSeedTargetStrictPacket_isEmpty G E S
 
 /-- **BRANCH-PACKET REALIZATION = NO-GHOST, ONCE THE NATIVE SOURCE EXISTS.**
