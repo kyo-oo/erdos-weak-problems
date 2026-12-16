@@ -56,6 +56,8 @@ open GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeRankFreeArsenalIrreducibility
 open GSTClassicalHodgeSynchronizedDefectOrbit
+open GSTClassicalHodgeFiniteSupportArsenalConjugation
+open GSTClassicalHodgePiOmniverseBranchSynthesis
 open GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra
 open GSTClassicalHodgeRealizedCorrespondenceExpressionAlgebra.RealizedCorrespondenceExpr
 open GSTClassicalHodgeOmniverseCausalBranchPacket
@@ -136,12 +138,11 @@ theorem collapseCycle_spec
     H.cycleClass p (R.collapseCycle alpha) = alpha.1 := by
   rw [collapseCycle, map_sum]
   simp only [LinearMap.map_smul]
-  rw [show alpha =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
-        ((classicalHodgeBasis V H p).repr alpha j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr alpha]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
+  rw [hodgeClass_eq_support_sum alpha]
+  rw [Finset.sum_coe_sort
+    (s := ((classicalHodgeBasis V H p).repr alpha).support)
+    (f := fun j => ((classicalHodgeBasis V H p).repr alpha j) •
+      ((classicalHodgeBasis V H p j).1))]
   apply Finset.sum_congr rfl
   intro j hj
   rw [R.basisCycle_spec j]
@@ -186,7 +187,11 @@ theorem target_allSectors_unbounded
       (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
         ⟨Sector.gstPlus, R.seed.hodge⟩
         ⟨s, hodgeMatrixUnit R.seed.sourceIndex j R.seed.hodge⟩ :=
-    HodgeBranchEvent.matrixUnit R.seed.hodge R.seed.sourceIndex j s
+    ⟨j, ⟨R.seed.sourceIndex, Finsupp.mem_support_iff.mpr
+      R.seed.sourceCoefficient_ne_zero⟩,
+      (augmentedConcreteHodgeMatrixUnit_eq R.seed.hodge j
+        ⟨R.seed.sourceIndex, Finsupp.mem_support_iff.mpr
+          R.seed.sourceCoefficient_ne_zero⟩).symm⟩
   exact ⟨hAlg, hEvent,
     algebraicBranch_has_unbounded_higher_certificate
       (V := V) (H := H) (p := p)
@@ -217,7 +222,7 @@ theorem bigradedBettiHodge_of_piOneSourceCompositionalCorrespondences
         simpa [hq] using halpha
       simpa using this
     subst alpha
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · let W := Classical.choice (R q hq)
     exact W.hodge_weight halpha
 

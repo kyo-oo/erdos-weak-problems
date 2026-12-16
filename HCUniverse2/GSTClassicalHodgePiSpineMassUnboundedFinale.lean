@@ -49,6 +49,8 @@ open GSTGeometricRealizationStage2G
 open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeLimitlessSpinePropagation
+open GSTClassicalHodgeFiniteSupportArsenalConjugation
+open GSTClassicalHodgeLocalCyclicCriterion
 open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgeOmniverseStrictEventStability
 open GSTClassicalHodgePiOmniverseBranchSynthesis
@@ -180,7 +182,8 @@ theorem targetCycle_of_spineMass_unboundedOmniverse
     (M.spineHodgeSeed_ne_zero G p)
     (spineSeed_in_cycleClassRange G p)
     (hgeom p)
-  exact hweight alpha.1 alpha.2
+  obtain ⟨Z, hZ⟩ := hweight alpha.2
+  exact ⟨Z, hZ⟩
 
 /-- **PI-WIDE SPINE-MASS / FULL-OMNIVERSE HODGE FINALE.**
 

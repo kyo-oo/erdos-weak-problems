@@ -119,10 +119,11 @@ noncomputable def ghostCommonClassPlaneStrike_of_seed_strictClosure
     (C : PrimitiveStrictRelationCompiler
       (V := V) (H := H) (p := E.weight)) :
     GhostCommonClassPlaneStrike G E := by
-  obtain ⟨i, hevent, _hi⟩ :=
-    event_to_arbitrary_target
+  have hex := event_to_arbitrary_target
       (V := V) (H := H)
       S.hodge S.hodge_ne_zero Sector.gstPlus E.sheet
+  let i := Classical.choose hex
+  have hevent := (Classical.choose_spec hex).1
   let R : StrictRelationEdgePacket
       (⟨Sector.gstPlus, S.hodge⟩ :
         HodgeBranchNode (V := V) (H := H) (p := E.weight))
@@ -207,7 +208,7 @@ theorem ghost_tracePushPull_nativeCycle_eq_zero
         LinearMap.ker E.separator.detector :=
     (annihilatesPointCycles_iff_atomicSpan_le_ker E.weight
       (H.cycleClass E.weight) E.separator.detector).1 E.separator.annihilates_atoms
-  rw [← C.cycleClass_natural Z]
+  rw [(PointCycleCompatibility.cycleClass_natural (C := C) (Z := Z)).symm]
   apply hker
   rw [← smoothProjective_cycleClass_range_eq_atomic_span V H E.weight]
   exact ⟨_, rfl⟩
@@ -242,7 +243,7 @@ theorem ghostSeedTarget_traceMismatch_formula
     exact ghost_tracePushPull_nativeCycle_eq_zero G E K T C S.cycle
   have hbranch := congrArg Subtype.val
     (hodgeMatrixUnit_apply S.sourceIndex E.sheet S.hodge)
-  rw [map_sub, hkill, hbranch, map_smul]
+  rw [map_sub, hkill, hbranch, Submodule.coe_smul, map_smul]
   simp only [zero_sub, smul_eq_mul]
 
 /-- A hypothetical ghost forces a nonzero discrepancy for EVERY compatible
@@ -309,8 +310,9 @@ theorem ghostSeedTargetStrictPacket_isEmpty
           HodgeBranchNode (V := V) (H := H) (p := E.weight))) := by
   refine ⟨?_⟩
   intro R
-  exact ghostSeedTarget_pushPull_ne_target G E S
-    R.correspondence R.trace R.pointCompatibility
+  exact absurd R.pushPull_source_eq_target
+    (ghostSeedTarget_pushPull_ne_target G E S
+      R.correspondence R.trace R.pointCompatibility)
 
 /-- **ABSTRACT GST BRANCH EXISTS WHILE STRICT GEOMETRIC REALIZATION IS FORBIDDEN BY A GHOST.**
 

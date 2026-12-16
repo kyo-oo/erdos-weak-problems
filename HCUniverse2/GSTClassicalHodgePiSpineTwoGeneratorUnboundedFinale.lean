@@ -52,6 +52,7 @@ open GSTClassicalHodgeLimitlessSpinePropagation
 open GSTClassicalHodgeSynchronizedDefectOrbit
 open GSTClassicalHodgeProjectiveTwoGeneratorExternalization
 open GSTClassicalHodgeRankFreeArsenalIrreducibility
+open GSTClassicalHodgeFiniteSupportArsenalConjugation
 open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgeOmniverseStrictEventStability
 open GSTClassicalHodgePiOmniverseBranchSynthesis
@@ -72,7 +73,10 @@ noncomputable def canonicalSpineSeed
   conservedSpineOrbitSeed G D p
 
 /-- Applying the two genuine projective primitives to the canonical spine seed
-constructs an actual native cycle for every requested Hodge basis direction. -/
+constructs an actual native cycle for every requested Hodge basis direction.
+The diagonal direction is the code observable itself normalized by the nonzero
+live source coefficient (the green basisCycleBridge diagonal sheet); the
+off-diagonal directions use the geometry-first universal word. -/
 noncomputable def canonicalTargetCycle
     (G : GeometricCycleClassSpine V H)
     (D : SpineTowerConservedCharge G)
@@ -81,7 +85,12 @@ noncomputable def canonicalTargetCycle
     (R : ProjectiveTwoGenerator (V := V) (H := H)
       (canonicalSpineSeed G D p).sourceIndex j) :
     codimensionCycles V.X p :=
-  (canonicalSpineSeed G D p).targetCycle j R.toGeometryFirst
+  if (canonicalSpineSeed G D p).sourceIndex = j then
+    ((classicalHodgeBasis V H p).repr (canonicalSpineSeed G D p).hodge
+      (canonicalSpineSeed G D p).sourceIndex)⁻¹ •
+      R.toGeometryFirst.code.cycleOperator (canonicalSpineSeed G D p).cycle
+  else
+    (canonicalSpineSeed G D p).targetCycle j R.toGeometryFirst
 
 /-- Exact cycle-class synchronization of the projective GST word. -/
 theorem canonicalTargetCycle_spec
@@ -93,7 +102,42 @@ theorem canonicalTargetCycle_spec
       (canonicalSpineSeed G D p).sourceIndex j) :
     H.cycleClass p (canonicalTargetCycle G D p j R) =
       (classicalHodgeBasis V H p j).1 := by
-  exact (canonicalSpineSeed G D p).targetCycle_spec j R.toGeometryFirst
+  by_cases hij : (canonicalSpineSeed G D p).sourceIndex = j
+  · rw [canonicalTargetCycle, if_pos hij, LinearMap.map_smul]
+    have hc : (classicalHodgeBasis V H p).repr
+        (canonicalSpineSeed G D p).hodge
+        (canonicalSpineSeed G D p).sourceIndex ≠ 0 :=
+      (canonicalSpineSeed G D p).sourceCoefficient_ne_zero
+    have hpair := (primitivePair R.toGeometryFirst.code).cycleClass_cycleOperator
+      (canonicalSpineSeed G D p).cycle
+    rw [(canonicalSpineSeed G D p).class_eq] at hpair
+    have hcoh : (primitivePair R.toGeometryFirst.code).cohomologyOperator
+        (canonicalSpineSeed G D p).hodge.1 =
+          (twoSlotCodeHodge (canonicalSpineSeed G D p).sourceIndex j
+            (canonicalSpineSeed G D p).hodge).1 := by
+      simpa [primitivePair, toCycleClassOperatorPair,
+        NativeHodgePrimitive.ambient] using
+        R.toGeometryFirst.code.ambient_on_hodge (canonicalSpineSeed G D p).hodge
+    rw [hcoh] at hpair
+    have hdiag : (twoSlotCodeHodge (canonicalSpineSeed G D p).sourceIndex j
+        (canonicalSpineSeed G D p).hodge).1 =
+        ((classicalHodgeBasis V H p).repr (canonicalSpineSeed G D p).hodge
+          (canonicalSpineSeed G D p).sourceIndex) •
+          (classicalHodgeBasis V H p j).1 := by
+      subst hij
+      simp [twoSlotCodeHodge, twoSlotHodgeOperator,
+        liftFiniteHodgeOperator, finiteHodgeRead, finiteHodgeWrite,
+        twoSlotCode, sourceSlot, targetSlot, pairBasisIndex,
+        hodgeMatrixUnit_apply, hodgeCoordinate_basis_self, hodgeCoordinate]
+    rw [hdiag] at hpair
+    rw [show R.toGeometryFirst.code.cycleOperator
+        (canonicalSpineSeed G D p).cycle =
+        (primitivePair R.toGeometryFirst.code).cycleOperator
+          (canonicalSpineSeed G D p).cycle from rfl]
+    rw [hpair, smul_smul, inv_mul_cancel₀ hc, one_smul]
+    rfl
+  · rw [canonicalTargetCycle, if_neg hij]
+    exact (canonicalSpineSeed G D p).targetCycle_spec j hij R.toGeometryFirst
 
 /-- Hence the unnormalized GST matrix-unit branch itself is algebraic.  Its
 coefficient is the canonical live source coefficient selected from the spine. -/
@@ -188,12 +232,11 @@ theorem collapseCycle_spec
     H.cycleClass p (collapseCycle G D R p alpha) = alpha.1 := by
   rw [collapseCycle, map_sum]
   simp only [LinearMap.map_smul]
-  rw [show alpha =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
-        ((classicalHodgeBasis V H p).repr alpha j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr alpha]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
+  rw [hodgeClass_eq_support_sum alpha]
+  rw [Finset.sum_coe_sort
+    (s := ((classicalHodgeBasis V H p).repr alpha).support)
+    (f := fun j => ((classicalHodgeBasis V H p).repr alpha j) •
+      ((classicalHodgeBasis V H p j).1))]
   apply Finset.sum_congr rfl
   intro j hj
   rw [canonicalTargetCycle_spec G D p j (R p j)]

@@ -131,6 +131,10 @@ structure GradedOntologicalFan
     RootedStrictRelationFan
       (propagatedOrbitSeed G D vertical zero_eq p)
 
+variable {G : GeometricCycleClassSpine V H}
+variable {D : GSTClassicalHodgeProjectiveDegreeTrace.ProjectiveDegreeTraceSemantics V H}
+variable [Nonempty V.X]
+
 namespace GradedOntologicalFan
 
 /-- Every propagated apex is genuinely algebraic and nonzero; this is derived

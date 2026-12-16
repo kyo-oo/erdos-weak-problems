@@ -210,9 +210,9 @@ theorem handwrittenCollapseCycle_spec
   intro j hj
   rw [branchCycle_spec R alpha i.1 j]
 
+open Classical in
 /-- Zero-inclusive constructive form: every target state receives an explicit
 native cycle rather than merely an existential range witness. -/
-open Classical in
 noncomputable def handwrittenCycle
     (R : SourceTargetCorrespondenceExpressions G P0 hne)
     (alpha : ClassicalHodgeFiber V H p) :

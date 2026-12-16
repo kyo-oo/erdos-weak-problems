@@ -116,13 +116,21 @@ theorem fixedSource_branch_collapse
           hodgeMatrixUnit i.1 j alpha := by
   have hi : hodgeCoordinate i.1 alpha ≠ 0 :=
     liveSource_coordinate_ne_zero alpha i
-  rw [hodgeMatrixUnit_apply]
+  have hcoeff : ∀ j : ClassicalHodgeBasisIndex V H p,
+      ((classicalHodgeBasis V H p).repr alpha j *
+          (hodgeCoordinate i.1 alpha)⁻¹) •
+        (hodgeMatrixUnit i.1 j alpha).1 =
+        (classicalHodgeBasis V H p).repr alpha j •
+          ((classicalHodgeBasis V H p j).1) := by
+    intro j
+    simp only [Submodule.coe_smul, hodgeMatrixUnit_apply, smul_smul,
+      mul_assoc, inv_mul_cancel₀ hi, mul_one]
   apply Subtype.ext
-  simp only [Submodule.coe_sum, Submodule.coe_smul]
+  simp only [Submodule.coe_sum, Submodule.coe_smul, hcoeff]
   rw [hodgeClass_eq_support_sum alpha]
-  simp only [smul_smul, mul_assoc, inv_mul_cancel₀ hi, mul_one]
-  exact Finset.sum_coe_sort ((classicalHodgeBasis V H p).repr alpha).support
-    (fun j => ((classicalHodgeBasis V H p).repr alpha j) •
+  exact Finset.sum_coe_sort
+    (s := ((classicalHodgeBasis V H p).repr alpha).support)
+    (f := fun j => ((classicalHodgeBasis V H p).repr alpha j) •
       ((classicalHodgeBasis V H p j).1))
 
 /-- **UNCONDITIONAL GST PLANE COMPLETENESS CROWN.**
@@ -211,9 +219,10 @@ theorem ghostWeightPrimitiveStrictClosure_of_hodge
     (G : GeometricCycleClassSpine V H)
     (hHodge : BigradedBettiHodgeStatement V H) :
     GhostWeightPrimitiveStrictClosure G := by
-  have hEmpty := (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
-  intro E u v huv
-  exact isEmptyElim E
+  have hnone : IsEmpty (OmniversalSeparatorGhost G) :=
+    (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
+  intro E
+  exact False.elim (isEmpty_iff.mp hnone E)
 
 /-- Hodge likewise makes the historical ghost-weight common-class plane closure
 a theorem. -/
@@ -221,9 +230,10 @@ theorem ghostWeightPrimitiveCommonClassClosure_of_hodge
     (G : GeometricCycleClassSpine V H)
     (hHodge : BigradedBettiHodgeStatement V H) :
     GhostWeightPrimitiveCommonClassClosure G := by
-  have hEmpty := (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
-  intro E u v huv
-  exact isEmptyElim E
+  have hnone : IsEmpty (OmniversalSeparatorGhost G) :=
+    (hodge_iff_no_omniversalSeparatorGhost G).1 hHodge
+  intro E
+  exact False.elim (isEmpty_iff.mp hnone E)
 
 /-- **STRICT-GHOST PACKAGE EXACT STATUS.**
 Source survival plus strict branch closure is not a weaker foundation: as a
