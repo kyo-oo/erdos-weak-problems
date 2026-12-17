@@ -45,6 +45,7 @@ open GSTClassicalHodgeFiberedNativePullback
 open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeGradedGeometricProgramOrbit
 open GSTClassicalHodgeSynchronizedDefectOrbit
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
 open GSTClassicalHodgeOmniversalSeparatorGhostCrown
 open GSTClassicalHodgeNativePointRelationDescent
 open GSTClassicalHodgeCoherentNativeDescent
@@ -312,6 +313,16 @@ theorem ghostSeedTarget_routedNativeAction_ne_target
       (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1 := by
   have hnative := routedNativeOperator_descends
     (V := V) (H := H) (p := E.weight) ρ A
+  have hnat : ((H.cycleClass E.weight).comp A).comp
+      (toNativeCycle V H E.weight) =
+      (nativeAmbientAction (H.cycleClass E.weight) A hkernel).comp
+        ((H.cycleClass E.weight).comp
+          (toNativeCycle V H E.weight)) := by
+    refine LinearMap.ext fun Z => ?_
+    simp only [LinearMap.comp_apply]
+    exact (nativeAmbientAction_natural
+      (H.cycleClass E.weight) A hkernel
+        (toNativeCycle V H E.weight Z)).symm
   have hT :
       (((H.cycleClass E.weight).comp
           (toNativeCycle V H E.weight)).comp
@@ -319,13 +330,7 @@ theorem ghostSeedTarget_routedNativeAction_ne_target
         (nativeAmbientAction (H.cycleClass E.weight) A hkernel).comp
           ((H.cycleClass E.weight).comp
             (toNativeCycle V H E.weight)) := by
-    ext Φ
-    have hn := LinearMap.congr_fun hnative Φ
-    simp only [LinearMap.comp_apply] at hn ⊢
-    rw [hn]
-    exact (nativeAmbientAction_natural
-      (H.cycleClass E.weight) A hkernel
-        (toNativeCycle V H E.weight Φ)).symm
+    rw [LinearMap.comp_assoc, hnative, ← LinearMap.comp_assoc, hnat]
   exact ghostSeedTarget_descendingAction_ne_target G E S i₀
     (routedNativeOperator ρ A)
     (nativeAmbientAction (H.cycleClass E.weight) A hkernel) hT

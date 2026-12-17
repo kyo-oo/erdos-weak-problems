@@ -49,6 +49,7 @@ open GSTClassicalHodgeNativeWordFromArbitrarySeed
 open GSTClassicalHodgeCanonicalCutProgramSpine
 open GSTClassicalHodgeGradedCorrespondenceProgramOrbit
 open GSTClassicalHodgeGradedCorrespondenceProgramOrbit.GradedCorrespondenceProgram
+open GSTNativeCodimensionCyclePresentation
 
 namespace GSTClassicalHodgeGeometryFirstGlobalPropagation
 
@@ -187,7 +188,7 @@ theorem geometryFirstNativePath_constructs_target
       H.cycleClass p Z = alpha.1 →
         ∃ W : codimensionCycles V.X q, H.cycleClass q W = beta.1 := by
   induction path with
-  | refl p alpha =>
+  | refl _ =>
       intro Z hZ
       exact ⟨Z, hZ⟩
   | extend previous T source_eq ih =>

@@ -159,7 +159,7 @@ theorem supportBranch_has_unbounded_causal_certificate
         ⟨Sector.gstPlus, alpha⟩
         ⟨s, hodgeMatrixUnit i.1 j alpha⟩
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0}
           (V := V) (H := H) (p := p)).Cell n,
           c = ⟨s, hodgeMatrixUnit i.1 j alpha⟩ := by
   obtain ⟨i, hevent, hi⟩ :=
@@ -203,7 +203,7 @@ theorem canonicalProjectiveSpectral_pi_omniverse_crown
           ⟨Sector.gstPlus, alpha⟩
           ⟨s, hodgeMatrixUnit i.1 j alpha⟩
         ∧ ∀ n : Nat,
-          ∃ c : (hodgeHigherCausalCosmos
+          ∃ c : (hodgeHigherCausalCosmos.{0, 0}
             (V := V) (H := H) (p := p)).Cell n,
             c = ⟨s, hodgeMatrixUnit i.1 j alpha⟩)
     ∧
@@ -241,7 +241,7 @@ theorem bigradedBettiHodge_of_canonicalProjectiveSpectralPackets
   by_cases halpha : alpha = 0
   · have hx0 : x = 0 := congrArg Subtype.val halpha
     subst x
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · exact (Classical.choice (packet q alpha halpha)).target_cycle
 
 #check CanonicalProjectiveSpectralPacket

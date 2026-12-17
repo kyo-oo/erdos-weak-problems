@@ -40,6 +40,8 @@ open GSTClassicalHodgePrimitiveArsenalRationalization
 open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgeOmniverseTwoSlotLefschetzBranch
 open GSTClassicalHodgePlaneCompletenessTheorem
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTClassicalHodgeExplicitArsenalGeneration
 open GSTGraphV2OmniversalCore
 
 variable {V : SmoothProjectiveComplexScheme}
@@ -159,7 +161,7 @@ theorem branch_collapse_via_localized_L2_from_fixedSource
             ((twoSlotScalar)⁻¹ •
               GSTClassicalHodgeRankFreePrimitiveGeneration.liftFiniteHodgeOperator
                 (GSTClassicalHodgeRankFreePrimitiveGeneration.pairBasisIndex i.1 j)
-                (diagonalLefschetzQ 2 2) alpha := by
+                (diagonalLefschetzQ 2 2) alpha) := by
   obtain ⟨i, hi, _hevent, _hreach, _hL2, hcollapse⟩ :=
     gst_plane_completeness_via_universal_L2 alpha halpha
   exact ⟨i, hi, hcollapse⟩

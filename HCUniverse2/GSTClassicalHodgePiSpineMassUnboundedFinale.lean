@@ -2,6 +2,7 @@ import HCUniverse2.GSTClassicalHodgeLimitlessSpinePropagation
 import HCUniverse2.GSTClassicalHodgeOmniverseStrictEventStability
 import HCUniverse2.GSTClassicalHodgePiUnboundedOmniverseCrown
 import HCUniverse2.GSTClassicalHodgePiOmniverseBranchSynthesis
+import HCUniverse2.GSTClassicalHodgePiProjectiveSpectralOmniverseFinale
 import HCUniverse2.GSTClassicalHodgeThreeUniverseSeedIdentification
 import HCUniverse2.CardinalWorldsV2
 
@@ -101,7 +102,7 @@ theorem targetBasis_allSectors_unbounded_algebraic_branch
         ⟨s, hodgeMatrixUnit i.1 j a⟩
       AlgebraicBranchNode (V := V) (H := H) (p := p) target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧
           AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   obtain ⟨i, hreach, hi⟩ :=
@@ -113,12 +114,11 @@ theorem targetBasis_allSectors_unbounded_algebraic_branch
   let target : HodgeBranchNode (V := V) (H := H) (p := p) :=
     ⟨s, hodgeMatrixUnit i.1 j a⟩
   rcases hreach with ⟨path⟩
-  have hstable :=
-    algebraic_eventStable_of_strictMaterialization hgeom
   have htarget : AlgebraicNode (V := V) (H := H) (p := p) target := by
     exact OmniversalGraph.Path.preserves
       (hodgeBranchGraph (V := V) (H := H) (p := p))
-      hstable path haAlg
+      (algebraic_eventStable_of_strictMaterialization hgeom)
+      path haAlg
   have htarget' : AlgebraicBranchNode (V := V) (H := H) (p := p) target :=
     htarget
   exact ⟨htarget', algebraicBranch_has_unbounded_higher_certificate target htarget'⟩
@@ -140,7 +140,7 @@ theorem spineSeed_allSectors_unbounded
         ⟨s, hodgeMatrixUnit i.1 j (spineHodgeSeed G p)⟩
       AlgebraicBranchNode (V := V) (H := H) (p := p) target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧
           AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   exact targetBasis_allSectors_unbounded_algebraic_branch
@@ -226,7 +226,7 @@ theorem pi_spineMass_fullOmniverse_crown
             ⟨s, hodgeMatrixUnit i.1 j (spineHodgeSeed G p)⟩
           AlgebraicBranchNode (V := V) (H := H) (p := p) target
           ∧ ∀ n : Nat,
-            ∃ c : (hodgeHigherCausalCosmos
+            ∃ c : (hodgeHigherCausalCosmos.{0, 0}
               (V := V) (H := H) (p := p)).Cell n,
               c = target ∧
               AlgebraicBranchNode (V := V) (H := H) (p := p) c)

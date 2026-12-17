@@ -69,6 +69,8 @@ open GSTClassicalHodgeCanonicalCutProgramSpine
 open GSTClassicalHodgeHandwrittenPiCorrespondenceProgramLanding
 open GSTClassicalHodgeLimitlessProjectiveLefschetzTower
 open GSTClassicalHodgeExactClayStatement
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -225,17 +227,17 @@ theorem exists_singleProgram_of_canonicalCut_rootedFan
   apply (mem_fullCorrespondenceOrbitSubspace_iff_singleProgram G p alpha).1
   rw [fullCorrespondenceOrbitSubspace_eq_module]
   let alphaH : ClassicalHodgeFiber V H p := ⟨alpha, halpha⟩
-  rw [show alphaH =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr alphaH).support,
-        ((classicalHodgeBasis V H p).repr alphaH j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr alphaH]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
+  have hexp : alpha =
+      ∑ i : HodgeSupportIndex alphaH,
+        ((classicalHodgeBasis V H p).repr alphaH i.1) •
+          (classicalHodgeBasis V H p i.1).1 :=
+    hodgeClass_eq_support_sum alphaH
+  rw [hexp]
   apply Submodule.sum_mem
-  intro j hj
+  intro i _
   exact (fullCorrespondenceOrbitModule G p).smul_mem
-    ((classicalHodgeBasis V H p).repr alphaH j)
-    (basis_mem_fullCorrespondenceOrbitModule_of_apexSpineFan G p hne F j)
+    ((classicalHodgeBasis V H p).repr alphaH i.1)
+    (basis_mem_fullCorrespondenceOrbitModule_of_apexSpineFan G p hne F i.1)
 
 /-- **APEX/SPINE/FAN EXACT HODGE REDUCTION.**
 With the vertical route fixed to the genuine canonical cut spine, concrete

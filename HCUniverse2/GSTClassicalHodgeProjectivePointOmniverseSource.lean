@@ -40,6 +40,7 @@ open GSTClassicalHodgeFiberedCosmology
 open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeProjectiveDegreeTrace
 open GSTNativeCodimensionCyclePresentation
+open GSTGeometricRealizationStage2F
 open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgeOmniverseStrictEventStability
 open GSTClassicalHodgePiUnboundedOmniverseCrown
@@ -160,7 +161,7 @@ theorem bigradedBettiHodge_of_projectivePoint_strictOmniverse
         simpa [hp] using halpha
       simpa using hbot
     subst alpha
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · exact hodge_weight_of_nonempty_codimension_strictOmniverse
       G D p (hpoint p hp) (hgeom p) halpha
 

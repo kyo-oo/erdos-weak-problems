@@ -64,6 +64,8 @@ open GSTClassicalHodgeOmniverseCausalBranchPacket
 open GSTClassicalHodgePiOmniverseCanonicalSupportSpectral
 open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTClassicalHodgeExactClayStatement
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTClassicalHodgeAugmentedTargetMatrixUnit
 open GSTGraphV2OmniversalCore
 
 variable {V : SmoothProjectiveComplexScheme}
@@ -171,7 +173,7 @@ theorem target_allSectors_unbounded
       ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
           ⟨Sector.gstPlus, R.seed.hodge⟩ target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   dsimp
   let a : ℚ :=
@@ -272,7 +274,7 @@ theorem pi_oneSourceCompositional_unbounded_crown
         ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
             ⟨Sector.gstPlus, R.seed.hodge⟩ target
         ∧ ∀ n : Nat,
-          ∃ c : (hodgeHigherCausalCosmos
+          ∃ c : (hodgeHigherCausalCosmos.{0, 0}
             (V := V) (H := H) (p := p)).Cell n,
             c = target ∧
               AlgebraicBranchNode (V := V) (H := H) (p := p) c) := by

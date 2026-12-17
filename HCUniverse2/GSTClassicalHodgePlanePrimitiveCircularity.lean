@@ -50,6 +50,8 @@ open GSTClassicalHodgeTwoGeneratorPointKernelSaturation
 open GSTClassicalHodgeNativeGeneratorNaturality
 open GSTClassicalHodgePrimitiveArsenalRationalization
 open GSTClassicalHodgeLimitlessSpinePropagation
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeExplicitArsenalGeneration
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

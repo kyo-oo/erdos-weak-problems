@@ -59,6 +59,7 @@ open GSTClassicalHodgeCodimensionZeroDegreeApex
 open GSTClassicalHodgeRootedStrictRelationFan
 open GSTClassicalHodgeExactClayStatement
 open GSTClassicalHodgeRankFreeArsenalIrreducibility
+open GSTClassicalHodgePiOmniverseBranchSynthesis
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -75,12 +76,13 @@ noncomputable def orbitSeedOfAlgebraic
   have hrange : alpha.1 ∈ LinearMap.range (H.cycleClass p) := by
     have hatomic : alpha.1 ∈ pointCycleClassSpan p (H.cycleClass p) := halg
     rwa [← smoothProjective_cycleClass_range_eq_atomic_span V H p] at hatomic
-  rcases hrange with ⟨Z, hZ⟩
+  have hex : ∃ Z, (H.cycleClass p) Z = alpha.1 :=
+    LinearMap.mem_range.mp hrange
   exact {
-    cycle := Z
+    cycle := Classical.choose hex
     hodge := alpha
     hodge_ne_zero := hne
-    class_eq := hZ
+    class_eq := Classical.choose_spec hex
   }
 
 /-- The projective-degree apex is algebraic in the precise algebraic-Hodge

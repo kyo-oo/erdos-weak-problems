@@ -1,6 +1,7 @@
 import HCUniverse2.GSTClassicalHodgeProjectiveTwoGeneratorExternalization
 import HCUniverse2.GSTClassicalHodgePiUnboundedOmniverseCrown
 import HCUniverse2.GSTClassicalHodgePiOmniverseCanonicalSupportSpectral
+import HCUniverse2.GSTClassicalHodgePiProjectiveSpectralOmniverseFinale
 import HCUniverse2.GSTClassicalHodgeThreeUniverseSeedIdentification
 import HCUniverse2.CardinalWorldsV2
 
@@ -58,6 +59,12 @@ open GSTClassicalHodgeOmniverseStrictEventStability
 open GSTClassicalHodgePiOmniverseBranchSynthesis
 open GSTClassicalHodgePiOmniverseCanonicalSupportSpectral
 open GSTClassicalHodgePiUnboundedOmniverseCrown
+open GSTClassicalHodgeTwoGeneratorNativeArsenal
+open GSTClassicalHodgeUniversalTwoSlotNativeClosure
+open GSTClassicalHodgeRankFreePrimitiveGeneration
+open GSTClassicalHodgeNativeOperatorCohomologyRealization
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTClassicalHodgeAugmentedTargetMatrixUnit
 open GSTGraphV2OmniversalCore
 
 variable {V : SmoothProjectiveComplexScheme}
@@ -184,7 +191,7 @@ theorem canonicalTarget_allSectors_unbounded
       ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
           ⟨Sector.gstPlus, (canonicalSpineSeed G D p).hodge⟩ target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧
           AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   dsimp
@@ -196,8 +203,12 @@ theorem canonicalTarget_allSectors_unbounded
   have hEvent :
       (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
         ⟨Sector.gstPlus, S.hodge⟩
-        ⟨s, hodgeMatrixUnit S.sourceIndex j S.hodge⟩ := by
-    exact HodgeBranchEvent.matrixUnit S.hodge S.sourceIndex j s
+        ⟨s, hodgeMatrixUnit S.sourceIndex j S.hodge⟩ :=
+    ⟨j, ⟨S.sourceIndex, Finsupp.mem_support_iff.mpr
+      S.sourceCoefficient_ne_zero⟩,
+      (augmentedConcreteHodgeMatrixUnit_eq S.hodge j
+        ⟨S.sourceIndex, Finsupp.mem_support_iff.mpr
+          S.sourceCoefficient_ne_zero⟩).symm⟩
   have hHigher := algebraicBranch_has_unbounded_higher_certificate
     (V := V) (H := H) (p := p)
     ⟨s, hodgeMatrixUnit S.sourceIndex j S.hodge⟩ hAlg
@@ -298,7 +309,7 @@ theorem pi_spine_twoGenerator_fullOmniverse_crown
           ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
               ⟨Sector.gstPlus, (canonicalSpineSeed G D p).hodge⟩ target
           ∧ ∀ n : Nat,
-            ∃ c : (hodgeHigherCausalCosmos
+            ∃ c : (hodgeHigherCausalCosmos.{0, 0}
               (V := V) (H := H) (p := p)).Cell n,
               c = target ∧
               AlgebraicBranchNode (V := V) (H := H) (p := p) c) := by

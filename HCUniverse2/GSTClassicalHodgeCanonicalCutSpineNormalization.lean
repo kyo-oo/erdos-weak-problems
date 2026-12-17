@@ -88,7 +88,6 @@ theorem projectiveCutTower_eq_scale_spineNativeTower
       rw [projectiveCutTower_succ, ih, LinearMap.map_smul]
       rw [successor_spineNativeTower G p]
       simp only [towerScale_succ, smul_smul]
-      rw [mul_comm (towerScale p) (successorScalar p)]
 
 /-- Taking the genuine cycle class turns the preceding native equation into the
 same exact scalar relation on the cohomological side. -/
@@ -130,7 +129,7 @@ theorem canonicalCutProgram_origin_ne_zero_iff_spineHodgeSeed_ne_zero
     (G : GeometricCycleClassSpine V H)
     (p : Nat) :
     (canonicalCutProgram (V := V) (H := H) p).cohomologyEval G
-        (GSTClassicalHodgeHandwrittenPiCorrespondenceProgramLanding.correspondenceGeometricOriginClass V H) ≠ 0
+        (GSTClassicalHodgeGradedCorrespondenceProgramOrbit.correspondenceGeometricOriginClass V H) ≠ 0
       ↔ spineHodgeSeed G p ≠ 0 := by
   rw [GSTClassicalHodgeCanonicalCutProgramSpine.canonicalCutProgram_origin_ne_zero_iff G p]
   exact projectiveCutTower_class_ne_zero_iff_spineHodgeSeed_ne_zero G p
