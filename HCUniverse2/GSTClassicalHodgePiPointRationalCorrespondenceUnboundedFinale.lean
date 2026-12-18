@@ -56,6 +56,8 @@ open GSTClassicalHodgePiOmniverseCanonicalSupportSpectral
 open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTClassicalHodgeExactClayStatement
 open GSTGraphV2OmniversalCore
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeConcreteRankFreeGeneration
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -318,7 +320,7 @@ theorem bigradedBettiHodge_of_point_rationalCorrespondence_omniverse
         simpa [hp] using halpha
       simpa using this
     subst alpha
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · let x := Classical.choice (hpoint p hp)
     let alphaH : ClassicalHodgeFiber V H p := ⟨alpha, halpha⟩
     exact ⟨correspondenceCollapseCycle G D p x

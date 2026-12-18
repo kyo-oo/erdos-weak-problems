@@ -192,7 +192,10 @@ theorem canonicalRootToBasisProgram_origin_action
     simpa [hodgeCoordinate] using S.sourceCoefficient_ne_zero
   rw [canonicalRootToBasisProgram, cohomologyEval_smul]
   rw [canonicalRootToTargetProgram_origin_action G p hne F j]
-  simp [rootedFanTarget, hodgeMatrixUnit_apply, S, hc, smul_smul]
+  have hunit : (hodgeCoordinate S.sourceIndex S.hodge)⁻¹ *
+      hodgeCoordinate S.sourceIndex S.hodge = 1 :=
+    inv_mul_cancel₀ (by simpa [hodgeCoordinate] using S.sourceCoefficient_ne_zero)
+  simp [rootedFanTarget, hodgeMatrixUnit_apply, S, hc, smul_smul, hunit]
 
 /-- Every basis sheet belongs to the orbit ITSELF (not merely its external
 span), because its witness is the explicit root-to-basis program above. -/

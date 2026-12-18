@@ -222,7 +222,7 @@ theorem bigradedBettiHodge_of_strictKernelCyclicPackets
   by_cases halpha : alpha = 0
   · have hx0 : x = 0 := congrArg Subtype.val halpha
     subst x
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · exact (Classical.choice (packet q alpha halpha)).target_cycle
 
 #check StrictKernelCyclicPacket

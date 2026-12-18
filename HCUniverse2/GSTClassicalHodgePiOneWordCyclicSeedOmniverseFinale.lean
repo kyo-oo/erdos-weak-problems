@@ -60,6 +60,7 @@ open GSTClassicalHodgeNativeTransferAddressIdentification
 open GSTClassicalHodgeTransferSeedUniverse
 open GSTTransferBridgeV2
 open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeGeometricCycleClassSpine
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -267,7 +268,7 @@ theorem bigradedBettiHodge_of_oneWordCyclicSeedPackets
   by_cases halpha : alpha = 0
   · have hx0 : x = 0 := congrArg Subtype.val halpha
     subst x
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · exact (Classical.choice (packet q alpha halpha)).target_cycle
 
 #check CanonicalOneWordCyclicSeedPacket

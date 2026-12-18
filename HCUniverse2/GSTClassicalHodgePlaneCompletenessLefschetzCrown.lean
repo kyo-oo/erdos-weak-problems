@@ -96,7 +96,7 @@ theorem fixedSource_branch_collapse_via_L2
             GSTClassicalHodgeRankFreePrimitiveGeneration.liftFiniteHodgeOperator
               (GSTClassicalHodgeRankFreePrimitiveGeneration.pairBasisIndex i.1 j)
               (diagonalLefschetzQ 2 2) alpha) := by
-  rw [fixedSource_branch_collapse alpha i]
+  conv_lhs => rw [fixedSource_branch_collapse alpha i]
   apply Finset.sum_congr rfl
   intro j hj
   rw [fixedSource_target_is_normalized_L2 alpha i j]

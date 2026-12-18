@@ -53,10 +53,12 @@ theorem hodgeWeightLive_of_omniversalGhost
     rationalHodgeSubspace (H.hodgeBigrading E.weight) ≠ ⊥ := by
   intro hbot
   have hmem := (classicalHodgeBasis V H E.weight E.sheet).2
-  rw [hbot] at hmem
+  have hmem2 : (classicalHodgeBasis V H E.weight E.sheet).1 ∈
+      rationalHodgeSubspace (H.hodgeBigrading E.weight) := hmem
+  rw [hbot] at hmem2
   have hval :
       (classicalHodgeBasis V H E.weight E.sheet).1 = 0 := by
-    simpa using hmem
+    simpa using hmem2
   have hzero :
       classicalHodgeBasis V H E.weight E.sheet = 0 := by
     apply Subtype.ext

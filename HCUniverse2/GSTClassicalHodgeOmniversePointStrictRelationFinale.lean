@@ -62,6 +62,7 @@ open GSTClassicalHodgeFiniteClosedCorrespondence
 open GSTClassicalHodgeStrictCorrespondenceAnalyticSpan
 open GSTClassicalHodgeStrictCorrespondenceBettiTracePushPull
 open GSTClassicalHodgeDegreeCertifiedStrictRelationFinale
+open GSTNativeCodimensionCyclePresentation
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

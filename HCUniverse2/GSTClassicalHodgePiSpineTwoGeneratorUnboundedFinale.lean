@@ -123,7 +123,7 @@ theorem canonicalTargetCycle_spec
           (twoSlotCodeHodge (canonicalSpineSeed G D p).sourceIndex j
             (canonicalSpineSeed G D p).hodge).1 := by
       simpa [primitivePair, toCycleClassOperatorPair,
-        NativeHodgePrimitive.ambient] using
+        GSTClassicalHodgeGeometryFirstTwoGenerator.NativeHodgePrimitive.ambient] using
         R.toGeometryFirst.code.ambient_on_hodge (canonicalSpineSeed G D p).hodge
     rw [hcoh] at hpair
     have hdiag : (twoSlotCodeHodge (canonicalSpineSeed G D p).sourceIndex j
@@ -142,7 +142,6 @@ theorem canonicalTargetCycle_spec
         (primitivePair R.toGeometryFirst.code).cycleOperator
           (canonicalSpineSeed G D p).cycle from rfl]
     rw [hpair, smul_smul, inv_mul_cancel₀ hc, one_smul]
-    rfl
   · rw [canonicalTargetCycle, if_neg hij]
     exact (canonicalSpineSeed G D p).targetCycle_spec j hij R.toGeometryFirst
 
@@ -263,7 +262,7 @@ theorem collapse_exact_ncohomology
         (basis i).1 i =
           GSTNCohomology.towerWindow depth
             ((liveSupportNShape alpha).channel i) 1 := by
-  exact packet_has_exact_ncohomology depth alpha
+  exact GSTClassicalHodgePiProjectiveSpectralOmniverseFinale.packet_has_exact_ncohomology depth alpha
 
 /-- **PI-WIDE TWO-GENERATOR / FULL GST OMNIVERSE FINALE.**
 The global rational Hodge statement is obtained from one canonical nonzero

@@ -162,7 +162,7 @@ theorem spineSeed_exact_ncohomology
         (basis i).1 i =
           GSTNCohomology.towerWindow depth
             ((liveSupportNShape (spineHodgeSeed G p)).channel i) 1 := by
-  exact packet_has_exact_ncohomology depth (spineHodgeSeed G p)
+  exact GSTClassicalHodgePiProjectiveSpectralOmniverseFinale.packet_has_exact_ncohomology depth (spineHodgeSeed G p)
 
 /-- Every rational Hodge state in a fixed weight collapses to a genuine native
 cycle using the SINGLE canonical spine source for that weight. -/

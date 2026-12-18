@@ -123,7 +123,7 @@ theorem ghostSeedTarget_descendingAction_mismatch_formula
   have hkill := ghost_kills_descendingAction_on_seed G E S i₀ U T hT
   have hbranch := congrArg Subtype.val
     (hodgeMatrixUnit_apply S.sourceIndex E.sheet S.hodge)
-  rw [map_sub, hkill, hbranch, map_smul]
+  rw [map_sub, hkill, hbranch, Submodule.coe_smul, map_smul]
   simp only [zero_sub, smul_eq_mul]
 
 /-- The coherent-native branch defect is nonzero for every descending ambient

@@ -61,6 +61,8 @@ open GSTClassicalHodgePiOmniverseCanonicalSupportSpectral
 open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTClassicalHodgeExactClayStatement
 open GSTGraphV2OmniversalCore
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeAugmentedTargetMatrixUnit
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -218,7 +220,11 @@ theorem target_allSectors_unbounded
       (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
         ⟨Sector.gstPlus, R.seed.hodge⟩
         ⟨s, hodgeMatrixUnit R.seed.sourceIndex j R.seed.hodge⟩ :=
-    HodgeBranchEvent.matrixUnit R.seed.hodge R.seed.sourceIndex j s
+    ⟨j, ⟨R.seed.sourceIndex, Finsupp.mem_support_iff.mpr
+      R.seed.sourceCoefficient_ne_zero⟩,
+      (augmentedConcreteHodgeMatrixUnit_eq R.seed.hodge j
+        ⟨R.seed.sourceIndex, Finsupp.mem_support_iff.mpr
+          R.seed.sourceCoefficient_ne_zero⟩).symm⟩
   exact ⟨hAlg, hEvent,
     algebraicBranch_has_unbounded_higher_certificate
       (V := V) (H := H) (p := p)
@@ -258,7 +264,7 @@ theorem bigradedBettiHodge_of_piPointFiniteCorrespondenceRealization
         simpa [hp] using halpha
       simpa using this
     subst alpha
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · let W := Classical.choice (R p hp)
     let alphaH : ClassicalHodgeFiber V H p := ⟨alpha, halpha⟩
     exact ⟨W.collapseCycle alphaH, W.collapseCycle_spec alphaH⟩

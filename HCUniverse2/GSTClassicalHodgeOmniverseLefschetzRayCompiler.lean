@@ -71,6 +71,8 @@ open GSTClassicalHodgeSynchronizedDefectOrbit
 open GSTClassicalHodgePiOneSourceCompositionalCorrespondenceFinale
 open GSTGraphV2OmniversalCore
 open GSTGraphV2OmniversalHyperEvents
+open GSTClassicalHodgeRankFreePrimitiveGeneration
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -190,7 +192,9 @@ theorem causalPath_has_realized_expression_sourcewise
       ExprMaterializesBranch E u v := by
   have Cedge : PrimitiveBranchCompiler (V := V) (H := H) (p := p) :=
     primitiveBranchCompiler_of_sourcewiseLocalizedL2 C
-  induction gamma with
+  induction gamma using OmniversalGraph.Path.rec
+    (motive := fun u' v' _ => exists E : RealizedCorrespondenceExpr V H p,
+      ExprMaterializesBranch E u' v') with
   | nil x =>
       exact ⟨.atom (diagonalRealized (V := V) (H := H) (p := p)),
         diagonal_materializes_reflexive_branch x⟩

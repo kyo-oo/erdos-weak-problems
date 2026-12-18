@@ -56,6 +56,7 @@ open GSTClassicalHodgePrincipalCutSpectralFusion
 open GSTClassicalHodgeClosedCorrespondenceSpectralAmplifier
 open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTGraphV2OmniversalCore
+open GSTNativeCodimensionCyclePresentation
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -250,7 +251,7 @@ theorem bigradedBettiHodge_of_oneObservablePiPackets
   by_cases hzero : alpha = 0
   · have hazero : a = 0 := congrArg Subtype.val hzero
     subst a
-    exact LinearMap.zero_mem _
+    exact Submodule.zero_mem _
   · obtain ⟨x, R, hvis⟩ := packet p alpha hzero
     exact target_cycle_of_oneObservable_pointPacket
       G D alpha x R hvis
