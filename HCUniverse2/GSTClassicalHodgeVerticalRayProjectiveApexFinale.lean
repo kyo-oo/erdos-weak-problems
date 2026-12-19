@@ -103,7 +103,7 @@ theorem exactHodge_of_verticalRays_and_apexLocalizedL2
       exact not_ne_iff.mp hlive
     have halpha0 : alpha = 0 := by
       rw [hbot] at halpha
-      exact Submodule.mem_bot.mp halpha
+      exact (Submodule.mem_bot (R := ℚ)).mp halpha
     subst alpha
     exact ⟨0, LinearMap.map_zero _⟩
 
@@ -158,7 +158,7 @@ theorem exactHodge_of_verticalRays_and_projectiveApexL2Spokes
       exact not_ne_iff.mp hlive
     have halpha0 : alpha = 0 := by
       rw [hbot] at halpha
-      exact Submodule.mem_bot.mp halpha
+      exact (Submodule.mem_bot (R := ℚ)).mp halpha
     subst alpha
     exact ⟨0, LinearMap.map_zero _⟩
 

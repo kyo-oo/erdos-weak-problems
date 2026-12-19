@@ -58,6 +58,7 @@ open GSTClassicalHodgeExactClayStatement
 open GSTGraphV2OmniversalCore
 open GSTNativeCodimensionCyclePresentation
 open GSTClassicalHodgeConcreteRankFreeGeneration
+open GSTClassicalHodgeFiniteClosedCorrespondence.FiniteClosedCorrespondence
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -211,8 +212,11 @@ theorem pointCorrespondenceTarget_allSectors_unbounded
         ⟨Sector.gstPlus, pointHodgeSource G p x⟩
         ⟨s, hodgeMatrixUnit (pointSourceIndex G D p x) j
           (pointHodgeSource G p x)⟩ :=
-    HodgeBranchEvent.matrixUnit (pointHodgeSource G p x)
-      (pointSourceIndex G D p x) j s
+    ⟨j, ⟨pointSourceIndex G D p x, Finsupp.mem_support_iff.mpr
+      (pointSourceCoefficient_ne_zero G D p x)⟩,
+      (augmentedConcreteHodgeMatrixUnit_eq (pointHodgeSource G p x) j
+        ⟨pointSourceIndex G D p x, Finsupp.mem_support_iff.mpr
+          (pointSourceCoefficient_ne_zero G D p x)⟩).symm⟩
   exact ⟨hAlg, hEvent,
     algebraicBranch_has_unbounded_higher_certificate
       (V := V) (H := H) (p := p)
@@ -267,17 +271,18 @@ theorem correspondenceCollapseCycle_spec
     (alpha : ClassicalHodgeFiber V H p) :
     H.cycleClass p (correspondenceCollapseCycle G D p x A T hT alpha) = alpha.1 := by
   rw [correspondenceCollapseCycle, map_sum]
-  simp only [LinearMap.map_smul]
-  rw [show alpha =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
-        ((classicalHodgeBasis V H p).repr alpha j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr alpha]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [pointTargetCycleOfRationalCorrespondence_spec
-    G D p x j (A j) (T j) (hT j) (hA j)]
+  have hspec : ∀ j : ClassicalHodgeBasisIndex V H p,
+      H.cycleClass p (pointTargetCycleOfRationalCorrespondence
+        G D p x j (A j) (T j) (hT j)) =
+        (classicalHodgeBasis V H p j).1 :=
+    fun j => pointTargetCycleOfRationalCorrespondence_spec
+      G D p x j (A j) (T j) (hT j) (hA j)
+  simp only [LinearMap.map_smul, hspec]
+  rw [hodgeClass_eq_support_sum alpha]
+  exact Finset.sum_coe_sort
+    (s := ((classicalHodgeBasis V H p).repr alpha).support)
+    (f := fun j => (classicalHodgeBasis V H p).repr alpha j •
+      (classicalHodgeBasis V H p j).1)
 
 /-- **PI-WIDE POINT / RATIONAL-CORRESPONDENCE / FULL OMNIVERSE LANDING.** -/
 theorem bigradedBettiHodge_of_point_rationalCorrespondence_omniverse

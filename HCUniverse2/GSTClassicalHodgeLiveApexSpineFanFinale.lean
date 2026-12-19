@@ -54,7 +54,7 @@ variable {H : HodgeBigradedBettiData V}
 /-- A Hodge weight is live exactly when its rational `(p,p)` subspace is not
 bottom. -/
 def HodgeWeightLive (H : HodgeBigradedBettiData V) (p : Nat) : Prop :=
-  rationalHodgeSubspace (H.hodgeBigrading p) != ⊥
+  rationalHodgeSubspace (H.hodgeBigrading p) ≠ ⊥
 
 /-- **LIVE-WEIGHT SINGLE-PROGRAM GENERATION.**
 Dead sheets are represented by the explicit zero-output program.  A live sheet
@@ -80,7 +80,7 @@ theorem singleProgramGeneration_of_live_apexSpineFans
       exact not_ne_iff.mp hlive
     have halpha0 : alpha = 0 := by
       rw [hbot] at halpha
-      exact Submodule.mem_bot.mp halpha
+      exact (Submodule.mem_bot (R := ℚ)).mp halpha
     subst alpha
     refine ⟨zeroOutputProgram V H p, ?_⟩
     exact (zeroOutputProgram_eval G p).symm

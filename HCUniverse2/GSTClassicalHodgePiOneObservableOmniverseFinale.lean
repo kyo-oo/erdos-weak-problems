@@ -56,6 +56,7 @@ open GSTClassicalHodgePrincipalCutSpectralFusion
 open GSTClassicalHodgeClosedCorrespondenceSpectralAmplifier
 open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeLocalCyclicCriterion
 open GSTNativeCodimensionCyclePresentation
 
 variable {V : SmoothProjectiveComplexScheme}

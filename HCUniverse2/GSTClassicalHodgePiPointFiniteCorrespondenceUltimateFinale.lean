@@ -63,6 +63,9 @@ open GSTClassicalHodgeExactClayStatement
 open GSTGraphV2OmniversalCore
 open GSTNativeCodimensionCyclePresentation
 open GSTClassicalHodgeAugmentedTargetMatrixUnit
+open GSTClassicalHodgePiOmniverseBranchSynthesis
+open GSTClassicalHodgeFiniteSupportArsenalConjugation
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -167,16 +170,12 @@ theorem collapseCycle_spec
     (alpha : ClassicalHodgeFiber V H p) :
     H.cycleClass p (R.collapseCycle alpha) = alpha.1 := by
   rw [collapseCycle, map_sum]
-  simp only [LinearMap.map_smul]
-  rw [show alpha =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
-        ((classicalHodgeBasis V H p).repr alpha j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr alpha]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [R.basisCycle_spec j]
+  simp only [LinearMap.map_smul, R.basisCycle_spec]
+  rw [hodgeClass_eq_support_sum alpha]
+  exact Finset.sum_coe_sort
+    (s := ((classicalHodgeBasis V H p).repr alpha).support)
+    (f := fun j => (classicalHodgeBasis V H p).repr alpha j •
+      (classicalHodgeBasis V H p j).1)
 
 /-- Fixed-weight exact Hodge landing from the genuine finite-correspondence
 packet. -/

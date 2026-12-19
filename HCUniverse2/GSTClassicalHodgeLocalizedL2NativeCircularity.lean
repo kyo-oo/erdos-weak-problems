@@ -153,17 +153,15 @@ theorem hodge_weight_of_fixedSource_localizedL2_native
     have hinv := (LinearMap.range (H.cycleClass p)).smul_mem c⁻¹ hscaled
     simpa [c, hc, smul_smul] using hinv
   intro alpha halpha
-  let a : ClassicalHodgeFiber V H p := ⟨alpha, halpha⟩
-  rw [show a =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr a).support,
-        ((classicalHodgeBasis V H p).repr a j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr a]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
-  apply Submodule.sum_mem
-  intro j hj
-  exact (LinearMap.range (H.cycleClass p)).smul_mem
-    ((classicalHodgeBasis V H p).repr a j) (hbasis j)
+  have hrange :
+      (⟨alpha, halpha⟩ : ClassicalHodgeFiber V H p).1 ∈
+        LinearMap.range (H.cycleClass p) := by
+  · rw [hodgeClass_eq_support_sum (⟨alpha, halpha⟩ : ClassicalHodgeFiber V H p)]
+    apply Submodule.sum_mem
+    intro i _
+    exact (LinearMap.range (H.cycleClass p)).smul_mem
+      ((classicalHodgeBasis V H p).repr ⟨alpha, halpha⟩ i.1) (hbasis i.1)
+  exact hrange
 
 /-- **EXACT LOCALIZED-L² FRONTIER.**
 With one synchronized nonzero algebraic source fixed, the all-target family of

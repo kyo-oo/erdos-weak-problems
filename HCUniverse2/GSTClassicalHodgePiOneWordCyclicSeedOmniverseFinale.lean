@@ -61,6 +61,8 @@ open GSTClassicalHodgeTransferSeedUniverse
 open GSTTransferBridgeV2
 open GSTGraphV2OmniversalCore
 open GSTClassicalHodgeGeometricCycleClassSpine
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTWorldRecoordinationGroupoid
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -129,8 +131,10 @@ theorem live_basis_algebraic
   have h := P.spectral.toClassicalHodgeSpectralOperator
     |>.selected_basis_algebraic_of_cyclic_seed
       P.coefficient P.coefficient_ne_zero P.cyclic_seed_atomic i
-  rw [P.basisIndex_eq] at h
-  exact h
+  have h' : (classicalHodgeBasis V H p (P.spectral.basisIndex i)).1 ∈
+      pointCycleClassSpan p (H.cycleClass p) := h
+  rw [P.basisIndex_eq] at h'
+  exact h'
 
 /-- Every actual support index of `alpha` is therefore an algebraic basis
 sheet. -/
@@ -151,7 +155,7 @@ theorem target_cycle
     (P : CanonicalOneWordCyclicSeedPacket G alpha) :
     ∃ Z : codimensionCycles V.X p,
       H.cycleClass p Z = alpha.1 := by
-  apply target_cycle_of_canonical_projective_spectral_packet
+  apply CanonicalProjectiveSpectralPacket.target_cycle
   let Q : CanonicalProjectiveSpectralPacket G alpha := {
     spectral := P.spectral
     basisIndex_eq := P.basisIndex_eq

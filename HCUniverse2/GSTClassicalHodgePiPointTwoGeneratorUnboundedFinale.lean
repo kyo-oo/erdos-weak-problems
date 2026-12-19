@@ -54,6 +54,9 @@ open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTGraphV2OmniversalCore
 open GSTNativeCodimensionCyclePresentation
 open GSTGeometricRealizationStage2F
+open GSTClassicalHodgeFiniteSupportArsenalConjugation
+open GSTClassicalHodgeAugmentedTargetMatrixUnit
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -91,11 +94,12 @@ theorem pointTargetCycle_spec
     (p : Nat)
     (x : CodimensionPoint V.X p)
     (j : ClassicalHodgeBasisIndex V H p)
+    (hij : (pointOrbitSeed G D p x).sourceIndex ≠ j)
     (R : ProjectiveTwoGenerator (V := V) (H := H)
       (pointOrbitSeed G D p x).sourceIndex j) :
     H.cycleClass p (pointTargetCycle G D p x j R) =
       (classicalHodgeBasis V H p j).1 := by
-  exact (pointOrbitSeed G D p x).targetCycle_spec j R.toGeometryFirst
+  exact (pointOrbitSeed G D p x).targetCycle_spec j hij R.toGeometryFirst
 
 /-- The corresponding GST matrix-unit branch is algebraic before entering the
 unbounded branch cosmos. -/
@@ -115,8 +119,8 @@ theorem pointMatrixUnitBranch_algebraic
   let c := (classicalHodgeBasis V H p).repr S.hodge S.sourceIndex
   have hbasis :
       (classicalHodgeBasis V H p j).1 ∈ LinearMap.range (H.cycleClass p) :=
-    ⟨pointTargetCycle G D p x j R,
-      pointTargetCycle_spec G D p x j R⟩
+    ⟨(S.basisCycleBridge (fun k => (R k).toGeometryFirst)).basisCycle j,
+      (S.basisCycleBridge (fun k => (R k).toGeometryFirst)).basisCycle_spec j⟩
   have hscaled := (LinearMap.range (H.cycleClass p)).smul_mem c hbasis
   simpa [S, c, hodgeMatrixUnit_apply, hodgeCoordinate] using hscaled
 
@@ -152,13 +156,19 @@ theorem pointTarget_allSectors_unbounded
       (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
         ⟨Sector.gstPlus, S.hodge⟩
         ⟨s, hodgeMatrixUnit S.sourceIndex j S.hodge⟩ :=
-    HodgeBranchEvent.matrixUnit S.hodge S.sourceIndex j s
+    ⟨j, ⟨S.sourceIndex, Finsupp.mem_support_iff.mpr
+      S.sourceCoefficient_ne_zero⟩,
+      (augmentedConcreteHodgeMatrixUnit_eq S.hodge j
+        ⟨S.sourceIndex, Finsupp.mem_support_iff.mpr
+          S.sourceCoefficient_ne_zero⟩).symm⟩
   exact ⟨hAlg, hEvent,
     algebraicBranch_has_unbounded_higher_certificate
       (V := V) (H := H) (p := p)
       ⟨s, hodgeMatrixUnit S.sourceIndex j S.hodge⟩ hAlg⟩
 
-/-- Finite native collapse of an arbitrary Hodge class from the point source. -/
+/-- Finite native collapse of an arbitrary Hodge class from the point source.
+Built on the green `basisCycleBridge` dite so that every support element,
+including the live source sheet itself, is a genuine native cycle. -/
 noncomputable def pointCollapseCycle
     (G : GeometricCycleClassSpine V H)
     (D : ProjectiveDegreeTraceSemantics V H)
@@ -171,7 +181,8 @@ noncomputable def pointCollapseCycle
     codimensionCycles V.X p :=
   ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
     ((classicalHodgeBasis V H p).repr alpha j) •
-      pointTargetCycle G D p x j (R j)
+      ((pointOrbitSeed G D p x).basisCycleBridge
+        (fun k => (R k).toGeometryFirst)).basisCycle j
 
 /-- Exact cycle-class identity for the finite point-source collapse. -/
 theorem pointCollapseCycle_spec
@@ -185,16 +196,14 @@ theorem pointCollapseCycle_spec
     (alpha : ClassicalHodgeFiber V H p) :
     H.cycleClass p (pointCollapseCycle G D p x R alpha) = alpha.1 := by
   rw [pointCollapseCycle, map_sum]
-  simp only [LinearMap.map_smul]
-  rw [show alpha =
-      ∑ j ∈ ((classicalHodgeBasis V H p).repr alpha).support,
-        ((classicalHodgeBasis V H p).repr alpha j) •
-          classicalHodgeBasis V H p j by
-    exact (classicalHodgeBasis V H p).sum_repr alpha]
-  simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [pointTargetCycle_spec G D p x j (R j)]
+  simp only [LinearMap.map_smul,
+    ((pointOrbitSeed G D p x).basisCycleBridge
+      (fun k => (R k).toGeometryFirst)).basisCycle_spec]
+  rw [hodgeClass_eq_support_sum alpha]
+  exact Finset.sum_coe_sort
+    (s := ((classicalHodgeBasis V H p).repr alpha).support)
+    (f := fun j => (classicalHodgeBasis V H p).repr alpha j •
+      (classicalHodgeBasis V H p j).1)
 
 /-- Weight-local complete crown: actual target cycle, exact N-cohomology, and
 three-sector unbounded algebraic target branches. -/

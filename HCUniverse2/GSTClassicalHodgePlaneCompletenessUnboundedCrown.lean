@@ -39,6 +39,8 @@ open GSTClassicalHodgePlaneCompletenessTheorem
 open GSTClassicalHodgePlaneCompletenessLefschetzCrown
 open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTClassicalHodgeExplicitArsenalGeneration
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
