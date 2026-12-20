@@ -171,7 +171,7 @@ theorem targetBranch_has_unbounded_causal_certificate
         ⟨Sector.gstPlus, alpha⟩
         ⟨s, hodgeMatrixUnit i.1 j alpha⟩
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0}
           (V := V) (H := H) (p := p)).Cell n,
           c = ⟨s, hodgeMatrixUnit i.1 j alpha⟩ := by
   obtain ⟨i, hevent, hi⟩ :=
@@ -218,7 +218,7 @@ theorem oneObservable_pi_omniverse_crown
           ⟨Sector.gstPlus, alpha⟩
           ⟨s, hodgeMatrixUnit i.1 j alpha⟩
         ∧ ∀ n : Nat,
-          ∃ c : (hodgeHigherCausalCosmos
+          ∃ c : (hodgeHigherCausalCosmos.{0, 0}
             (V := V) (H := H) (p := p)).Cell n,
             c = ⟨s, hodgeMatrixUnit i.1 j alpha⟩)
     ∧

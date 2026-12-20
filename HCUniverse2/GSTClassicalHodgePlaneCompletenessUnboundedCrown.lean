@@ -54,7 +54,7 @@ theorem fixedSource_target_has_unbounded_higher_tower
     (s : Sector)
     (j : ClassicalHodgeBasisIndex V H p) :
     ∀ n : Nat,
-      ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+      ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
         c =
           (⟨s, hodgeMatrixUnit i.1 j alpha⟩ :
             HodgeBranchNode (V := V) (H := H) (p := p)) := by
@@ -87,7 +87,7 @@ theorem fixedSource_target_full_omniverse_certificate
           (GSTClassicalHodgeRankFreePrimitiveGeneration.pairBasisIndex i.1 j)
           (diagonalLefschetzQ 2 2) alpha
     ∧ (∀ n : Nat,
-      ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+      ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
         c =
           (⟨s, hodgeMatrixUnit i.1 j alpha⟩ :
             HodgeBranchNode (V := V) (H := H) (p := p))) := by
@@ -129,7 +129,7 @@ theorem gst_plane_completeness_unbounded_via_universal_L2
               HodgeBranchNode (V := V) (H := H) (p := p)))
       ∧ (∀ s : Sector, ∀ j : ClassicalHodgeBasisIndex V H p,
           ∀ n : Nat,
-            ∃ c : (hodgeHigherCausalCosmos
+            ∃ c : (hodgeHigherCausalCosmos.{0, 0}
               (V := V) (H := H) (p := p)).Cell n,
               c =
                 (⟨s, hodgeMatrixUnit i.1 j alpha⟩ :

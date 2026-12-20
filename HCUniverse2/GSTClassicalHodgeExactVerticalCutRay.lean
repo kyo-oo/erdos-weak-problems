@@ -48,6 +48,7 @@ open GSTCompactNativeCyclePresentation
 open GSTClassicalHodgePointKernelOperatorLift
 open GSTClassicalHodgeCodimensionZeroFundamentalCycle
 open GSTClassicalHodgePointClosureRelativeCut
+open GSTClassicalHodgePointClosurePrincipalCut
 open GSTClassicalHodgePrincipalCutSuccessorOperator
 open GSTClassicalHodgeLimitlessProjectiveLefschetzTower
 open GSTClassicalHodgeProjectiveDegreeTrace
@@ -91,7 +92,7 @@ theorem successorPresentation_nonnegative
   intro z
   classical
   unfold successorPresentation
-  rw [Finset.sum_apply]
+  rw [Finsupp.coe_finset_sum, Finset.sum_apply]
   exact Finset.sum_nonneg fun y hy =>
     successorAtomPresentation_nonnegative (V := V) p x y z
 
@@ -108,7 +109,7 @@ theorem successorPresentation_exact_target_pos
         CodimensionPoint V.X (p + 1)) := by
   classical
   unfold successorPresentation
-  rw [Finset.sum_apply]
+  rw [Finsupp.coe_finset_sum, Finset.sum_apply]
   apply Finset.sum_pos'
   · intro y hy
     exact successorAtomPresentation_nonnegative (V := V) p x y _
@@ -206,7 +207,7 @@ theorem codimensionZeroPresentation_nonnegative
   intro x
   classical
   unfold codimensionZeroPresentation
-  rw [Finset.sum_apply]
+  rw [Finsupp.coe_finset_sum, Finset.sum_apply]
   apply Finset.sum_nonneg
   intro y hy
   by_cases hxy : x = y
@@ -223,7 +224,7 @@ theorem codimensionZeroPresentation_pos_of_mem
     0 < codimensionZeroPresentation V x := by
   classical
   unfold codimensionZeroPresentation
-  rw [Finset.sum_apply]
+  rw [Finsupp.coe_finset_sum, Finset.sum_apply]
   apply Finset.sum_pos'
   · intro y hy
     by_cases hxy : x = y

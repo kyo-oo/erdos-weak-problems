@@ -193,11 +193,7 @@ theorem causalPath_has_realized_expression_sourcewise
       ExprMaterializesBranch E u v := by
   have Cedge : PrimitiveBranchCompiler (V := V) (H := H) (p := p) :=
     primitiveBranchCompiler_of_sourcewiseLocalizedL2 C
-  induction gamma using OmniversalGraph.Path.rec
-    (motive := fun (u' v' : OmniversalGraph.Node
-        (hodgeBranchGraph (V := V) (H := H) (p := p))) _ =>
-      exists E : RealizedCorrespondenceExpr V H p,
-        ExprMaterializesBranch E u' v') with
+  induction gamma with
   | nil x =>
       exact ⟨.atom (diagonalRealized (V := V) (H := H) (p := p)),
         diagonal_materializes_reflexive_branch x⟩

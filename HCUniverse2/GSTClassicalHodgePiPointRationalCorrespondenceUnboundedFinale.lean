@@ -58,6 +58,8 @@ open GSTClassicalHodgeExactClayStatement
 open GSTGraphV2OmniversalCore
 open GSTNativeCodimensionCyclePresentation
 open GSTClassicalHodgeConcreteRankFreeGeneration
+open GSTClassicalHodgeAugmentedTargetMatrixUnit
+open GSTClassicalHodgeLocalCyclicCriterion
 open GSTClassicalHodgeFiniteClosedCorrespondence.FiniteClosedCorrespondence
 
 variable {V : SmoothProjectiveComplexScheme}
@@ -132,8 +134,6 @@ theorem pointTargetCycleOfRationalCorrespondence_spec
   have hc : c ≠ 0 := pointSourceCoefficient_ne_zero G D p x
   have hnat := (rationalPair A T hT).cycleClass_cycleOperator
     (codimensionPointCycle V.X p x)
-  change H.cycleClass p (codimensionPointCycle V.X p x) =
-    (pointHodgeSource G p x).1 at rfl
   rw [show H.cycleClass p (codimensionPointCycle V.X p x) =
       (pointHodgeSource G p x).1 by rfl, hA] at hnat
   unfold pointTargetCycleOfRationalCorrespondence
@@ -202,7 +202,7 @@ theorem pointCorrespondenceTarget_allSectors_unbounded
       ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
           ⟨Sector.gstPlus, pointHodgeSource G p x⟩ target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   dsimp
   have hAlg := pointCorrespondenceMatrixUnit_algebraic
@@ -279,10 +279,10 @@ theorem correspondenceCollapseCycle_spec
       G D p x j (A j) (T j) (hT j) (hA j)
   simp only [LinearMap.map_smul, hspec]
   rw [hodgeClass_eq_support_sum alpha]
-  exact Finset.sum_coe_sort
+  exact (Finset.sum_coe_sort
     (s := ((classicalHodgeBasis V H p).repr alpha).support)
     (f := fun j => (classicalHodgeBasis V H p).repr alpha j •
-      (classicalHodgeBasis V H p j).1)
+      (classicalHodgeBasis V H p j).1)).symm
 
 /-- **PI-WIDE POINT / RATIONAL-CORRESPONDENCE / FULL OMNIVERSE LANDING.** -/
 theorem bigradedBettiHodge_of_point_rationalCorrespondence_omniverse

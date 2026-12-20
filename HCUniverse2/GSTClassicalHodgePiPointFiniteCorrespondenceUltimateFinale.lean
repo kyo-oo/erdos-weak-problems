@@ -172,10 +172,10 @@ theorem collapseCycle_spec
   rw [collapseCycle, map_sum]
   simp only [LinearMap.map_smul, R.basisCycle_spec]
   rw [hodgeClass_eq_support_sum alpha]
-  exact Finset.sum_coe_sort
+  exact (Finset.sum_coe_sort
     (s := ((classicalHodgeBasis V H p).repr alpha).support)
     (f := fun j => (classicalHodgeBasis V H p).repr alpha j •
-      (classicalHodgeBasis V H p j).1)
+      (classicalHodgeBasis V H p j).1)).symm
 
 /-- Fixed-weight exact Hodge landing from the genuine finite-correspondence
 packet. -/
@@ -200,7 +200,7 @@ theorem target_allSectors_unbounded
       ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
           ⟨Sector.gstPlus, R.seed.hodge⟩ target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   dsimp
   let c : ℚ :=
@@ -320,7 +320,7 @@ theorem pi_finiteCorrespondence_unbounded_crown
         ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
             ⟨Sector.gstPlus, W.seed.hodge⟩ target
         ∧ ∀ n : Nat,
-          ∃ c : (hodgeHigherCausalCosmos
+          ∃ c : (hodgeHigherCausalCosmos.{0, 0}
             (V := V) (H := H) (p := p)).Cell n,
             c = target ∧
               AlgebraicBranchNode (V := V) (H := H) (p := p) c) := by

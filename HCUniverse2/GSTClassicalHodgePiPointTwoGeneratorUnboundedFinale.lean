@@ -2,6 +2,7 @@ import HCUniverse2.GSTClassicalHodgeProjectivePointOmniverseSource
 import HCUniverse2.GSTClassicalHodgeProjectiveTwoGeneratorExternalization
 import HCUniverse2.GSTClassicalHodgePiUnboundedOmniverseCrown
 import HCUniverse2.GSTClassicalHodgePiOmniverseCanonicalSupportSpectral
+import HCUniverse2.GSTClassicalHodgePiProjectiveSpectralOmniverseFinale
 
 /-!
 # GST CLASSICAL HODGE — PI POINT / TWO-GENERATOR / UNBOUNDED FINALE
@@ -117,12 +118,27 @@ theorem pointMatrixUnitBranch_algebraic
         LinearMap.range (H.cycleClass p) := by
   let S := pointOrbitSeed G D p x
   let c := (classicalHodgeBasis V H p).repr S.hodge S.sourceIndex
-  have hbasis :
-      (classicalHodgeBasis V H p j).1 ∈ LinearMap.range (H.cycleClass p) :=
-    ⟨(S.basisCycleBridge (fun k => (R k).toGeometryFirst)).basisCycle j,
-      (S.basisCycleBridge (fun k => (R k).toGeometryFirst)).basisCycle_spec j⟩
-  have hscaled := (LinearMap.range (H.cycleClass p)).smul_mem c hbasis
-  simpa [S, c, hodgeMatrixUnit_apply, hodgeCoordinate] using hscaled
+  by_cases hij : S.sourceIndex = j
+  · -- diagonal sheet: the code observable realizes the diagonal matrix unit
+    subst hij
+    have hkey : (hodgeMatrixUnit S.sourceIndex S.sourceIndex S.hodge).1 =
+        H.cycleClass p R.toGeometryFirst.code.cycleOperator S.cycle := by
+      have hnat :=
+        (primitivePair R.toGeometryFirst.code).cycleClass_cycleOperator S.cycle
+      rw [S.class_eq] at hnat
+      rw [← R.toGeometryFirst.ambientCode_on_hodge_of_eq rfl S.hodge]
+      rw [show R.toGeometryFirst.code.cycleOperator S.cycle =
+          (primitivePair R.toGeometryFirst.code).cycleOperator S.cycle from rfl,
+        hnat]
+      rfl
+    rw [hkey]
+    exact ⟨R.toGeometryFirst.code.cycleOperator S.cycle, rfl⟩
+  · -- off-diagonal sheet: the genuine GST word realizes the basis direction
+    have hbasis :
+        (classicalHodgeBasis V H p j).1 ∈ LinearMap.range (H.cycleClass p) :=
+      ⟨pointTargetCycle G D p x j R, pointTargetCycle_spec G D p x j hij R⟩
+    have hscaled := (LinearMap.range (H.cycleClass p)).smul_mem c hbasis
+    simpa [S, c, hodgeMatrixUnit_apply, hodgeCoordinate] using hscaled
 
 /-- All three GST sectors carry the same geometrically algebraic target branch,
 with an algebraic certificate at every higher causal dimension. -/
@@ -144,7 +160,7 @@ theorem pointTarget_allSectors_unbounded
       ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
           ⟨Sector.gstPlus, (pointOrbitSeed G D p x).hodge⟩ target
       ∧ ∀ n : Nat,
-        ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+        ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
           c = target ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c := by
   dsimp
   let S := pointOrbitSeed G D p x
@@ -200,10 +216,10 @@ theorem pointCollapseCycle_spec
     ((pointOrbitSeed G D p x).basisCycleBridge
       (fun k => (R k).toGeometryFirst)).basisCycle_spec]
   rw [hodgeClass_eq_support_sum alpha]
-  exact Finset.sum_coe_sort
+  exact (Finset.sum_coe_sort
     (s := ((classicalHodgeBasis V H p).repr alpha).support)
     (f := fun j => (classicalHodgeBasis V H p).repr alpha j •
-      (classicalHodgeBasis V H p j).1)
+      (classicalHodgeBasis V H p j).1)).symm
 
 /-- Weight-local complete crown: actual target cycle, exact N-cohomology, and
 three-sector unbounded algebraic target branches. -/
@@ -231,11 +247,12 @@ theorem point_twoGenerator_fullOmniverse_crown
         ∧ (hodgeBranchGraph (V := V) (H := H) (p := p)).Event
             ⟨Sector.gstPlus, (pointOrbitSeed G D p x).hodge⟩ target
         ∧ ∀ n : Nat,
-          ∃ c : (hodgeHigherCausalCosmos (V := V) (H := H) (p := p)).Cell n,
+          ∃ c : (hodgeHigherCausalCosmos.{0, 0} (V := V) (H := H) (p := p)).Cell n,
             c = target ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c) := by
   refine ⟨⟨pointCollapseCycle G D p x R alpha,
       pointCollapseCycle_spec G D p x R alpha⟩,
-    packet_has_exact_ncohomology depth alpha, ?_⟩
+    GSTClassicalHodgePiProjectiveSpectralOmniverseFinale
+      .packet_has_exact_ncohomology depth alpha, ?_⟩
   intro s j
   exact pointTarget_allSectors_unbounded G D p x R s j
 

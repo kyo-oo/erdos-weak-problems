@@ -161,9 +161,7 @@ theorem target_cycle
     basisIndex_eq := P.basisIndex_eq
     visible := by
       intro i
-      let a : Fin (liveRank alpha) → ℚ := P.coefficient
-      refine ⟨a, P.coefficient_ne_zero, ?_⟩
-      exact P.cyclic_seed_atomic
+      exact ⟨P.coefficient, P.cyclic_seed_atomic, P.coefficient_ne_zero i⟩
   }
   exact Q
 
@@ -232,7 +230,7 @@ theorem oneWordCyclicSeed_pi_fullOmniverse_crown
           ⟨Sector.gstPlus, alpha⟩
           ⟨s, hodgeMatrixUnit i.1 j alpha⟩
         ∧ ∀ n : Nat,
-          ∃ c : (hodgeHigherCausalCosmos
+          ∃ c : (hodgeHigherCausalCosmos.{0, 0}
             (V := V) (H := H) (p := p)).Cell n,
             c = ⟨s, hodgeMatrixUnit i.1 j alpha⟩)
     ∧
