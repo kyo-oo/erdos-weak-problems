@@ -114,9 +114,12 @@ theorem hodgeWeightLive_of_basisIndex
     HodgeWeightLive H p := by
   intro hbot
   have hjmem := (classicalHodgeBasis V H p j).2
-  rw [hbot] at hjmem
   have hz : classicalHodgeBasis V H p j = 0 := by
-    simpa using hjmem
+    apply Subtype.ext
+    have hm : (classicalHodgeBasis V H p j).1 ∈ (⊥ : Submodule ℚ _) := by
+      rw [← hbot]
+      exact hjmem
+    simpa using hm
   exact (classicalHodgeBasis V H p).ne_zero j hz
 
 /-- **LIVE-WEIGHT CANONICAL SOURCE THEOREM.**

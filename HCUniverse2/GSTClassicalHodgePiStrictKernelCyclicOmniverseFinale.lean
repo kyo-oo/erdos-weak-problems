@@ -58,6 +58,8 @@ open GSTClassicalHodgeNativeCycleCosmicShadow
 open GSTClassicalHodgeNativeTransferAddressIdentification
 open GSTClassicalHodgeTransferSeedUniverse
 open GSTTransferBridgeV2
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

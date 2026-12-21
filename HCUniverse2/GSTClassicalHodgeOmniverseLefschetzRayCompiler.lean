@@ -193,18 +193,25 @@ theorem causalPath_has_realized_expression_sourcewise
       ExprMaterializesBranch E u v := by
   have Cedge : PrimitiveBranchCompiler (V := V) (H := H) (p := p) :=
     primitiveBranchCompiler_of_sourcewiseLocalizedL2 C
-  induction gamma with
-  | nil x =>
-      exact ⟨.atom (diagonalRealized (V := V) (H := H) (p := p)),
-        diagonal_materializes_reflexive_branch x⟩
-  | cons e tail ih =>
-      obtain ⟨Eedge, hEdge⟩ := Cedge e
-      obtain ⟨Etail, hTail⟩ := ih
-      refine ⟨.comp Etail Eedge, ?_⟩
-      unfold ExprMaterializesBranch at hEdge hTail ⊢
-      rw [RealizedCorrespondenceExpr.comp_cohomology_apply]
-      rw [← hEdge]
-      exact hTail
+  have H1 : ∀ (a b : (hodgeBranchGraph (V := V) (H := H) (p := p)).Node),
+      ∀ gamma : OmniversalGraph.Path
+        (hodgeBranchGraph (V := V) (H := H) (p := p)) a b,
+      ∃ E : RealizedCorrespondenceExpr V H p,
+        ExprMaterializesBranch E a b := by
+    intro a b gamma
+    induction gamma with
+    | nil x =>
+        exact ⟨.atom (diagonalRealized (V := V) (H := H) (p := p)),
+          diagonal_materializes_reflexive_branch x⟩
+    | cons e tail ih =>
+        obtain ⟨Eedge, hEdge⟩ := Cedge e
+        obtain ⟨Etail, hTail⟩ := ih
+        refine ⟨.comp Etail Eedge, ?_⟩
+        unfold ExprMaterializesBranch at hEdge hTail ⊢
+        rw [RealizedCorrespondenceExpr.comp_cohomology_apply]
+        rw [← hEdge]
+        exact hTail
+  exact H1 u v gamma
 
 /-- Whole-fiber form retained as a convenience corollary. -/
 theorem causalPath_has_realized_expression

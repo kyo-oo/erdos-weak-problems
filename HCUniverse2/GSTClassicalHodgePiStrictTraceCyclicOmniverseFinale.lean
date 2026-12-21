@@ -61,6 +61,7 @@ open GSTClassicalHodgeNativeCycleCosmicShadow
 open GSTClassicalHodgeNativeTransferAddressIdentification
 open GSTClassicalHodgeTransferSeedUniverse
 open GSTTransferBridgeV2
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -80,8 +81,8 @@ structure StrictTraceCyclicPacket
   eigenvalue : Fin (liveRank alpha) → ℚ
   eigenvalue_injective : Function.Injective eigenvalue
   eigenvector : ∀ i : Fin (liveRank alpha),
-    trace.pushPull
-        (classicalHodgeBasis V H p (liveBasisIndex alpha i)).1 =
+    RightFiniteBettiTrace.pushPull H.analytification correspondence (2 * p)
+        trace (classicalHodgeBasis V H p (liveBasisIndex alpha i)).1 =
       eigenvalue i •
         (classicalHodgeBasis V H p (liveBasisIndex alpha i)).1
   coefficient : Fin (liveRank alpha) → ℚ
@@ -104,7 +105,8 @@ theorem pushPull_range_stable
     (P : StrictTraceCyclicPacket (V := V) (H := H) alpha) :
     ∀ x,
       x ∈ LinearMap.range (H.cycleClass p) →
-        P.trace.pushPull x ∈ LinearMap.range (H.cycleClass p) := by
+        RightFiniteBettiTrace.pushPull H.analytification P.correspondence
+          (2 * p) P.trace x ∈ LinearMap.range (H.cycleClass p) := by
   intro x hx
   rcases hx with ⟨Z, rfl⟩
   let K := P.correspondence.toBiFiniteClosedCorrespondence.toFiniteClosedCorrespondence
@@ -116,7 +118,8 @@ theorem pushPull_atomic_stable
     (P : StrictTraceCyclicPacket (V := V) (H := H) alpha) :
     ∀ x,
       x ∈ pointCycleClassSpan p (H.cycleClass p) →
-        P.trace.pushPull x ∈ pointCycleClassSpan p (H.cycleClass p) := by
+        RightFiniteBettiTrace.pushPull H.analytification P.correspondence
+          (2 * p) P.trace x ∈ pointCycleClassSpan p (H.cycleClass p) := by
   intro x hx
   have hrange : x ∈ LinearMap.range (H.cycleClass p) := by
     rwa [smoothProjective_cycleClass_range_eq_atomic_span V H p]
@@ -130,7 +133,9 @@ noncomputable def spectralOperator
     ClassicalHodgeSpectralOperator V H p (Fin (liveRank alpha)) where
   basisIndex := liveBasisIndex alpha
   basisIndex_injective := (canonicalLiveWindow alpha).basisIndex_injective
-  observable := P.trace.pushPull
+  observable :=
+    RightFiniteBettiTrace.pushPull H.analytification P.correspondence
+      (2 * p) P.trace
   eigenvalue := P.eigenvalue
   eigenvalue_injective := P.eigenvalue_injective
   eigenvector := P.eigenvector

@@ -122,7 +122,7 @@ theorem pointMatrixUnitBranch_algebraic
   · -- diagonal sheet: the code observable realizes the diagonal matrix unit
     subst hij
     have hkey : (hodgeMatrixUnit S.sourceIndex S.sourceIndex S.hodge).1 =
-        H.cycleClass p R.toGeometryFirst.code.cycleOperator S.cycle := by
+        H.cycleClass p (R.toGeometryFirst.code.cycleOperator S.cycle) := by
       have hnat :=
         (primitivePair R.toGeometryFirst.code).cycleClass_cycleOperator S.cycle
       rw [S.class_eq] at hnat
@@ -251,8 +251,8 @@ theorem point_twoGenerator_fullOmniverse_crown
             c = target ∧ AlgebraicBranchNode (V := V) (H := H) (p := p) c) := by
   refine ⟨⟨pointCollapseCycle G D p x R alpha,
       pointCollapseCycle_spec G D p x R alpha⟩,
-    GSTClassicalHodgePiProjectiveSpectralOmniverseFinale
-      .packet_has_exact_ncohomology depth alpha, ?_⟩
+    GSTClassicalHodgePiProjectiveSpectralOmniverseFinale.packet_has_exact_ncohomology
+      depth alpha, ?_⟩
   intro s j
   exact pointTarget_allSectors_unbounded G D p x R s j
 
