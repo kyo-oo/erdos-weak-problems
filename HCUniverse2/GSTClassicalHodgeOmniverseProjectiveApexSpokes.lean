@@ -60,6 +60,9 @@ open GSTClassicalHodgeAnalytificationFunctoriality
 open GSTClassicalHodgeProjectivePointTransport
 open GSTClassicalHodgePrimitivePushforwardNaturality
 open GSTClassicalHodgeProjectiveSelfCorrespondences
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
+open GSTClassicalHodgeRankFreePrimitiveGeneration
+open GSTClassicalHodgeExplicitArsenalGeneration
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

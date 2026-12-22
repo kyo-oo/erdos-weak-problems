@@ -46,6 +46,9 @@ open GSTClassicalHodgeNativeGeneratorNaturality
 open GSTClassicalHodgePlaneCompletenessTheorem
 open GSTClassicalHodgePlaneCompletenessLefschetzCrown
 open GSTClassicalHodgeSynchronizedDefectOrbit
+open GSTClassicalHodgeExplicitArsenalGeneration
+open GSTNativeCodimensionCyclePresentation
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -109,7 +112,7 @@ theorem localizedL2_rangeStable_of_nativePointLifts
     ∀ x,
       x ∈ LinearMap.range (H.cycleClass p) →
       ambientLocalizedL2 i j x ∈ LinearMap.range (H.cycleClass p) := by
-  rw [← GSTClassicalHodgeAtomicSpan.smoothProjective_cycleClass_range_eq_atomic_span
+  rw [GSTClassicalHodgeAtomicSpan.smoothProjective_cycleClass_range_eq_atomic_span
     V H p]
   exact (smoothProjective_atomicStable_iff_nativePointLifts
     (V := V) (H := H) (p := p) (ambientLocalizedL2 i j)).2 hL
@@ -151,7 +154,8 @@ theorem hodge_weight_of_fixedSource_localizedL2_native
           LinearMap.range (H.cycleClass p) := by
       simpa [c, smul_smul, mul_assoc] using hstable
     have hinv := (LinearMap.range (H.cycleClass p)).smul_mem c⁻¹ hscaled
-    simpa [c, hc, smul_smul] using hinv
+    rw [smul_smul, inv_mul_cancel₀ hc, one_smul] at hinv
+    exact hinv
   intro alpha halpha
   have hrange :
       (⟨alpha, halpha⟩ : ClassicalHodgeFiber V H p).1 ∈

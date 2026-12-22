@@ -111,7 +111,8 @@ theorem pushPull_range_stable
   rcases hx with ⟨Z, rfl⟩
   let K := P.correspondence.toBiFiniteClosedCorrespondence.toFiniteClosedCorrespondence
   refine ⟨K.gradedNativeCycleOperator p p Z, ?_⟩
-  exact P.pointCompatibility.cycleClass_natural Z
+  exact PointCycleCompatibility.cycleClass_natural (n := p)
+    P.pointCompatibility Z
 
 /-- Therefore the same actual push-pull preserves the atomic algebraic span. -/
 theorem pushPull_atomic_stable
