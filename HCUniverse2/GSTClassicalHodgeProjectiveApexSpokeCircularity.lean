@@ -92,8 +92,8 @@ theorem minimalGhost_forbids_projectiveApexL2Spoke
       M.separator.detector
         (H.cycleClass M.weight
           (R.operatorPair.cycleOperator S.cycle)) = 0 :=
-    M.separator.kills_native_cycle
-      (R.operatorPair.cycleOperator S.cycle)
+    GSTClassicalHodgeProjectiveApexSpokeCircularity.BasisAtomicSeparator.kills_native_cycle
+      M.separator (R.operatorPair.cycleOperator S.cycle)
   rw [hleft] at hread
   have hscalar :
       GSTClassicalHodgeOmniverseProjectiveApexSpokes.apexSpokeScalar S ≠ 0 :=

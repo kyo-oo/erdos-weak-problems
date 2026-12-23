@@ -27,7 +27,7 @@ all-pairs projective generator family, or all-weight tower nonvanishing is an
 input to this endpoint.
 -/
 
-set_option maxHeartbeats 180000000
+set_option maxHeartbeats 10000000
 set_option maxRecDepth 1000000
 
 noncomputable section

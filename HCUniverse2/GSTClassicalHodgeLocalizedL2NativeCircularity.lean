@@ -160,7 +160,7 @@ theorem hodge_weight_of_fixedSource_localizedL2_native
   have hrange :
       (⟨alpha, halpha⟩ : ClassicalHodgeFiber V H p).1 ∈
         LinearMap.range (H.cycleClass p) := by
-  · rw [hodgeClass_eq_support_sum (⟨alpha, halpha⟩ : ClassicalHodgeFiber V H p)]
+    rw [hodgeClass_eq_support_sum (⟨alpha, halpha⟩ : ClassicalHodgeFiber V H p)]
     apply Submodule.sum_mem
     intro i _
     exact (LinearMap.range (H.cycleClass p)).smul_mem
