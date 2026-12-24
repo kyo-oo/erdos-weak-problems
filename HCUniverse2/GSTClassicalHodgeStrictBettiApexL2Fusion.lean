@@ -50,6 +50,7 @@ open GSTClassicalHodgeLiveApexSpineFanFinale
 open GSTClassicalHodgeExactVerticalCutRay
 open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeProjectiveDegreeTrace
+open GSTClassicalHodgeCanonicalCutProgramSpine
 open GSTClassicalHodgeExactClayStatement
 
 variable {V : SmoothProjectiveComplexScheme}

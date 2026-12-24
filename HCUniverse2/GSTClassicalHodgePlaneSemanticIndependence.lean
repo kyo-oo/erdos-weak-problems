@@ -81,7 +81,7 @@ theorem zeroCycleClassHodgeState_ne_zero
 /-- **ZERO-CYCLE WORLD STILL HAS FULL GST PLANE COMPLETENESS.**
 All intrinsic omniverse data survive because the plane theorem depends on the
 Hodge fiber and GST operators, not on cycle-class semantics. -/
-theorem zeroCycleClass_full_GST_plane
+def zeroCycleClass_full_GST_plane
     (H : HodgeBigradedBettiData V)
     {p : Nat}
     (alpha : ClassicalHodgeFiber V H p)
