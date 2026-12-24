@@ -317,3 +317,26 @@ theorem kernel_law (u k : Nat) (hk : 3 ≤ k) :
 -- expected: (3, 7, 10)
 
 #print axioms kernel_law
+
+/-! ## Further results -/
+
+/-- All nonempty intervals. Exactly three summands double the correction. -/
+theorem kernel_all_lengths (u k : Nat) :
+    v2 (sumFactFrom u k) = v2 (fact u) +
+      (if k = 0 then 0 else if k = 2 then 2 * v2 (u+2) else v2 (u+2)) := by
+  have mul (a b : Nat) (ha : 1 ≤ a) (hb : 1 ≤ b) :=
+    v2_mul (a+b) a b (Nat.le_refl _) ha hb
+  have h1 : kern u 1 = u+2 := by simp [kern, pt]; omega
+  have h2 : kern u 2 = (u+2)*(u+2) := by
+    change kern u 1 + (1 * (u+1)) * (u+2) = _
+    rw [h1, Nat.one_mul, Nat.add_comm, ← Nat.succ_mul]
+  match k with
+  | 0 => rfl
+  | 1 => rw [sumFact_kern, h1, mul _ _ (fact_pos _) (by omega)]; rfl
+  | 2 =>
+    rw [sumFact_kern, h2, mul _ _ (fact_pos _) (one_le_mul _ _ (by omega) (by omega)),
+      mul _ _ (by omega) (by omega)]
+    simp [Nat.two_mul]
+  | k+3 => simpa using kernel_law u (k+3) (by omega)
+
+#print axioms kernel_all_lengths

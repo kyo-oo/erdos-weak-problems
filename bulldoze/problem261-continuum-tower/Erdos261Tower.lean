@@ -976,3 +976,77 @@ end Receipts
 #print axioms halving_nat
 
 end Erdos261Tower
+
+/-! ## Further results -/
+
+namespace Erdos261Tower
+
+/-- At the checkpoint before the next region the entire prefix has a long
+binary zero suffix, even on a branch that chose the expanded region. -/
+theorem checkpoint_factor (σ : Nat → Bool) (k : Nat) :
+    P (F σ) (mfun (k+1)-1) =
+    (P (F σ) (mfun k-1) * 2 + mfun k) * pow2 (mfun (k+1)-1-mfun k) := by
+  have := mfun_sep k
+  rw [P_split' _ (mfun k) _ (by omega) (mfun_pos k), seg_tower, pow2_succ_eq,
+    Nat.add_mul, Nat.mul_assoc]
+
+/-- The full tail has weight (M+2)/2^M. These closed intervals are
+necessary for any rational p/q to be the value of a branch. -/
+def Encloses (f : Nat → Bool) (p q : Nat) : Prop :=
+  ∀ M, q * P f M ≤ p * pow2 M ∧ p * pow2 M ≤ q * (P f M + (M+2))
+
+theorem checkpoint_strict (σ : Nat → Bool) (p q : Nat) (hq : 0 < q)
+    (h : Encloses (F σ) p q) (k : Nat) :
+    q * P (F σ) (mfun k-1) < p * pow2 (mfun k-1) := by
+  have hh := (h (mfun (k+1)-1)).1
+  have hm := mfun_pos k
+  have hs := mfun_sep k
+  let d := mfun (k+1)-1-mfun k
+  have he : pow2 (mfun (k+1)-1) = pow2 (mfun k-1) * (2 * pow2 d) := by
+    rw [← pow2_succ_eq, ← pow2_add]
+    congr 1
+    dsimp [d]
+    omega
+  rw [checkpoint_factor, he, Nat.add_mul, Nat.mul_add, Nat.mul_assoc,
+      ← Nat.mul_assoc q, ← Nat.mul_assoc p] at hh
+  have hp := Nat.mul_pos hq (Nat.mul_pos hm (pow2_pos d))
+  suffices ht : q * P (F σ) (mfun k-1) * (2 * pow2 d) < p * pow2 (mfun k-1) * (2 * pow2 d) from Nat.lt_of_mul_lt_mul_right ht
+  change q * P (F σ) (mfun k-1) * (2 * pow2 d) +
+    q * (mfun k * pow2 d) ≤ p * pow2 (mfun k-1) * (2 * pow2 d) at hh
+  omega
+
+/-- No rational lies in every interval of any branch. -/
+theorem tower_excludes_rationals (σ : Nat → Bool) (p q : Nat) (hq : 0 < q) :
+    ¬ Encloses (F σ) p q := by
+  intro h
+  let k := 4*q+4
+  let b := mfun (k+1)-1
+  let d := b-mfun k
+  have hp := mfun_pos k
+  have hs := mfun_sep k
+  have he := mfun_eq k
+  have he' := mfun_eq (k+1)
+  rw [show k+1+2 = (k+2)+1 by omega, pow2_succ_eq] at he'
+  have hd : 4*q+4 ≤ d := by dsimp [d,b,k] at *; omega
+  have hb : b+2 ≤ 2*d := by dsimp [d,b] at *; omega
+  have small : q*(b+2) < pow2 d := by
+    calc
+      _ ≤ q*(2*d) := Nat.mul_le_mul_left _ hb
+      _ = (q*2)*d := (Nat.mul_assoc ..).symm
+      _ < d*d := Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
+      _ ≤ _ := pow2_sq d (by omega)
+  have hl : q * P (F σ) b < p * pow2 b := checkpoint_strict σ p q hq h (k+1)
+  have hu := (h b).2
+  rw [Nat.mul_add] at hu
+  let c := P (F σ) (mfun k-1) * 2 + mfun k
+  have hf : P (F σ) b = c * pow2 d := checkpoint_factor σ k
+  have ht : pow2 b = pow2 (mfun k) * pow2 d := by
+    rw [← pow2_add, Nat.add_sub_of_le (show mfun k ≤ b by dsimp [b]; omega)]
+  rw [hf,ht,← Nat.mul_assoc,← Nat.mul_assoc] at hl hu
+  have hdiff : q*c + 1 ≤ p*pow2 (mfun k) := Nat.lt_of_mul_lt_mul_right hl
+  have := Nat.mul_le_mul_right (pow2 d) hdiff
+  rw [Nat.succ_mul] at this
+  omega
+
+#print axioms tower_excludes_rationals
+end Erdos261Tower

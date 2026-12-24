@@ -169,3 +169,44 @@ theorem block_swap_value : sumScaled 8 [4, 5] = 104 := by decide
 #print axioms erdos261_weakened_two_solutions
 #print axioms erdos261_three_solutions
 #print axioms block_swap
+
+/-! ## Further results -/
+
+/-- Separate the binary mask from its first moment. -/
+def maskMass (J : Nat) (P : List Nat) := (P.map (fun j => pow2 (J-j))).sum
+
+theorem shifted_pattern_sum (J n : Nat) (P : List Nat) :
+    sumScaled (n+J) (P.map (fun j => n+j)) =
+      n * maskMass J P + sumScaled J P := by
+  induction P with
+  | nil => simp [sumScaled, maskMass]
+  | cons j P ih =>
+    simp only [sumScaled, maskMass, List.map_cons, List.sum_cons] at ih ⊢
+    rw [ih, Nat.add_sub_add_left, Nat.add_mul, Nat.mul_add]
+    omega
+
+/-- An exact collision at a positive origin characterizes its mask.
+The positive moment rules out the empty and zero-only masks. -/
+theorem pattern_collision_iff (J n : Nat) (P : List Nat) (hp : 0 < sumScaled J P) :
+    sumScaled (n+J) (P.map (fun j => n+j)) = n * pow2 J ↔
+      maskMass J P < pow2 J ∧ n * (pow2 J - maskMass J P) = sumScaled J P := by
+  rw [shifted_pattern_sum, Nat.mul_sub]
+  constructor
+  · intro h
+    constructor
+    · apply Nat.lt_of_not_ge
+      intro hle
+      have := Nat.mul_le_mul_left n hle
+      omega
+    · omega
+  · intro h
+    omega
+
+theorem pattern_unique_origin (J n m : Nat) (P : List Nat) (hp : 0 < sumScaled J P)
+    (hn : sumScaled (n+J) (P.map (fun j => n+j)) = n * pow2 J)
+    (hm : sumScaled (m+J) (P.map (fun j => m+j)) = m * pow2 J) : n = m := by
+  obtain ⟨hlt, he⟩ := (pattern_collision_iff J n P hp).mp hn
+  exact Nat.eq_of_mul_eq_mul_right (Nat.sub_pos_of_lt hlt)
+    (he.trans ((pattern_collision_iff J m P hp).mp hm).2.symm)
+
+#print axioms pattern_unique_origin

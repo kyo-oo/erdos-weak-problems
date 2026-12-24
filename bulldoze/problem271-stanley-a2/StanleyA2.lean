@@ -469,3 +469,61 @@ theorem stanley_a2_greedy (m : Nat) : gp m m = inD m :=
 #print axioms stanley_a2_greedy
 #print axioms inD_no_ap
 #print axioms dBlocked
+
+/-! ## Further results -/
+
+/-- Read a binary index as a ternary Cantor word of width k. -/
+def cantorWord : Nat → Nat → Nat
+  | 0, _ => 0
+  | k+1, i => 3 * cantorWord k (i/2) + i%2
+
+theorem cantorWord_spec (k : Nat) :
+    (∀ i, i < 2^k → cantorWord k i < 3^k ∧ noTwo (cantorWord k i) = true) ∧
+    (∀ n, n < 3^k → noTwo n = true →
+      ∃ i, i < 2^k ∧ cantorWord k i = n ∧ ∀ j, j < 2^k → cantorWord k j = n → j = i) := by
+  induction k with
+  | zero =>
+    simp only [Nat.pow_zero, cantorWord]
+    exact ⟨fun _ _ => ⟨by decide, by simp [noTwo]⟩,
+      fun n hn _ => ⟨0, by decide, by omega, fun j hj _ => by omega⟩⟩
+  | succ k ih =>
+    simp only [Nat.pow_succ, cantorWord]
+    constructor
+    · intro i hi
+      obtain ⟨hb,ht⟩ := ih.1 (i/2) (by omega)
+      refine ⟨by omega, noTwo_intro _ (by omega) ?_⟩
+      rwa [show (3 * cantorWord k (i/2) + i%2)/3 = cantorWord k (i/2) by omega]
+    · intro n hn ht
+      obtain ⟨hr,hq⟩ := noTwo_true_inv n ht
+      obtain ⟨i,hi,he,hu⟩ := ih.2 (n/3) (by omega) hq
+      refine ⟨2*i+n%3, by omega, ?_, ?_⟩
+      · rw [show (2*i+n%3)/2 = i by omega, he]; omega
+      · intro j hj hjn
+        have := hu (j/2) (by omega) (by omega)
+        omega
+
+def stanleyWord (k i : Nat) := 3 * cantorWord k (i/2) + 2 * (i%2)
+
+/-- Explicit bijection proving the exact count at every positive depth. -/
+theorem stanley_prefix_bijection (k : Nat) :
+    (∀ i, i < 2^(k+1) → stanleyWord k i < 3^(k+1) ∧
+      gp (stanleyWord k i) (stanleyWord k i) = true) ∧
+    (∀ n, n < 3^(k+1) → gp n n = true →
+      ∃ i, i < 2^(k+1) ∧ stanleyWord k i = n ∧
+        ∀ j, j < 2^(k+1) → stanleyWord k j = n → j = i) := by
+  simp only [stanley_a2_greedy, Nat.pow_succ, stanleyWord]
+  constructor
+  · intro i hi
+    obtain ⟨hb,ht⟩ := (cantorWord_spec k).1 (i/2) (by omega)
+    refine ⟨by omega, inD_intro _ (by omega) ?_⟩
+    rwa [show (3*cantorWord k (i/2)+2*(i%2))/3 = cantorWord k (i/2) by omega]
+  · intro n hn ht
+    obtain ⟨hr,hq⟩ := inD_elim n ht
+    obtain ⟨i,hi,he,hu⟩ := (cantorWord_spec k).2 (n/3) (by omega) hq
+    refine ⟨2*i+n%3/2, by omega, ?_, ?_⟩
+    · rw [show (2*i+n%3/2)/2 = i by omega, he]; omega
+    · intro j hj hjn
+      have := hu (j/2) (by omega) (by omega)
+      omega
+
+#print axioms stanley_prefix_bijection
