@@ -1050,3 +1050,478 @@ theorem tower_excludes_rationals (σ : Nat → Bool) (p q : Nat) (hq : 0 < q) :
 
 #print axioms tower_excludes_rationals
 end Erdos261Tower
+
+/-! ## Dyadic representations and the folded residual walk
+
+Prior result identified after the derivation: Yi Yu, Theorem B and
+Corollary 1 (https://zenodo.org/records/25107538/files/main.pdf, p. 4).
+The proof below uses the local scaled-prefix and integer walk machinery.
+Infinitely many returns for any particular orbit remain unproved here.
+
+At cut M, P f M is the prefix scaled by 2^M. The remaining full tail
+has scaled mass M+2. The target p/2^d therefore determines closed
+integer enclosures from cut d onward. We fix the irrelevant bit zero.
+-/
+namespace Erdos261Tower.Dyadic
+
+set_option maxHeartbeats 1000000
+
+def Represents (d p : Nat) (f : Nat → Bool) : Prop :=
+  f 0 = false ∧ ∀ k, ∃ s, s ≤ d+k+2 ∧ P f (d+k) + s = p * pow2 k
+
+def residual (d p : Nat) (f : Nat → Bool) (k : Nat) :=
+  p * pow2 k - P f (d+k)
+
+def interior (n r : Nat) : Prop := 0 < r ∧ r < n+1
+
+def gap (n r : Nat) : Nat := (2*(r:Int) - ((n:Int)+1)).natAbs
+
+/-- n is the index of the next term. The scalar state forgets which
+side of the midpoint the current residual lies on. -/
+def folded (d r : Nat) : Nat → Nat
+  | 0 => gap (d+1) r
+  | k+1 => (2*(folded d r k : Int) - ((d:Int)+k+1)).natAbs
+
+def Returns (d r : Nat) : Prop := ∀ N, ∃ k, N ≤ k ∧ folded d r k = 0
+
+def pays (n : Nat) (b : Bool) : Nat := if b then n else 0
+
+private theorem P_step (f : Nat → Bool) (n : Nat) :
+    P f (n+1) = 2*P f n + pays (n+1) (f (n+1)) := by
+  rw [P_split f n 1]
+  have h : n+1+1-(n+1) = 1 := by omega
+  simp [seg, h, List.range_succ, pow2, pays, Nat.mul_comm]
+
+private theorem prefix_equal (f g : Nat → Bool) (n : Nat)
+    (h : ∀ i, i ≤ n → f i = g i) : P f n = P g n := by
+  induction n with
+  | zero => rw [P_zero, P_zero]
+  | succ n ih =>
+    rw [P_step, P_step, ih (fun i hi => h i (by omega)), h (n+1) (by omega)]
+
+theorem residual_exact {d p : Nat} {f : Nat → Bool} (hf : Represents d p f) (k : Nat) :
+    residual d p f k ≤ d+k+2 ∧ P f (d+k) + residual d p f k = p * pow2 k := by
+  obtain ⟨s,hs,he⟩ := hf.2 k
+  unfold residual
+  omega
+
+theorem residual_step {d p : Nat} {f : Nat → Bool} (hf : Represents d p f) (k : Nat) :
+    residual d p f (k+1) + pays (d+k+1) (f (d+k+1)) = 2 * residual d p f k := by
+  have h := (residual_exact hf k).2
+  have h' := (residual_exact hf (k+1)).2
+  rw [← Nat.add_assoc, P_step, pow2_succ_eq, Nat.mul_left_comm p 2] at h'
+  omega
+
+private theorem folded_step (n x y : Nat) (b : Bool)
+    (hy : interior (n+1) y) (he : y + pays n b = 2*x) :
+    gap (n+1) y = (2*(gap n x : Int) - (n:Int)).natAbs := by
+  unfold gap
+  unfold interior at hy
+  cases b <;> simp only [pays, Bool.false_eq_true, if_false, if_true] at he <;> omega
+
+private theorem forced (n x y z : Nat) (b c : Bool)
+    (hy : interior (n+1) y) (hz : interior (n+1) z)
+    (hb : y + pays n b = 2*x) (hc : z + pays n c = 2*x)
+    (hne : gap n x ≠ 0) : b = c := by
+  unfold gap at hne
+  unfold interior at hy hz
+  cases b <;> cases c <;> simp [pays] at hb hc ⊢ <;> omega
+
+private theorem tracks {d p : Nat} {f : Nat → Bool} (hf : Represents d p f)
+    (h : ∀ k, interior (d+k+1) (residual d p f k)) (k : Nat) :
+    gap (d+k+1) (residual d p f k) = folded d (residual d p f 0) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have e := folded_step (d+k+1) _ _ _ (h (k+1)) (residual_step hf k)
+    rw [ih] at e
+    rw [folded, ← Nat.add_assoc d k 1]
+    simpa only [Int.natCast_add, Int.natCast_one] using e
+
+end Erdos261Tower.Dyadic
+
+namespace Erdos261Tower.Dyadic
+
+private def chooseBit (n x : Nat) (b : Bool) : Bool :=
+  if 2*x = n+1 then b else decide (n+1 < 2*x)
+
+private def run (d r : Nat) (b : Nat → Bool) : Nat → Nat
+  | 0 => r
+  | k+1 =>
+    let x := run d r b k
+    2*x - pays (d+k+1) (chooseBit (d+k+1) x (b k))
+
+private theorem legal (n x : Nat) (b : Bool) (_hn : 0 < n) (hx : interior n x) :
+    let a := pays n (chooseBit n x b)
+    interior (n+1) (2*x-a) ∧ 2*x-a+a = 2*x := by
+  unfold interior at hx
+  dsimp only [chooseBit,pays,interior]
+  split <;> split <;> simp_all <;> omega
+
+private theorem live (d r : Nat) (b : Nat → Bool) (hr : interior (d+1) r) (k : Nat) :
+    interior (d+k+1) (run d r b k) := by
+  induction k with
+  | zero => exact hr
+  | succ k ih => exact (legal (d+k+1) _ (b k) (by omega) ih).1
+
+private def extend (d r : Nat) (f b : Nat → Bool) (i : Nat) : Bool :=
+  if i ≤ d then f i else
+    chooseBit i (run d r b (i-d-1)) (b (i-d-1))
+
+private theorem emit (d r : Nat) (f b : Nat → Bool) (k : Nat) :
+    extend d r f b (d+k+1) = chooseBit (d+k+1) (run d r b k) (b k) := by
+  unfold extend
+  rw [if_neg (by omega), show d+k+1-d-1 = k by omega]
+
+private theorem extend_exact (d p r : Nat) (f b : Nat → Bool)
+    (he : P f d + r = p) (hr : interior (d+1) r) (k : Nat) :
+    P (extend d r f b) (d+k) + run d r b k = p * pow2 k := by
+  induction k with
+  | zero =>
+    have hp := prefix_equal (extend d r f b) f d
+      (fun i hi => by simp only [extend, if_pos hi])
+    simpa only [Nat.add_zero, run, pow2, Nat.mul_one, hp] using he
+  | succ k ih =>
+    have hl := (legal (d+k+1) _ (b k) (by omega) (live d r b hr k)).2
+    rw [← Nat.add_assoc, P_step, emit, pow2_succ_eq, Nat.mul_left_comm p 2, run]
+    omega
+
+/-- Independent choices are read at exactly the zeros of the folded walk. -/
+theorem zero_codes (d p r : Nat) (f b : Nat → Bool) (hf : f 0 = false)
+    (he : P f d + r = p) (hr : interior (d+1) r) :
+    Represents d p (extend d r f b) ∧
+    (∀ k, interior (d+k+1) (residual d p (extend d r f b) k)) ∧
+    ∀ k, folded d r k = 0 → extend d r f b (d+k+1) = b k := by
+  have hr' (k : Nat) : residual d p (extend d r f b) k = run d r b k := by
+    unfold residual
+    have := extend_exact d p r f b he hr k
+    omega
+  have hrep : Represents d p (extend d r f b) := by
+    refine ⟨by simp [extend,hf], fun k => ⟨run d r b k, ?_, extend_exact d p r f b he hr k⟩⟩
+    have := (live d r b hr k).2
+    omega
+  have hl (k : Nat) : interior (d+k+1) (residual d p (extend d r f b) k) := by
+    rw [hr']; exact live d r b hr k
+  refine ⟨hrep,hl,?_⟩
+  intro k hk
+  have h := tracks hrep hl k
+  rw [hr' k,hr' 0,run, hk] at h
+  unfold gap at h
+  rw [emit,chooseBit,if_pos (by omega)]
+
+end Erdos261Tower.Dyadic
+
+namespace Erdos261Tower.Dyadic
+
+/-- Admissible residuals are computed just once at the dyadic cut. -/
+def RecurrentPrefix (d p : Nat) : Prop :=
+  ∃ (f : Nat → Bool) (r : Nat), f 0 = false ∧ P f d + r = p ∧
+    interior (d+1) r ∧ Returns d r
+
+private def settled (d p : Nat) (f : Nat → Bool) (N : Nat) : Prop :=
+  ∀ k, N ≤ k → interior (d+k+1) (residual d p f k) →
+    interior (d+(k+1)+1) (residual d p f (k+1)) ∧ gap (d+k+1) (residual d p f k) ≠ 0
+
+private theorem endpoint_persists {d p : Nat} {f : Nat → Bool} (hf : Represents d p f)
+    (N : Nat) (h : ¬ interior (d+N+1) (residual d p f N)) :
+    ∀ k, N ≤ k → ¬ interior (d+k+1) (residual d p f k) := by
+  intro k hnk
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le hnk
+  induction j with
+  | zero => exact h
+  | succ j ih =>
+    have e := residual_step hf (N+j)
+    have hl := (residual_exact hf (N+j)).1
+    rw [← Nat.add_assoc N j 1]
+    unfold interior at ih ⊢
+    unfold pays at e
+    split at e <;> omega
+
+private theorem exists_settled {d p : Nat} {f : Nat → Bool}
+    (hf : Represents d p f) (hn : ¬ RecurrentPrefix d p) :
+    ∃ N, settled d p f N := by
+  classical
+  by_cases h : ∀ k, interior (d+k+1) (residual d p f k)
+  · have no : ¬ Returns d (residual d p f 0) := by
+      intro hr
+      have eq := (residual_exact hf 0).2
+      simp only [pow2, Nat.mul_one,Nat.add_zero] at eq
+      exact hn ⟨f,_,hf.1,eq,h 0,hr⟩
+    apply Classical.byContradiction
+    intro none
+    apply no
+    intro N
+    apply Classical.byContradiction
+    intro missed
+    apply none
+    refine ⟨N, fun k hk _ => ⟨h (k+1),?_⟩⟩
+    rw [tracks hf h]
+    exact fun he => missed ⟨k,hk,he⟩
+  · obtain ⟨N,hN⟩ := Classical.not_forall.mp h
+    exact ⟨N, fun k hk hi => False.elim (endpoint_persists hf N hN k hk hi)⟩
+
+private theorem settled_unique {d p : Nat} {f g : Nat → Bool}
+    (hf : Represents d p f) (hg : Represents d p g) (N : Nat)
+    (sf : settled d p f N) (sg : settled d p g N)
+    (h : ∀ i, i ≤ d+N → f i = g i) : f = g := by
+  have extendEq (j : Nat) : ∀ i, i ≤ d+(N+j) → f i = g i := by
+    induction j with
+    | zero => exact h
+    | succ j ih =>
+      intro i hi
+      by_cases hsmall : i ≤ d+(N+j)
+      · exact ih i hsmall
+      have ei : i = d+(N+j)+1 := by omega
+      rw [ei]
+      have eq : residual d p f (N+j) = residual d p g (N+j) := by
+        unfold residual; rw [prefix_equal f g _ ih]
+      have a := residual_step hf (N+j)
+      have b := residual_step hg (N+j)
+      rw [← eq] at b
+      by_cases hx : interior (d+(N+j)+1) (residual d p f (N+j))
+      · obtain ⟨fy,fn⟩ := sf (N+j) (by omega) hx
+        have gx := (sg (N+j) (by omega) (eq ▸ hx)).1
+        exact forced _ _ _ _ _ _ fy gx a b fn
+      · have ub := (residual_exact hf (N+j)).1
+        have uf := (residual_exact hf (N+j+1)).1
+        have ug := (residual_exact hg (N+j+1)).1
+        unfold interior at hx
+        cases hf' : f (d+(N+j)+1) <;> cases hg' : g (d+(N+j)+1) <;>
+          simp [hf',hg',pays] at a b ⊢ <;> omega
+  funext i
+  exact extendEq i i (by omega)
+
+private def stamp (f : Nat → Bool) : Nat → Nat
+  | 0 => 1
+  | n+1 => 2 * stamp f n + (if f (n+1) then 1 else 0)
+
+private theorem stamp_pos (f : Nat → Bool) (k : Nat) : 0 < stamp f k := by
+  induction k with
+  | zero => exact Nat.zero_lt_one
+  | succ k ih => rw [stamp]; omega
+
+private theorem stamp_unique (f g : Nat → Bool) (z : f 0 = g 0) (k l : Nat)
+    (h : stamp f k = stamp g l) : k = l ∧ ∀ i, i ≤ k → f i = g i := by
+  induction k generalizing l with
+  | zero =>
+    cases l with
+    | zero => exact ⟨rfl,fun i hi => by simpa only [Nat.eq_zero_of_le_zero hi] using z⟩
+    | succ l => rw [stamp, stamp] at h; have := stamp_pos g l; omega
+  | succ k ih =>
+    cases l with
+    | zero => rw [stamp,stamp] at h; have := stamp_pos f k; omega
+    | succ l =>
+      rw [stamp,stamp] at h
+      have he : stamp f k = stamp g l := by split at h <;> split at h <;> omega
+      obtain ⟨rfl, hp⟩ := ih l he
+      refine ⟨rfl,?_⟩
+      intro i hi
+      by_cases e : i = k+1
+      · subst i
+        cases hf : f (k+1) <;> cases hg : g (k+1) <;> simp [hf,hg] at h ⊢ <;> omega
+      · exact hp i (by omega)
+
+/-- If every admissible starting residual has bounded zero times, even
+including finite and cofinite expansions there are at most countably many. -/
+theorem countable_of_no_returns (d p : Nat) (hn : ¬ RecurrentPrefix d p) :
+    ∃ tag : {f // Represents d p f} → Nat, Function.Injective tag := by
+  let cut (x : {f // Represents d p f}) := Classical.choose (exists_settled x.property hn)
+  refine ⟨fun x => stamp x.val (d+cut x), ?_⟩
+  intro x y h
+  obtain ⟨he,hp⟩ := stamp_unique x.val y.val (x.property.1.trans y.property.1.symm)
+    (d+cut x) (d+cut y) h
+  have e := Nat.add_left_cancel he
+  apply Subtype.ext
+  apply settled_unique x.property y.property (cut x) _ _ hp
+  · exact Classical.choose_spec (exists_settled x.property hn)
+  · rw [e]; exact Classical.choose_spec (exists_settled y.property hn)
+
+end Erdos261Tower.Dyadic
+
+namespace Erdos261Tower.Dyadic
+
+def InfiniteSupport (f : Nat → Bool) : Prop := ∀ N, ∃ i, N < i ∧ f i = true
+
+private theorem infinite_of_live {d p : Nat} {f : Nat → Bool} (hf : Represents d p f)
+    (hl : ∀ k, interior (d+k+1) (residual d p f k)) : InfiniteSupport f := by
+  intro N
+  apply Classical.byContradiction
+  intro no
+  have growth (j : Nat) : pow2 j ≤ residual d p f (N+j) := by
+    induction j with
+    | zero => exact (hl N).1
+    | succ j ih =>
+      have he := residual_step hf (N+j)
+      have off : f (d+(N+j)+1) = false := by
+        cases e : f (d+(N+j)+1) with
+        | false => rfl
+        | true => exact False.elim (no ⟨d+(N+j)+1,by omega,e⟩)
+      rw [off] at he
+      simp only [pays, Bool.false_eq_true, if_false] at he
+      rw [pow2_succ_eq, ← Nat.add_assoc]
+      omega
+  let j := d+N+4
+  have hsq := pow2_sq j (by dsimp [j]; omega)
+  have hbig : 2*j ≤ j*j := Nat.mul_le_mul_right _ (by dsimp [j]; omega)
+  have hg := growth j
+  have hu := (hl (N+j)).2
+  dsimp [j] at *
+  omega
+
+private theorem select_hits {d r : Nat} (h : Returns d r) :
+    ∃ t : Nat → Nat, Function.Injective t ∧ ∀ i, folded d r (t i) = 0 := by
+  let t : Nat → Nat := Nat.rec (Classical.choose (h 0))
+    (fun _ prev => Classical.choose (h (prev+1)))
+  have step (i : Nat) : t i < t (i+1) := (Classical.choose_spec (h (t i+1))).1
+  have mono (i j : Nat) (hij : i < j) : t i < t j := by
+    induction j with
+    | zero => omega
+    | succ j ih =>
+      by_cases e : i = j
+      · subst i; exact step j
+      · exact Nat.lt_trans (ih (by omega)) (step j)
+  refine ⟨t,?_,?_⟩
+  · intro i j e
+    rcases Nat.lt_trichotomy i j with l|l|l
+    · have := mono _ _ l; omega
+    · exact l
+    · have := mono _ _ l; omega
+  · intro i
+    cases i with
+    | zero => exact (Classical.choose_spec (h 0)).2
+    | succ i => exact (Classical.choose_spec (h (t i+1))).2
+
+def Continuum (d p : Nat) : Prop :=
+  ∃ F : (Nat → Bool) → (Nat → Bool), Function.Injective F ∧
+    ∀ b, Represents d p (F b) ∧ InfiniteSupport (F b)
+
+theorem continuum_of_returns (d p : Nat) (h : RecurrentPrefix d p) : Continuum d p := by
+  classical
+  obtain ⟨f,r,hf,he,hr,hs⟩ := h
+  obtain ⟨t,hinj,ht⟩ := select_hits hs
+  let feed (b : Nat → Bool) (k : Nat) : Bool :=
+    if e : ∃ j, t j = k then b (Classical.choose e) else false
+  have read (b : Nat → Bool) (i : Nat) : feed b (t i) = b i := by
+    have e : ∃ j, t j = t i := ⟨i,rfl⟩
+    unfold feed
+    rw [dif_pos e, hinj (Classical.choose_spec e)]
+  let F (b : Nat → Bool) := extend d r f (feed b)
+  have recover (b : Nat → Bool) (i : Nat) : F b (d+t i+1) = b i :=
+    ((zero_codes d p r f (feed b) hf he hr).2.2 (t i) (ht i)).trans (read b i)
+  refine ⟨F,?_,?_⟩
+  · intro b c e
+    funext i
+    rw [← recover b i, ← recover c i, e]
+  · intro b
+    obtain ⟨hp,hl,_⟩ := zero_codes d p r f (feed b) hf he hr
+    exact ⟨hp,infinite_of_live hp hl⟩
+
+private theorem no_codes (g : (Nat → Bool) → Nat) (hg : Function.Injective g) : False := by
+  classical
+  let read (n : Nat) : Nat → Bool :=
+    if h : ∃ b, g b = n then Classical.choose h else fun _ => false
+  let b (i : Nat) := !(read i i)
+  have e : ∃ a, g a = g b := ⟨b,rfl⟩
+  have he : read (g b) = b := by
+    unfold read
+    rw [dif_pos e]
+    exact hg (Classical.choose_spec e)
+  have bad : b (g b) = !(b (g b)) := by
+    calc
+      _ = !(read (g b) (g b)) := rfl
+      _ = _ := by rw [he]
+  cases h : b (g b) <;> simp [h] at bad
+
+/-- An exact criterion at every dyadic target p / 2^d. The witness on
+the right is a finite prefix and one scalar integer orbit. -/
+theorem continuum_iff_returns (d p : Nat) : Continuum d p ↔ RecurrentPrefix d p := by
+  refine ⟨?_, continuum_of_returns d p⟩
+  rintro ⟨F,hi,hf⟩
+  apply Classical.byContradiction
+  intro hn
+  obtain ⟨tag,ht⟩ := countable_of_no_returns d p hn
+  apply no_codes (fun b => tag ⟨F b,(hf b).1⟩)
+  intro a b h
+  exact hi (congrArg Subtype.val (ht h))
+
+/-- At 1 the initial cut is empty, so there is exactly one orbit to test. -/
+theorem one_iff : Continuum 0 1 ↔ Returns 0 1 := by
+  rw [continuum_iff_returns]
+  constructor
+  · rintro ⟨f,r,_,he,_,hs⟩
+    rw [P_zero, Nat.zero_add] at he
+    exact he ▸ hs
+  · intro h
+    exact ⟨fun _ => false,1,rfl,by rw [P_zero],⟨by decide,by decide⟩,h⟩
+
+#print axioms continuum_iff_returns
+#print axioms one_iff
+end Erdos261Tower.Dyadic
+
+namespace Erdos261Tower.Dyadic
+
+/-- At x = 1 take exactly the expansions with no exhausted or full tail. -/
+def LiveOne (f : Nat → Bool) : Prop :=
+  Represents 0 1 f ∧ ∀ k, interior (k+1) (residual 0 1 f k)
+
+abbrev ZeroTimes := {k : Nat // folded 0 1 k = 0}
+
+def readZeros (f : {f // LiveOne f}) (t : ZeroTimes) : Bool := f.val (t.val+1)
+
+/-- Complete parametrization. Two live expansions of 1 are equal iff
+they agree just after the zero times. Every assignment there is realized. -/
+theorem zero_parametrization :
+    Function.Injective readZeros ∧
+    ∀ b : ZeroTimes → Bool, ∃ f, readZeros f = b := by
+  constructor
+  · intro f g he
+    have hf := f.property.1
+    have hg := g.property.1
+    have hl (k : Nat) : interior (0+k+1) (residual 0 1 f.val k) := by
+      rw [Nat.zero_add]; exact f.property.2 k
+    have ht := tracks hf hl
+    have init : residual 0 1 f.val 0 = 1 := by
+      simp [residual,P_zero,pow2]
+    rw [init] at ht
+    have hp (k : Nat) : ∀ i, i ≤ k → f.val i = g.val i := by
+      induction k with
+      | zero =>
+        intro i hi
+        rw [Nat.eq_zero_of_le_zero hi,hf.1,hg.1]
+      | succ k ih =>
+        intro i hi
+        by_cases hsmall : i ≤ k
+        · exact ih _ hsmall
+        rw [show i = k+1 by omega]
+        by_cases hz : folded 0 1 k = 0
+        · exact congrFun he ⟨k,hz⟩
+        · have a := residual_step hf k
+          have b := residual_step hg k
+          have eq : residual 0 1 f.val k = residual 0 1 g.val k := by
+            unfold residual
+            rw [Nat.zero_add,prefix_equal _ _ k ih]
+          rw [← eq] at b
+          rw [Nat.zero_add] at a b
+          have hn := ht k
+          rw [Nat.zero_add] at hn
+          exact forced _ _ _ _ _ _ (f.property.2 (k+1)) (g.property.2 (k+1))
+            a b (fun h => hz (hn.symm.trans h))
+    exact Subtype.ext (funext (fun i => hp i i (Nat.le_refl _)))
+  · intro b
+    let input (k : Nat) := if e : folded 0 1 k = 0 then b ⟨k,e⟩ else false
+    let f := extend 0 1 (fun _ => false) input
+    obtain ⟨hr,hl,he⟩ := zero_codes 0 1 1 (fun _ => false) input rfl
+      (by rw [P_zero]) ⟨by decide,by decide⟩
+    have hf : LiveOne f := by
+      refine ⟨hr,?_⟩
+      intro k
+      simpa only [Nat.zero_add] using hl k
+    refine ⟨⟨f,hf⟩,?_⟩
+    funext t
+    change f (t.val+1) = b t
+    have h := he t.val t.property
+    rw [Nat.zero_add] at h
+    exact h.trans (by simp [input,t.property])
+
+#print axioms zero_parametrization
+end Erdos261Tower.Dyadic
