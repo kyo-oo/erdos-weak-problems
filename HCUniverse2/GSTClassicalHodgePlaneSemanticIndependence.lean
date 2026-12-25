@@ -45,6 +45,7 @@ open GSTClassicalHodgeOmniverseTwoSlotLefschetzBranch
 open GSTClassicalHodgePrimitiveArsenalRationalization
 open GSTClassicalHodgePiUnboundedOmniverseCrown
 open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeLocalCyclicCriterion
 
 variable {V : SmoothProjectiveComplexScheme}
 
@@ -226,16 +227,14 @@ theorem zeroCycleClass_intrinsicPlane_but_not_fullCorrespondencePlane
       { i : HodgeSupportIndex (zeroCycleClassHodgeState H alpha) //
         hodgeCoordinate i.1 (zeroCycleClassHodgeState H alpha) ≠ 0 })
       ∧
-    ¬ GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion
-        .FullCorrespondenceGSTPlaneCompleteness
+    ¬ GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion.FullCorrespondenceGSTPlaneCompleteness
           (GSTClassicalHodgeGeometricCycleClassSpine.zeroCycleClassSpine H) := by
   constructor
   · exact (zeroCycleClass_plane_complete_and_hodge_false H p alpha halpha).1
   · intro hplane
     have hHodge :
         BigradedBettiHodgeStatement V (zeroCycleClassData H) :=
-      GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion
-        .hodge_of_fullCorrespondenceGSTPlane
+      GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion.hodge_of_fullCorrespondenceGSTPlane
           (GSTClassicalHodgeGeometricCycleClassSpine.zeroCycleClassSpine H)
           hplane
     exact
@@ -260,8 +259,7 @@ theorem no_bareStage2G_intrinsic_to_fullCorrespondencePlane
         a ≠ 0 →
         Nonempty { i : HodgeSupportIndex a //
           hodgeCoordinate i.1 a ≠ 0 }) →
-      GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion
-        .FullCorrespondenceGSTPlaneCompleteness
+      GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion.FullCorrespondenceGSTPlaneCompleteness
           (GSTClassicalHodgeGeometricCycleClassSpine.zeroCycleClassSpine H')) := by
   intro h
   let H0 := zeroCycleClassData H
@@ -294,16 +292,14 @@ theorem zeroCycleClass_intrinsicPlane_but_not_nativeOrbitPairingTotal
       { i : HodgeSupportIndex (zeroCycleClassHodgeState H alpha) //
         hodgeCoordinate i.1 (zeroCycleClassHodgeState H alpha) ≠ 0 })
       ∧
-    ¬ GSTClassicalHodgeOmniversalSeparatorGhostCrown
-        .OmniversalNativeOrbitPairingTotal
+    ¬ GSTClassicalHodgeOmniversalSeparatorGhostCrown.OmniversalNativeOrbitPairingTotal
           (GSTClassicalHodgeGeometricCycleClassSpine.zeroCycleClassSpine H) := by
   constructor
   · exact (zeroCycleClass_plane_complete_and_hodge_false H p alpha halpha).1
   · intro htotal
     have hHodge :
         BigradedBettiHodgeStatement V (zeroCycleClassData H) :=
-      GSTClassicalHodgeOmniversalSeparatorGhostCrown
-        .hodge_of_nativeOrbitPairingTotal
+      GSTClassicalHodgeOmniversalSeparatorGhostCrown.hodge_of_nativeOrbitPairingTotal
           (GSTClassicalHodgeGeometricCycleClassSpine.zeroCycleClassSpine H)
           htotal
     exact
@@ -326,16 +322,14 @@ theorem zeroCycleClass_intrinsicPlane_but_not_geometricProgramPlane
       { i : HodgeSupportIndex (zeroCycleClassHodgeState H alpha) //
         hodgeCoordinate i.1 (zeroCycleClassHodgeState H alpha) ≠ 0 })
       ∧
-    ¬ GSTClassicalHodgeOmniversalNativeOrbitSeparation
-        .GeometricGSTPlaneCompleteness
+    ¬ GSTClassicalHodgeOmniversalNativeOrbitSeparation.GeometricGSTPlaneCompleteness
           (GSTClassicalHodgeGeometricCycleClassSpine.zeroCycleClassSpine H) := by
   constructor
   · exact (zeroCycleClass_plane_complete_and_hodge_false H p alpha halpha).1
   · intro hplane
     have hHodge :
         BigradedBettiHodgeStatement V (zeroCycleClassData H) :=
-      GSTClassicalHodgeOmniversalNativeOrbitSeparation
-        .hodge_of_geometricGSTPlaneCompleteness
+      GSTClassicalHodgeOmniversalNativeOrbitSeparation.hodge_of_geometricGSTPlaneCompleteness
           (GSTClassicalHodgeGeometricCycleClassSpine.zeroCycleClassSpine H)
           hplane
     exact
@@ -385,16 +379,14 @@ theorem zeroCycleClass_reducedCore_intrinsicPlane_but_not_nativeExecutablePlane
       { i : HodgeSupportIndex (zeroCycleClassHodgeState H alpha) //
         hodgeCoordinate i.1 (zeroCycleClassHodgeState H alpha) ≠ 0 })
     ∧
-    ¬ GSTClassicalHodgeNativeExecutablePlane
-        .NativeExecutableGSTPlaneCompleteness
+    ¬ GSTClassicalHodgeNativeExecutablePlane.NativeExecutableGSTPlaneCompleteness
           (V := V) (H := zeroCycleClassData H) := by
   refine ⟨⟨zeroCycleClassMinimalNativeCore H⟩,
     (zeroCycleClass_plane_complete_and_hodge_false H p alpha halpha).1, ?_⟩
   intro hplane
   have hHodge :
       BigradedBettiHodgeStatement V (zeroCycleClassData H) :=
-    GSTClassicalHodgeNativeExecutablePlane
-      .hodge_of_nativeExecutableGSTPlane hplane
+    GSTClassicalHodgeNativeExecutablePlane.hodge_of_nativeExecutableGSTPlane hplane
   exact
     (not_bigradedBettiHodge_zeroCycleClass
       H p alpha.1 alpha.2 (by
@@ -413,8 +405,7 @@ theorem no_reducedCore_to_nativeExecutablePlane_over_bareStage2G
     ¬ (∀ H' : HodgeBigradedBettiData V,
       GSTClassicalHodgeMinimalNativeGeometricCore.MinimalNativeGeometricCore
         (V := V) (H := H') →
-      GSTClassicalHodgeNativeExecutablePlane
-        .NativeExecutableGSTPlaneCompleteness (V := V) (H := H')) := by
+      GSTClassicalHodgeNativeExecutablePlane.NativeExecutableGSTPlaneCompleteness (V := V) (H := H')) := by
   intro h
   let H0 := zeroCycleClassData H
   let C :=

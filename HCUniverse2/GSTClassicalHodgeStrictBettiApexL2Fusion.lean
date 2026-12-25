@@ -52,6 +52,8 @@ open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeProjectiveDegreeTrace
 open GSTClassicalHodgeCanonicalCutProgramSpine
 open GSTClassicalHodgeExactClayStatement
+open GSTGraphV2OmniversalCore
+open GSTClassicalHodgeRankFreePrimitiveGeneration
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}
@@ -112,8 +114,7 @@ theorem transferObstruction_apex_eq_zero
     GSTClassicalHodgeStrictCorrespondenceBettiObstruction.transferObstruction
       H.analytification R.correspondence (2 * p) S.hodge.1 = 0 := by
   exact
-    (GSTClassicalHodgeStrictCorrespondenceBettiObstruction.
-      transferObstruction_apply_eq_zero_iff_exists_related
+    (GSTClassicalHodgeStrictCorrespondenceBettiObstruction.transferObstruction_apply_eq_zero_iff_exists_related
         H.analytification R.correspondence (2 * p) S.hodge.1).2
       ⟨(apexL2TargetState S j).1, by
         simpa [apexNode, apexL2TargetNode, apexL2TargetState] using R.related⟩
