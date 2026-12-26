@@ -54,6 +54,7 @@ open GSTClassicalHodgeCanonicalCutProgramSpine
 open GSTClassicalHodgeExactClayStatement
 open GSTGraphV2OmniversalCore
 open GSTClassicalHodgeRankFreePrimitiveGeneration
+open GSTClassicalHodgeExplicitArsenalGeneration
 
 variable {V : SmoothProjectiveComplexScheme}
 variable {H : HodgeBigradedBettiData V}

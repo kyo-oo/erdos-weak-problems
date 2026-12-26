@@ -54,11 +54,12 @@ open GSTClassicalHodgeSynchronizedDefectOrbit
 open GSTClassicalHodgeOmniversalSeparatorGhostCrown
 open GSTClassicalHodgeOmniversalGhostBranchClosure
 open GSTClassicalHodgeCommonClassPlaneRealization
-open GSTClassicalHodgeCommonClassPlaneReduction
+open GSTGraphV2OmniversalCore
 open GSTClassicalHodgePlaneCompletenessTheorem
 open GSTClassicalHodgePlaneSemanticIndependence
 open GSTClassicalHodgeLimitlessSpinePropagation
 open GSTClassicalHodgeCoherentNativeGhostObstruction
+open GSTClassicalHodgeStage2GSemanticRigidity
 open GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion
 
 variable {V : SmoothProjectiveComplexScheme}
@@ -344,6 +345,18 @@ theorem ghost_forces_source_or_D_failure
     (targetStrictClosure_iff_noGhost G h.1).1 h.2
   exact isEmpty_iff.mp hnone E
 
+/-- A compact downstream form: if source survival and the minimal D closure are
+actually supplied by an independent construction, Hodge follows. No
+ghost-indexed plane axiom is inserted inside this theorem.
+-/
+theorem hodge_of_independent_D
+    (G : GeometricCycleClassSpine V H)
+    (hsurvive : GhostWeightNativeSeedSurvival G)
+    (hD : GhostSeedTargetStrictClosure G) :
+    BigradedBettiHodgeStatement V H :=
+  (hodge_iff_no_omniversalSeparatorGhost G).2
+    ((targetStrictClosure_iff_noGhost G hsurvive).1 hD)
+
 /-- With the native conserved-charge bridge in hand, source survival is no
 longer an independent premise, so the GST route reduces exactly to the target
 strict closure D.
@@ -387,18 +400,6 @@ theorem gstPlane_axiom_status_crown
   · intro p u v
     exact commonClassPlane_exists_iff_strictRelationPacket
   · exact targetStrictClosure_iff_noGhost G hsurvive
-
-/-- A compact downstream form: if source survival and the minimal D closure are
-actually supplied by an independent construction, Hodge follows. No
-ghost-indexed plane axiom is inserted inside this theorem.
--/
-theorem hodge_of_independent_D
-    (G : GeometricCycleClassSpine V H)
-    (hsurvive : GhostWeightNativeSeedSurvival G)
-    (hD : GhostSeedTargetStrictClosure G) :
-    BigradedBettiHodgeStatement V H :=
-  (hodge_iff_no_omniversalSeparatorGhost G).2
-    ((targetStrictClosure_iff_noGhost G hsurvive).1 hD)
 
 #check IntrinsicGSTPlaneCompleteness
 #check intrinsicGSTPlaneCompleteness

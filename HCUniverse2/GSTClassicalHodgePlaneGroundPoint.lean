@@ -42,6 +42,9 @@ namespace GSTClassicalHodgePlaneGroundPoint
 
 open GSTProjectiveOverC
 open GSTGeometricRealizationStage2G
+open GSTGeometricRealizationStage2D
+open GSTGeometricRealizationStage2F
+open GSTNativeCodimensionCyclePresentation
 open GSTClassicalHodgeGeometricCycleClassPointRigidity
 open GSTClassicalHodgeStage2GSemanticRigidity
 open GSTClassicalHodgePlaneSemanticIndependence
