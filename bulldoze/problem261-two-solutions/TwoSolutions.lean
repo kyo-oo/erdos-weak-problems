@@ -210,3 +210,238 @@ theorem pattern_unique_origin (J n m : Nat) (P : List Nat) (hp : 0 < sumScaled J
     (he.trans ((pattern_collision_iff J m P hp).mp hm).2.symm)
 
 #print axioms pattern_unique_origin
+
+/-! ## Two binary cuts for short returns
+
+A t-bit mask has integer value N. Its contribution after position k,
+scaled at k+t, is k*N plus its first moment. Bit zero has offset t.
+The results here certify the finite identities and estimates. The
+asymptotic counting argument is separate.
+-/
+namespace ShortReturns
+
+set_option maxHeartbeats 1500000
+
+/-- First moment of the bottom w bits, with offset t at bit zero. -/
+def part (t : Nat) : Nat → Nat → Nat
+  | 0, _ => 0
+  | w+1, n => t*(n%2) + 2*part (t-1) w (n/2)
+
+/-- Exact contribution of t successive binary choices. -/
+def cost (k : Nat) : Nat → Nat → Nat
+  | 0, _ => 0
+  | t+1, n => (k+t+1)*(n%2) + 2*cost k t (n/2)
+
+theorem cost_eq (k t n : Nat) (hn : n < 2^t) :
+    cost k t n = k*n + part t t n := by
+  induction t generalizing n with
+  | zero =>
+    have e : n = 0 := by simp at hn; omega
+    simp [e,cost,part]
+  | succ t ih =>
+    rw [Nat.pow_succ] at hn
+    rw [cost,part,Nat.add_sub_cancel,ih (n/2) (by omega)]
+    have := Nat.mod_add_div n 2
+    grind
+
+theorem part_lt (t w n : Nat) : part t w n ≤ t*(2^w - 1) := by
+  induction w generalizing t n with
+  | zero => simp [part]
+  | succ w ih =>
+    have e := Nat.mul_le_mul_right (2^w-1) (show t-1 ≤ t by omega)
+    have h := Nat.le_trans (ih (t-1) (n/2)) e
+    have a : t*(n%2) ≤ t := by
+      have := Nat.mul_le_mul_left t (show n%2 ≤ 1 by omega)
+      simpa using this
+    have hp : 0 < (2:Nat)^w := Nat.pow_pos (by decide)
+    rw [part,Nat.pow_succ, show 2^w * 2 - 1 = (2^w-1)*2+1 by omega,
+      Nat.mul_add, Nat.mul_one, ← Nat.mul_assoc]
+    omega
+
+theorem part_split (t w b n : Nat) :
+    part t (w+b) n = part t w n + 2^w * part (t-w) b (n/2^w) := by
+  induction w generalizing n t with
+  | zero => simp [part]
+  | succ w ih =>
+    rw [Nat.succ_add, part, part, ih, Nat.pow_succ,
+      Nat.mul_comm (2^w) 2, ← Nat.div_div_eq_div_mul,
+      show t-(w+1) = t-1-w by omega]
+    grind
+
+theorem part_mod (t w n : Nat) : part t w (n%2^w) = part t w n := by
+  induction w generalizing n t with
+  | zero => rfl
+  | succ w ih =>
+    rw [Nat.pow_succ, Nat.mul_comm (2^w) 2, Nat.mod_mul, part, part,
+      Nat.add_mul_mod_self_left, Nat.mod_mod, Nat.add_mul_div_left _ _ (by decide : 0 < 2),
+      Nat.div_eq_of_lt (Nat.mod_lt _ (by decide : 0 < 2)), Nat.zero_add, ih]
+
+private theorem block_cancel (t b u x y : Nat) (e : x/2^b = y/2^b) :
+    (part t (b+u) x : Int) - part t (b+u) y =
+      (part t b x : Int) - part t b y := by
+  rw [part_split, part_split t b u y, e]
+  omega
+
+private theorem band_cancel (t w v x y : Nat) (e : x/2^w%2^v = y/2^w%2^v) :
+    (part t (w+v) x : Int) - part t (w+v) y =
+      (part t w x : Int) - part t w y := by
+  have h : part (t-w) v (x/2^w) = part (t-w) v (y/2^w) := by
+    rw [← part_mod (t-w) v (x/2^w), e, part_mod]
+  rw [part_split, part_split t w v y, h]
+  omega
+
+/-- Along the two rows the high bits coincide. Along the two columns
+the intermediate bits coincide. Only the low w bits affect the result. -/
+theorem two_cut_bound (t w v u a b c d : Nat)
+    (ha : a/2^(w+v) = b/2^(w+v)) (hc : c/2^(w+v) = d/2^(w+v))
+    (hac : a/2^w%2^v = c/2^w%2^v) (hbd : b/2^w%2^v = d/2^w%2^v) :
+    let I := fun n => (part t (w+v+u) n : Int)
+    (I a - I b - (I c - I d)).natAbs ≤ 2 * (t*(2^w-1)) := by
+  dsimp only
+  rw [block_cancel t _ u a b ha, block_cancel t _ u c d hc]
+  have ac := band_cancel t w v a c hac
+  have bd := band_cancel t w v b d hbd
+  have aa := part_lt t w a
+  have bb := part_lt t w b
+  have cc := part_lt t w c
+  have dd := part_lt t w d
+  omega
+
+#print axioms cost_eq
+#print axioms two_cut_bound
+end ShortReturns
+
+namespace ShortReturns
+
+set_option maxHeartbeats 2000000
+
+/-- Deviation of a mask difference from its rational prediction,
+with denominators cleared. -/
+def errorTerm (k C s x y : Int) := k*k*(x-y)-s*C
+
+theorem error_identity (k C r s x y u v : Int)
+    (hx : (k+r)*x+u = C) (hy : (k+r+s)*y+v = C) :
+    errorTerm k C s x y = -s*((r+s)*y+v) - k*r*(x-y) - k*(u-v) := by
+  unfold errorTerm
+  grind
+
+/-- Four masks with a common scaled cost yield an integer test for
+2*h*j*C/k^3. Only the mixed first moment appears with weight k^2. -/
+theorem rectangle_identity (k C h j a b c d u v w z : Int)
+    (ha : k*a+u=C) (hb : (k+h)*b+v=C)
+    (hc : (k+j)*c+w=C) (hd : (k+h+j)*d+z=C) :
+    k*k*k*(a-b-(c-d))-2*h*j*C =
+      h*errorTerm k C j b d + j*errorTerm k C h c d -
+      k*k*(u-v-(w-z)) := by
+  unfold errorTerm
+  grind
+
+theorem rectangle_bound (k C h j a b c d u v w z : Int)
+    (ha : k*a+u=C) (hb : (k+h)*b+v=C)
+    (hc : (k+j)*c+w=C) (hd : (k+h+j)*d+z=C) :
+    (k*k*k*(a-b-(c-d))-2*h*j*C).natAbs ≤
+      h.natAbs * (errorTerm k C j b d).natAbs +
+      j.natAbs * (errorTerm k C h c d).natAbs +
+      k.natAbs*k.natAbs*(u-v-(w-z)).natAbs := by
+  rw [rectangle_identity k C h j a b c d u v w z ha hb hc hd]
+  refine Nat.le_trans (Int.natAbs_sub_le _ _) ?_
+  apply Nat.add_le_add
+  · simpa only [Int.natAbs_mul] using
+      Int.natAbs_add_le (h*errorTerm k C j b d) (j*errorTerm k C h c d)
+  · simp only [Int.natAbs_mul, Nat.le_refl]
+
+/-- Clearing denominators in the chord identity for the two predicted
+coordinates. No analytic approximation is needed for the ratio. -/
+theorem chord (x y : Int) :
+    (y^3-x^3)*(x+y) = (y^2-x^2)*(x^2+x*y+y^2) := by grind
+
+/-- Exact numerator when the first endpoint moves from a to x.
+On a positive interval the right-hand factors give the strict separation
+of the ratios after division by a*x*(a+y)*(x+y). -/
+theorem chord_separation (x a y : Int) :
+    (x^2+x*y+y^2)*a*(a+y) - (a^2+a*y+y^2)*x*(x+y) =
+      (a-x)*y*((a+y)*(x+y)-a*x) := by grind
+
+#print axioms error_identity
+#print axioms rectangle_bound
+#print axioms chord_separation
+end ShortReturns
+
+namespace ShortReturns
+
+set_option maxHeartbeats 4000000
+
+/-- Use exact denominators for long gaps. The high-order error of a
+linear prediction is absent from this integer identity. -/
+theorem exact_pair (k C j a c u w : Int)
+    (ha : k*a+u=C) (hc : (k+j)*c+w=C) :
+    j*C - k*(k+j)*(a-c) = (k+j)*(u-w) + j*w := by grind
+
+def denom (k h j : Int) := k*(k+h)*(k+j)*(k+h+j)
+
+theorem exact_rectangle (k C h j a b c d u v w z : Int)
+    (ha : k*a+u=C) (hb : (k+h)*b+v=C)
+    (hc : (k+j)*c+w=C) (hd : (k+h+j)*d+z=C) :
+    h*j*(2*k+h+j)*C - denom k h j*(a-b-(c-d)) =
+      (k+h)*(k+j)*(k+h+j)*(u-v-(w-z)) +
+      j*(k+h)*(k+h+j)*(w-z) +
+      h*(k+j)*(k+h+j)*(v-z) +
+      h*j*(2*k+h+j)*z := by
+  unfold denom
+  grind
+
+/-- Explicit error budget for the exact mixed prediction. The four
+bounds correspond to the cuts W, B, M and the whole word. -/
+theorem exact_rectangle_bound (k C h j a b c d u v w z : Int)
+    (ha : k*a+u=C) (hb : (k+h)*b+v=C)
+    (hc : (k+j)*c+w=C) (hd : (k+h+j)*d+z=C)
+    (W B M H : Nat) (hw : (u-v-(w-z)).natAbs ≤ W)
+    (hb' : (w-z).natAbs ≤ B) (hm : (v-z).natAbs ≤ M) (hh : z.natAbs ≤ H) :
+    (h*j*(2*k+h+j)*C - denom k h j*(a-b-(c-d))).natAbs ≤
+      ((k+h)*(k+j)*(k+h+j)).natAbs*W +
+      (j*(k+h)*(k+h+j)).natAbs*B +
+      (h*(k+j)*(k+h+j)).natAbs*M +
+      (h*j*(2*k+h+j)).natAbs*H := by
+  rw [exact_rectangle k C h j a b c d u v w z ha hb hc hd]
+  have mul (s t : Int) (N : Nat) (e : t.natAbs ≤ N) :
+      (s*t).natAbs ≤ s.natAbs*N := by
+    rw [Int.natAbs_mul]
+    exact Nat.mul_le_mul_left _ e
+  refine Nat.le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add ?_ (mul _ _ _ hh))
+  refine Nat.le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add ?_ (mul _ _ _ hm))
+  exact Nat.le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add (mul _ _ _ hw) (mul _ _ _ hb'))
+
+/-- Cleared difference of 1/(x(x+j)) and 1/(y(y+j)).
+Apply also at (x+h,y+h) to obtain the exact chord ratio. -/
+theorem chord_factor (x y j : Int) :
+    y*(y+j) - x*(x+j) = (y-x)*(x+y+j) := by grind
+
+/-- Reusing the same two bands forces a simultaneous near-integer test.
+The first coordinate uses the multiple B*(a/B-c/B), the second uses
+the integer a-b-c+d. All estimates are for cleared numerators. -/
+theorem near_lattice (k C h j a b c d u v w z B m : Int)
+    (ha : k*a+u=C) (hb : (k+h)*b+v=C)
+    (hc : (k+j)*c+w=C) (hd : (k+h+j)*d+z=C)
+    (L A R S T V : Nat) (hl : (a-c-B*m).natAbs ≤ L)
+    (hu : (u-w).natAbs ≤ A) (hw : (u-v-(w-z)).natAbs ≤ R)
+    (hb' : (w-z).natAbs ≤ S) (hm : (v-z).natAbs ≤ T)
+    (hz : z.natAbs ≤ V) (hw' : w.natAbs ≤ V) :
+    (j*C-k*(k+j)*B*m).natAbs ≤ (k+j).natAbs*A + j.natAbs*V + (k*(k+j)).natAbs*L ∧
+    (h*j*(2*k+h+j)*C - denom k h j*(a-b-(c-d))).natAbs ≤
+      ((k+h)*(k+j)*(k+h+j)).natAbs*R +
+      (j*(k+h)*(k+h+j)).natAbs*S +
+      (h*(k+j)*(k+h+j)).natAbs*T +
+      (h*j*(2*k+h+j)).natAbs*V := by
+  refine ⟨?_,exact_rectangle_bound k C h j a b c d u v w z ha hb hc hd R S T V hw hb' hm hz⟩
+  have eq := exact_pair k C j a c u w ha hc
+  have e : j*C-k*(k+j)*B*m =
+      (k+j)*(u-w) + j*w + k*(k+j)*(a-c-B*m) := by grind
+  rw [e]
+  have mul (s t : Int) (N : Nat) (ht : t.natAbs ≤ N) :
+      (s*t).natAbs ≤ s.natAbs*N := by rw [Int.natAbs_mul]; exact Nat.mul_le_mul_left _ ht
+  refine Nat.le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add ?_ (mul _ _ _ hl))
+  exact Nat.le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add (mul _ _ _ hu) (mul _ _ _ hw'))
+
+#print axioms exact_rectangle
+#print axioms near_lattice
+end ShortReturns
