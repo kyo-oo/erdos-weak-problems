@@ -345,3 +345,26 @@ theorem erdos404_theoremB (a p : Nat) (hp : 2 ≤ p) (hd : p ∣ a + 1)
 #eval (vpad 2 (fact 1), vpad 2 (fact 1 + sumF [2, 3]))            -- (0, 0)
 
 #print axioms erdos404_theoremB
+
+/-- Translation through a whole product, keeping the exact quadratic
+remainder. The two recurrences work at all prime powers. -/
+def productLinear (a : Nat) : Nat → Nat
+  | 0 => 0
+  | j+1 => productLinear a j * (a+j+1) + pt a j
+
+theorem product_translate (a t j : Nat) :
+    ∃ z : Nat, pt (a+t) j = pt a j + t * productLinear a j + t*t*z := by
+  induction j with
+  | zero => exact ⟨0, by simp [pt, productLinear]⟩
+  | succ j ih =>
+    obtain ⟨z,h⟩ := ih
+    refine ⟨z*(a+t+j+1) + productLinear a j, ?_⟩
+    rw [pt, h, productLinear, pt]
+    grind
+
+theorem product_digit_step (a t j M : Nat) (h : M ∣ t*t) :
+    pt (a+t) j % M = (pt a j + t * productLinear a j) % M := by
+  obtain ⟨z,e⟩ := product_translate a t j
+  rw [e, Nat.add_mod, Nat.mod_eq_zero_of_dvd (Nat.dvd_mul_right_of_dvd h z)]
+  simp
+#print axioms product_digit_step

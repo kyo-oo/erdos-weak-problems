@@ -216,3 +216,16 @@ theorem ap_sum_kernel (r T K : Nat) :
 #print axioms apSum_split
 #print axioms jpow_sum_eq
 #print axioms pow_sum_eq
+
+/-- Two arithmetic-progressions of the same length can collide only
+with reversed offset and step order. The exact primitive direction is
+controlled by K+1 and the constant weight. -/
+theorem ap_collision_balance (r s T U K : Nat) :
+    apSum r T K = apSum s U K ↔
+    (r+T) * pow_sum (K+1) + U*(K+1) = (s+U) * pow_sum (K+1) + T*(K+1) := by
+  have e : pow_sum (K+1) = jpow_sum K + (K+1) := by
+    have := two_pow_big K
+    rw [pow_sum_eq,jpow_sum_eq]; omega
+  rw [apSum_split, apSum_split, e]
+  grind
+#print axioms ap_collision_balance

@@ -3336,3 +3336,29 @@ theorem f404_T7b_exact (a : Nat) (ha : a % 128 = 118) :
 #print axioms obs_T7b
 #print axioms f404_T7b_bound
 #print axioms f404_T7b_exact
+
+/-- Split a selection of offsets into two consecutive blocks without
+requiring either block to be full. This allows unaligned masks. -/
+theorem coinsum_blocks (a l : Nat) (u w : List Nat) :
+    coinsum a (u ++ w.map (fun i => l+i)) =
+      coinsum a u + pt a l * coinsum (a+l) w := by
+  have step : coinsum a (w.map (fun i => l+i)) = pt a l * coinsum (a+l) w := by
+    induction w with
+    | nil => simp [coinsum]
+    | cons i w ih =>
+      simp only [coinsum, List.map_cons, List.sum_cons] at ih ⊢
+      rw [pt_split i l a, ih, Nat.mul_add]
+  unfold coinsum at *
+  rw [List.map_append, List.sum_append,step]
+
+/-- A difference visible in the first block cannot be erased at any
+later depth if the next product vanishes at the same precision. -/
+theorem coinsum_separate (a l M : Nat) (u v w z : List Nat)
+    (h : M ∣ pt a l) (e : coinsum a u % M ≠ coinsum a v % M) :
+    coinsum a (u ++ w.map (fun i => l+i)) % M ≠
+    coinsum a (v ++ z.map (fun i => l+i)) % M := by
+  obtain ⟨t,ht⟩ := h
+  rw [coinsum_blocks, coinsum_blocks, ht, Nat.mul_assoc M, Nat.mul_assoc M,
+    Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left]
+  exact e
+#print axioms coinsum_separate

@@ -2330,3 +2330,26 @@ theorem erdos404_f22_exact (hob : obstructionCheck = true) :
 #eval witnessB.all (fun x => decide (3 ≤ x))  -- true
 #print axioms erdos404_f22_exact
 #print axioms erdos404_f22_upper
+
+/-- The first different binary coin can be oriented positively.
+After division by the common product the evaluations at -1, -2 and
+-4 detect this difference at one of three negative arguments.
+Here a,b,c are the next signed digits. -/
+theorem signed_three_probes (a b c : Int) (ha : -1 ≤ a ∧ a ≤ 1)
+    (hb : -1 ≤ b ∧ b ≤ 1) (hc : -1 ≤ c ∧ c ≤ 1) :
+    ¬ (16 ∣ 1-a ∧ 16 ∣ 1-3*a+6*b-6*c) := by omega
+
+/-- Translation to an even centre. A zero tuple through degree three
+would force both evaluations to vanish modulo sixteen. -/
+theorem order_three_detects (a b c u v : Int) (ha : -1 ≤ a ∧ a ≤ 1)
+    (hb : -1 ≤ b ∧ b ≤ 1) (hc : -1 ≤ c ∧ c ≤ 1)
+    (x y z w : Int)
+    (e : 1-a = x + 2*u*y + (2*u)^2*z + (2*u)^3*w + (2*u)^4*v)
+    (t s : Int)
+    (f : 1-3*a+6*b-6*c = x + 2*t*y + (2*t)^2*z + (2*t)^3*w + (2*t)^4*s) :
+    ¬ (16 ∣ x ∧ 16 ∣ y ∧ 16 ∣ z ∧ 16 ∣ w) := by
+  rintro ⟨⟨i,rfl⟩,⟨j,rfl⟩,⟨k,rfl⟩,⟨l,rfl⟩⟩
+  apply signed_three_probes a b c ha hb hc
+  exact ⟨⟨i+2*u*j+(2*u)^2*k+(2*u)^3*l+u^4*v, by grind⟩,
+         ⟨i+2*t*j+(2*t)^2*k+(2*t)^3*l+t^4*s, by grind⟩⟩
+#print axioms order_three_detects

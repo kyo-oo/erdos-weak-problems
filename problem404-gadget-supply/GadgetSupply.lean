@@ -396,3 +396,16 @@ def sumF : List Nat → Nat
 #print axioms lift_law
 #print axioms pair_law
 #print axioms triple_law
+
+/-- Exact two-level lifting rule. To reach the second bit above a
+common level, the odd unit residues must be opposite modulo four. -/
+theorem two_level_lift (x y s : Nat) (h : 0 < s)
+    (a : s ∣ x) (b : s ∣ y) :
+    4*s ∣ x+y ↔ ((x/s)%4+(y/s)%4)%4=0 := by
+  obtain ⟨i,rfl⟩ := a
+  obtain ⟨j,rfl⟩ := b
+  rw [Nat.mul_div_cancel_left _ h, Nat.mul_div_cancel_left _ h,
+      ← Nat.mul_add, Nat.mul_comm 4 s, Nat.mul_dvd_mul_iff_left h,
+      ← Nat.add_mod]
+  exact Nat.dvd_iff_mod_eq_zero
+#print axioms two_level_lift

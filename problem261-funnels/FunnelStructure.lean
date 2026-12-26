@@ -126,3 +126,16 @@ theorem death_fuel_mono : ∀ (f d N v : Nat),
 --   155943
 
 #print axioms death_fuel_mono
+
+/-- Complete one-step fibre classification. Distinct ordered parents
+coalesce precisely at a half-modulus displacement. -/
+theorem exact_funnel (N x y : Nat) (hx : x < y) (hy : y < N) :
+    walkStep N x = walkStep N y ↔ 2*x+N = 2*y := by
+  unfold walkStep
+  split <;> split <;> omega
+
+theorem no_three_parents (N x y z : Nat) (h : x < y) (j : y < z) (k : z < N) :
+    ¬ (walkStep N x = walkStep N y ∧ walkStep N y = walkStep N z) := by
+  rw [exact_funnel N x y h (by omega),exact_funnel N y z j k]
+  omega
+#print axioms no_three_parents

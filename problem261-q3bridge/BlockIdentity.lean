@@ -168,3 +168,51 @@ theorem bl_family (m : Nat) :
 #print axioms bl_of_jpow
 #print axioms jpow_sum_eq
 #print axioms pow_sum_eq
+
+/-- Arbitrary choices inside a proposed uniform room of m positions. -/
+def room (n : Nat) (e : Nat → Bool) : Nat → Nat
+  | 0 => 0
+  | m+1 => 2 * room n e m + (if e (m+1) then n+m+1 else 0)
+
+theorem room_max (n m : Nat) (e : Nat → Bool) :
+    room n e m ≤ bl_sum n m ∧
+    (room n e m = bl_sum n m ↔ ∀ i, 0 < i → i ≤ m → e i = true) := by
+  induction m with
+  | zero => simp [room,bl_sum]; intro i a e; omega
+  | succ m ih =>
+    rw [room,bl_sum]
+    obtain ⟨h,u⟩ := ih
+    constructor
+    · split <;> omega
+    · constructor
+      · intro a
+        have he : e (m+1) = true := by split at a <;> first | assumption | omega
+        rw [if_pos he] at a
+        intro i hi hm
+        by_cases w : i = m+1
+        · rwa [w]
+        exact u.mp (by omega) i hi (by omega)
+      · intro h
+        rw [if_pos (h _ (by omega) (by omega)),u.mpr (fun i hi a => h i hi (by omega))]
+
+/-- The fixed-window hypothesis of the proposed rational bridge is
+impossible. The largest feasible origin is exactly the all-ones origin. -/
+theorem sharp_room (n m : Nat) (e : Nat → Bool)
+    (hit : room n e m = n * 2^m) :
+    n ≤ jpow_sum m ∧ (n = jpow_sum m ↔ ∀ i, 0 < i → i ≤ m → e i = true) := by
+  have a := room_max n m e
+  have hp : n * 2^m = n * pow_sum m + n := by
+    rw [← Nat.mul_succ, pow_sum_eq]
+    have := one_le_two_pow m
+    congr 1; omega
+  rw [hit,hp,bl_sum_split] at a
+  exact ⟨by omega, by rw [← a.2]; omega⟩
+
+theorem no_fixed_room (m : Nat) :
+    ¬ ∃ N, ∀ n ≥ N, ∃ e, room n e m = n * 2^m := by
+  rintro ⟨N,h⟩
+  obtain ⟨e,w⟩ := h (N+jpow_sum m+1) (by omega)
+  have := (sharp_room _ _ _ w).1
+  omega
+#print axioms sharp_room
+#print axioms no_fixed_room

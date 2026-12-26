@@ -554,3 +554,16 @@ theorem block_triple (u : Nat) :
 #print axioms erdos404_f42
 #print axioms block_pair
 #print axioms block_triple
+
+/-- Four factorials with fixed offsets. The last factor, in the
+coordinate x = a+2, is x + (x-1) times the rising product at x.
+This is the seed polynomial for the moving-start construction. -/
+theorem four_term_seed (a r : Nat) :
+    fact a + fact (a+1) + fact (a+2) + fact (a+2+r) =
+    fact a * (a+2) * ((a+2) + (a+1)*pt (a+2) r) := by
+  have e : fact (a+2) = fact a * ((a+1)*(a+2)) := by
+    rw [fact_pt 2 a]
+    simp [pt]
+  rw [block_triple, fact_pt r (a+2), e]
+  grind
+#print axioms four_term_seed

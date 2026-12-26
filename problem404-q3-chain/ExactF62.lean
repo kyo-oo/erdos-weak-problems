@@ -2336,3 +2336,24 @@ theorem erdos404_f62_exact (hob : obstructionCheck = true) :
 #eval witnessB.all (fun x => decide (7 ≤ x))  -- true
 #print axioms erdos404_f62_exact
 #print axioms erdos404_f62_upper
+
+/-- Exchanging whole coins inside a valuation class. After removal of
+the common scale the two masks agree to exactly the remaining precision. -/
+theorem class_precision (s M a b : Nat) (hs : 0 < s) :
+    s*a % (s*M) = s*b % (s*M) ↔ a%M = b%M := by
+  rw [Nat.mul_mod_mul_left, Nat.mul_mod_mul_left, Nat.mul_right_inj (Nat.ne_of_gt hs)]
+
+/-- In a common residue class the quadratic correction protects the
+linear term. This is the separation step used when counting parameters. -/
+theorem translated_separation (x h d z t : Int) (h0 : t ∣ h)
+    (hd : ¬ t ∣ d) (e : x = h*d + h*h*z) :
+    h ≠ 0 → ¬ h*t ∣ x := by
+  intro hh hx
+  have a : x = h*(d+h*z) := by grind
+  obtain ⟨b,hb⟩ := hx
+  have eq : d+h*z = t*b := Int.eq_of_mul_eq_mul_left hh (by grind)
+  obtain ⟨i,hi⟩ := h0
+  apply hd
+  exact ⟨b-i*z,by grind⟩
+#print axioms class_precision
+#print axioms translated_separation
