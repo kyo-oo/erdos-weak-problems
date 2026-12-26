@@ -527,3 +527,37 @@ theorem stanley_prefix_bijection (k : Nat) :
       omega
 
 #print axioms stanley_prefix_bijection
+
+/-- All pair-sum coincidences of Stanley words, including their
+exceptional low digit, are coordinatewise coincidences. -/
+theorem cantor_pair_digits (k a b c d : Nat) :
+    cantorWord k a + cantorWord k b = cantorWord k c + cantorWord k d ↔
+    ∀ i, i < k → a/2^i%2 + b/2^i%2 = c/2^i%2 + d/2^i%2 := by
+  induction k generalizing a b c d with
+  | zero => simp [cantorWord]
+  | succ k ih =>
+    have eq := ih (a/2) (b/2) (c/2) (d/2)
+    simp only [Nat.div_div_eq_div_mul] at eq
+    simp only [cantorWord]
+    constructor
+    · intro h
+      have e := eq.mp (by omega)
+      rintro (_|i) hi
+      · simp; omega
+      · rw [Nat.pow_succ,Nat.mul_comm (2^i)]
+        exact e i (by omega)
+    · intro h
+      have e := h 0 (by omega)
+      simp only [Nat.pow_zero,Nat.div_one] at e
+      have f := eq.mpr (fun i hi => by
+        rw [Nat.mul_comm 2,← Nat.pow_succ]
+        exact h _ (by omega))
+      omega
+
+theorem stanley_pair_digits (k a b c d : Nat) :
+    stanleyWord k a + stanleyWord k b = stanleyWord k c + stanleyWord k d ↔
+    ∀ i, i < k+1 → a/2^i%2 + b/2^i%2 = c/2^i%2 + d/2^i%2 := by
+  rw [← cantor_pair_digits]
+  simp only [stanleyWord,cantorWord]
+  omega
+#print axioms stanley_pair_digits

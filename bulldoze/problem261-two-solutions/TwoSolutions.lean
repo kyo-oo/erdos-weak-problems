@@ -595,3 +595,27 @@ theorem occupied_bound (n A R E P : Nat) (m gap val : Nat → Nat)
 
 #print axioms occupied_bound
 end ShortReturns
+
+namespace ShortReturns
+/-- Within a translated t-bit window, the deviation from the linear
+prediction is bounded by t times the selected mask, including zeros. -/
+theorem relative_moment (t n : Nat) : part t t n ≤ t*n := by
+  induction t generalizing n with
+  | zero => simp [part]
+  | succ t ih =>
+    rw [part,Nat.add_sub_cancel]
+    have := Nat.mul_le_mul_left 2 (ih (n/2))
+    have hn := Nat.mod_add_div n 2
+    have aux : (t+1)*n = (t+1)*(n%2) + 2*(t*(n/2)) + 2*(n/2) := by grind
+    omega
+
+/-- Two distinct masks giving the same cost at a common origin
+must be separated in relative size by this factor. -/
+theorem collision_ratio (k t a b : Nat) (ha : a < 2^t) (hb : b < 2^t)
+    (hc : cost k t a = cost k t b) : k*b ≤ (k+t)*a := by
+  rw [cost_eq k t a ha,cost_eq k t b hb] at hc
+  have := relative_moment t a
+  rw [Nat.add_mul]
+  omega
+#print axioms collision_ratio
+end ShortReturns

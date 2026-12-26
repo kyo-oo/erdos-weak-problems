@@ -340,3 +340,21 @@ theorem kernel_all_lengths (u k : Nat) :
   | k+3 => simpa using kernel_law u (k+3) (by omega)
 
 #print axioms kernel_all_lengths
+
+/-- Exact gain of a stride of factorial powers over its start.
+The result includes zero length and zero power. -/
+theorem staircase_power_gain (b j h : Nat) :
+    v2 ((fact (b+j))^h) = h * v2 (fact b) + h * v2 (pt b j) := by
+  have hp : 1 ≤ pt b j := by
+    induction j with
+    | zero => simp [pt]
+    | succ j ih => exact one_le_mul _ _ ih (by omega)
+  have pw (x : Nat) (hx : 1 ≤ x) : v2 (x^h) = h * v2 x := by
+    induction h with
+    | zero => simp [v2_odd 1 (by decide)]
+    | succ h ih =>
+      rw [Nat.pow_succ, v2_mul (x^h+x) _ _ (Nat.le_refl _) (Nat.pow_pos hx) hx, ih,
+        Nat.succ_mul]
+  rw [pw _ (fact_pos _), fact_pt, v2_mul (fact b + pt b j) _ _ (Nat.le_refl _) (fact_pos _) hp,
+    Nat.mul_add]
+#print axioms staircase_power_gain
