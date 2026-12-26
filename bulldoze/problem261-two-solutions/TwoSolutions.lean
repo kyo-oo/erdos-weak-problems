@@ -445,3 +445,153 @@ theorem near_lattice (k C h j a b c d u v w z B m : Int)
 #print axioms exact_rectangle
 #print axioms near_lattice
 end ShortReturns
+
+namespace ShortReturns
+
+set_option maxHeartbeats 2000000
+
+private theorem slots (n b : Nat) (f : Nat → Nat)
+    (hb : ∀ i, i < n → f i < b)
+    (hi : ∀ i j, i < j → j < n → f i ≠ f j) : n ≤ b := by
+  induction n generalizing b f with
+  | zero => omega
+  | succ n ih =>
+    have last := hb n (by omega)
+    let g := fun i => if f i = b-1 then f n else f i
+    have bd : ∀ i, i < n → g i < b-1 := by
+      intro i h
+      have := hb i (by omega)
+      have hn := hi i n h (by omega)
+      unfold g
+      split <;> omega
+    have inj : ∀ i j, i < j → j < n → g i ≠ g j := by
+      intro i j h e
+      have a := hi i j h (by omega)
+      have c := hi i n (by omega) (by omega)
+      have d := hi j n e (by omega)
+      unfold g
+      split <;> split <;> omega
+    have := ih (b-1) g bd inj
+    omega
+
+private theorem next_slot (a b r D : Nat) (h : a < b) (e : r < D) :
+    a*D+r < b*D := by
+  have := Nat.mul_le_mul_right D h
+  rw [Nat.succ_mul] at this
+  omega
+
+private theorem read_slot (a b r s D : Nat) (u : r < D) (v : s < D)
+    (e : a*D+r=b*D+s) : a=b ∧ r=s := by
+  have ha := fun h : a < b => next_slot _ _ _ _ h u
+  have hb := fun h : b < a => next_slot _ _ _ _ h v
+  have eq : a=b := by
+    by_cases l : a < b
+    · have := ha l; omega
+    by_cases m : b < a
+    · have := hb m; omega
+    omega
+  subst b
+  omega
+
+private def minor (r E v x : Nat) : Nat :=
+  v*(E/r+1) + x%(E/r+1)
+
+private theorem minor_lt (r E v x : Nat) (hv : v < r) :
+    minor r E v x < r+E := by
+  have h := next_slot v r _ _ hv (Nat.mod_lt x (Nat.succ_pos _ : 0 < E/r+1))
+  rw [Nat.mul_succ r] at h
+  exact Nat.lt_of_lt_of_le h (by have := Nat.mul_div_le E r; omega)
+
+private theorem minor_inj (r E v w x y : Nat) (hr : 0 < r)
+    (xy : x < y) (sep : v=w → (y-x)*r ≤ E) :
+    minor r E v x ≠ minor r E w y := by
+  intro eq
+  have hd : 0 < E/r+1 := Nat.succ_pos _
+  obtain ⟨ve,me⟩ := read_slot v w _ _ _ (Nat.mod_lt x hd) (Nat.mod_lt y hd) eq
+  have dif := (Nat.le_div_iff_mul_le hr).mpr (sep ve)
+  let d := E/r+1
+  have ax := Nat.mod_add_div x d
+  have ay := Nat.mod_add_div y d
+  change x%d=y%d at me
+  have h : x/d < y/d := by
+    apply Classical.byContradiction
+    intro e
+    have := Nat.mul_le_mul_left d (show y/d ≤ x/d by omega)
+    omega
+  have h' := Nat.mul_le_mul_left d h
+  rw [Nat.mul_succ] at h'
+  have less : y-x < d := Nat.lt_succ_of_le dif
+  change 0 < d at hd
+  omega
+
+/-- Finite form of the occupied-index estimate. There are n successive
+gaps, with starts m in [0,P]. For each gap length l ≤ A allow l*R
+possible integer witnesses. Starts sharing that length and witness
+are within E/(l*R). The last occupied index is counted separately. -/
+theorem occupied_bound (n A R E P : Nat) (m gap val : Nat → Nat)
+    (ha : 0 < A) (hr : 0 < R)
+    (pos : ∀ i, i < n → 0 < gap i)
+    (span : ∀ i, i < n → m i ≤ P)
+    (ord : ∀ i j, i < j → j < n → m i + gap i ≤ m j)
+    (cap : ∀ i, i < n → gap i ≤ A → val i < gap i * R)
+    (sep : ∀ i j, i < j → j < n → gap i ≤ A → gap i = gap j →
+      val i = val j → (m j - m i)*(gap i*R) ≤ E) :
+    n+1 ≤ A*(A*R+E) + P/A + 2 := by
+  let D := A*R+E
+  let u := fun i => minor (gap i*R) E (val i) (m i)
+  let f := fun i => if gap i ≤ A then (gap i-1)*D+u i else A*D+m i/A
+  have hu : ∀ i, i < n → gap i ≤ A → u i < D := by
+    intro i h e
+    have a := minor_lt _ E _ (m i) (cap i h e)
+    have := Nat.mul_le_mul_right R e
+    unfold u D
+    omega
+  have sm : ∀ i, i < n → gap i ≤ A → f i < A*D := by
+    intro i h e
+    have := pos i h
+    simp only [f, if_pos e]
+    exact next_slot (gap i-1) A (u i) D (by omega) (hu i h e)
+  have bd : ∀ i, i < n → f i < A*D+P/A+1 := by
+    intro i h
+    by_cases e : gap i ≤ A
+    · exact Nat.lt_of_lt_of_le (sm i h e) (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_succ _))
+    · have := Nat.div_le_div_right (c := A) (span i h)
+      simp only [f, if_neg e]
+      omega
+  have inj : ∀ i j, i < j → j < n → f i ≠ f j := by
+    intro i j h hj eq
+    have hi : i < n := by omega
+    have a := pos i hi
+    have b := pos j hj
+    have c := ord i j h hj
+    by_cases p : gap i ≤ A
+    · by_cases q : gap j ≤ A
+      · simp only [f, if_pos p, if_pos q] at eq
+        obtain ⟨ge,ue⟩ := read_slot _ _ _ _ _ (hu i hi p) (hu j hj q) eq
+        have g : gap i = gap j := by omega
+        unfold u at ue
+        rw [← g] at ue
+        exact minor_inj _ _ _ _ _ _ (Nat.mul_pos a hr) (by omega) (sep i j h hj p g) ue
+      · have := sm i hi p
+        simp only [f, if_neg q, if_pos p] at eq
+        simp only [f, if_pos p] at this
+        rw [eq] at this
+        exact Nat.not_lt_of_ge (Nat.le_add_right _ _) this
+    · by_cases q : gap j ≤ A
+      · have := sm j hj q
+        simp only [f, if_neg p, if_pos q] at eq
+        simp only [f, if_pos q] at this
+        rw [← eq] at this
+        exact Nat.not_lt_of_ge (Nat.le_add_right _ _) this
+      · simp only [f, if_neg p, if_neg q] at eq
+        have t := Nat.lt_mul_div_succ (m j) ha
+        rw [Nat.mul_add,Nat.mul_one] at t
+        have r := Nat.mul_div_le (m i) A
+        rw [show m j/A = m i/A by omega] at t
+        omega
+  have := slots _ _ f bd inj
+  unfold D at this
+  omega
+
+#print axioms occupied_bound
+end ShortReturns
