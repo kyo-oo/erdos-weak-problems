@@ -1,0 +1,3 @@
+'Nine.Grid.grid_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Grid.best_spec' depends on axioms: [propext, Quot.sound]
+'Nine.Grid.gap_propagation' depends on axioms: [propext, Classical.choice, Quot.sound]
