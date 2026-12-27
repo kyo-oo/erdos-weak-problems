@@ -1,0 +1,4 @@
+'Nine.Mahler.forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Mahler.reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Mahler.all_schedules' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Mahler.mahler_iff_integer_audits' depends on axioms: [propext, Classical.choice, Quot.sound]
