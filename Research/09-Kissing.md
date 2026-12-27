@@ -2,7 +2,7 @@
 
 Determine the largest size of a set of unit vectors in ℝ⁵ with squared distances between distinct vectors at least 1. Scaling the vectors by two gives the centers of outer unit balls touching a central unit ball.
 
-**Exact value unresolved here.** [The dimension-five record](https://teorth.github.io/optimizationproblems/constants/29a.html) gives the 40-point lower bound. A [later preprint by Tomar](https://www.mefyi.com/papers/kissing-numbers-five-seven/) reports an upper bound of 43. Its proof is external and has not been replayed here.
+**Exact value unresolved here.**
 
 For an arithmetic stress test, [Wolfram](../Checks/diagnostics.wl) enumerates the vectors in {−1,0,1}⁵ of squared length 2. It returns 40 and minimum squared separation 2. The test cannot rule out other arrangements.
 

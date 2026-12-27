@@ -1,0 +1,2 @@
+'Nine.Mahler.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Mahler.occupancy' depends on axioms: [propext, Classical.choice, Quot.sound]

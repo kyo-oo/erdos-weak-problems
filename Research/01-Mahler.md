@@ -30,4 +30,4 @@ If ξ is valid, for each n choose such a separating rational r < Uₙ. For suffi
 - `audit_iff` synchronizes the strict witnesses.
 - `mahler_iff_integer_audits` proves the full equivalence.
 
-The new comparison combines the repositories' coherent observation, carry reconstruction and scaled prefix inequalities. The literature already contains the ceiling recurrence and tail criteria. Priority of this synchronized formulation has not been established.
+The new comparison combines the repositories' coherent observation, carry reconstruction and scaled prefix inequalities. See also the [local count and ordering theorem](01-Counting.md).

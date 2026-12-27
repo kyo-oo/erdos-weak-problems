@@ -2,7 +2,7 @@
 
 Find the least positive k admitting a map ℝ² → {1,…,k} such that every unit pair receives different colors. No measurability, lattice or periodicity assumption is allowed.
 
-**Exact value unresolved here.** The [optimization problem record](https://teorth.github.io/optimizationproblems/constants/27a.html) reports a replayed Lean lower bound of 6 and an upper bound of 7.
+**Exact value unresolved here.**
 
 ## Why a proposed six-color coding fails
 

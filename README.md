@@ -1,31 +1,31 @@
 # Nine mathematical questions
 
-This branch distinguishes an answer to a question from an equivalent test, a written argument and a finite experiment. No claim of nine solutions or of priority is made.
+**The strongest new result is a uniform bound on the number of possible Mahler Z-number integer parts in every interval of consecutive integers of length 2^k.** The bound is 3·(3/2)^k − 2. The [counting and ordering proofs](Research/01-Counting.md) are checked in Lean. Existence remains undecided here.
+
+The [source map](Inventory/README.md) records all 338 branch tips across the three repositories and explains the relevance of the matches. The index covers 5,416 distinct Lean file contents. Only the proof modules in this branch were rebuilt.
 
 | # | Question | Result |
 |---|---|---|
-| 1 | [Mahler and powers of 3 and 2](Research/01-Mahler.md) | **Lean verified.** A strict integer criterion on every unbounded observation schedule. Existence of a Z-number is undecided here. |
-| 2 | [Distinct distances](Research/02-Distances.md) | **Yes, external result.** A stronger bound has a reported Lean verification. No independent proof here. |
+| 1 | [Mahler and powers of 3 and 2](Research/01-Mahler.md) | **Lean verified.** [Local count and fractional order](Research/01-Counting.md), plus an integer criterion on any unbounded observation schedule. |
+| 2 | [Distinct distances](Research/02-Distances.md) | No proof from the three repositories here. |
 | 3 | [Plane coloring](Research/03-Plane-coloring.md) | Exact value unresolved here. |
 | 4 | [Squares on Jordan curves](Research/04-Square-peg.md) | Unresolved here. |
 | 5 | [Maximum planar unit pairs](Research/05-Unit-distances.md) | **Written proof of a finite search formula for every n.** The bound is impractically large. Lean checks the abstract decision step only. |
-| 6 | [Erdős–Straus](Research/06-Erdos-Straus.md) | Unresolved here. A proposed fixed-width search fails. |
+| 6 | [Erdős–Straus](Research/06-Erdos-Straus.md) | [Lean equivalence](Proofs/Fractions.lean) with a bounded divisor search. Universal solvability remains unresolved here. |
 | 7 | [Pascal multiplicity](Research/07-Singmaster.md) | Unresolved here. |
 | 8 | [Prime-count barriers](Research/08-Barriers.md) | Unresolved here. |
 | 9 | [Five-dimensional kissing number](Research/09-Kissing.md) | Exact value unresolved here. |
 
 ## Reproduce
 
-Run in order from the branch root with the pinned Lean 4.33.0-rc2 toolchain and Python 3. Set LEAN_PATH to the current directory.
+Run from the branch root with the pinned Lean 4.33.0-rc2 toolchain and Python 3. The rebuild uses a fresh directory with no prebuilt project objects.
 
 ```powershell
-$env:LEAN_PATH = "."
-lean -j1 -o Proofs/Mahler.olean Proofs/Mahler.lean
-lean -j1 Proofs/Grid.lean
+py -3.13 Checks/rebuild.py
 py -3.13 -B Checks/test.py
 ```
 
-The proof files use only Lean core. [Mahler log](Checks/Mahler.log) and [grid log](Checks/Grid.log) contain the axiom reports. The four Wolfram inputs in [Checks](Checks/) pair with text outputs of the same name. Run each input in a fresh kernel. No experiment is a premise of the Lean proofs.
+The proof modules use Lean core. The five logs in [Checks](Checks/) report the axiom dependencies. The Wolfram inputs have text outputs of the same name. Run each input in a fresh kernel. The [counting note](Research/01-Counting.md) explains the height and order checks. No computational output is assumed in a proof.
 
 The prefix output columns are depth, live intervals, zero-width intervals, largest signed width and smallest signed width, using the common scale 2·3^depth. The determinant example reports the matrix size, the two degrees, the number of terms, coefficient norm, leading coefficient in t and eighth-power sum. The fractions calculation uses 99 as a failure sentinel, absent in the recorded run. The diagnostics output lists the five-dimensional count and minimum squared separation, the number of short displacements and surviving color rules, a Pascal count, and the barrier count and odd members in the checked interval.
 
@@ -35,4 +35,6 @@ The prefix output columns are depth, live intervals, zero-width intervals, large
 - [erdosternary2](https://github.com/kyo-oo/erdosternary2/blob/faec38b136f6c89e9fdbbf031bee726fcd228e5d/InformationGeometryScratch.lean) uses observation widths and comparisons of powers. In question 1 the scale is (2/3)^n and the observed data are successive integer parts.
 - [erdos-weak-problems](https://github.com/kyo-oo/erdos-weak-problems/blob/b02d9e0a2855e18f313fc3225b49ffebd5428375/bulldoze/problem261-continuum-tower/Erdos261Tower.lean) supplies the scaled-prefix approach. [Planar witnesses](https://github.com/kyo-oo/erdos-weak-problems/blob/956ba8ab0dd0e7847ae1bdaf49968b8d1db12c4c/problem107-happy-ending/Erdos107.lean) use exact finite coordinate tests.
 
-These are sources of methods. The normalized strict intervals, polynomial penalty, determinant bound and grid argument are new derivations in this branch. No external research theorem was imported to prove them. External links in the research notes document the standing of the questions. In particular the external answer to question 2 is excluded from the repository-only proof count.
+- [Affine prefix isometry](https://github.com/kyo-oo/erdosternary2/blob/5b89aa5131599a091fdbd42e885690c2d457a09e/GSTFourPowerAffinePrefixIsometry.lean) motivates comparing equal residue prefixes. The corresponding integer lift and odd difference are proved directly in [Order.lean](Proofs/Order.lean).
+
+These are sources of methods. The proof modules derive the new statements locally, with no outside research theorems as premises.
