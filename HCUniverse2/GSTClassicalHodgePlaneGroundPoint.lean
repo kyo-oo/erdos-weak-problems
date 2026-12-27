@@ -52,6 +52,9 @@ open GSTClassicalHodgeStrictPlaneCircularityAudit
 open GSTClassicalHodgeGeometricCycleClassSpine
 open GSTClassicalHodgeCommonClassPlaneRealization
 open GSTClassicalHodgeOmniversalGhostPlaneStrike
+open GSTClassicalHodgeFiberedCosmology
+open GSTClassicalHodgeLocalCyclicCriterion
+open GSTClassicalHodgeRankFreeArsenalIrreducibility
 
 variable {V : SmoothProjectiveComplexScheme}
 
@@ -235,9 +238,11 @@ theorem zeroCycleClass_violates_nonzero_point_ground
     (hx : pt x ≠ 0) :
     ¬ PointSemanticGround (zeroCycleClassData H) p pt := by
   intro hground
-  have hz := hground x
   have hz' : (0 : RationalSingularCohomology H.analytification (2 * p)) = pt x := by
-    simpa [zeroCycleClassData] using hz
+    have h2 : (zeroCycleClassData H).cycleClass p
+        (codimensionPointCycle V.X p x) = pt x := hground x
+    simp only [zeroCycleClassData_cycleClass, LinearMap.zero_apply] at h2
+    exact h2
   exact hx hz'.symm
 
 /-- **FULL INTRINSIC PLANE DOES NOT SYNTHESIZE SEMANTIC GROUND.**

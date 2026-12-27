@@ -60,6 +60,11 @@ open GSTClassicalHodgePlaneSemanticIndependence
 open GSTClassicalHodgeLimitlessSpinePropagation
 open GSTClassicalHodgeCoherentNativeGhostObstruction
 open GSTClassicalHodgeStage2GSemanticRigidity
+open GSTClassicalHodgeOmniverseStrictRelationRayCompiler
+open GSTClassicalHodgeFiberedNativePullback
+open GSTClassicalHodgeCoherentNativeDescent
+open GSTClassicalHodgeNativePointRelationDescent
+open GSTClassicalHodgeLocalCyclicCriterion
 open GSTClassicalHodgeFullCorrespondenceGSTPlaneCompletion
 
 variable {V : SmoothProjectiveComplexScheme}
@@ -77,23 +82,26 @@ No geometric cycle-class realization is mentioned in this predicate.
 def IntrinsicGSTPlaneCompleteness
     (H : HodgeBigradedBettiData V) : Prop :=
   ∀ q : Nat, ∀ alpha : ClassicalHodgeFiber V H q, alpha ≠ 0 →
-    ∃ i : ClassicalHodgeBasisIndex V H q,
-      hodgeCoordinate i alpha ≠ 0 ∧
-      (∀ sigma : Sector,
-       ∀ j : ClassicalHodgeBasisIndex V H q,
-         HodgeBranchEvent
-           (⟨gstPlus, alpha.1⟩ : HodgeBranchNode V H q)
-           (⟨sigma, augmentedConcreteHodgeMatrixUnit alpha j i⟩ :
-             HodgeBranchNode V H q)
-         ∧
-         OmniversalGraph.Reachable
-           (hodgeBranchGraph V H q)
-           (⟨gstPlus, alpha.1⟩ : HodgeBranchNode V H q)
-           (⟨sigma, augmentedConcreteHodgeMatrixUnit alpha j i⟩ :
-             HodgeBranchNode V H q)) ∧
-      (∑ j ∈ ((classicalHodgeBasis V H q).repr alpha).support,
-          hodgeCoordinate j alpha •
-            augmentedConcreteHodgeMatrixUnit alpha j i) = alpha.1
+    ∃ i : HodgeSupportIndex alpha,
+      hodgeCoordinate i.1 alpha ≠ 0
+      ∧ (∀ sigma : Sector, ∀ j : ClassicalHodgeBasisIndex V H q,
+          HodgeBranchEvent
+            (⟨Sector.gstPlus, alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := q))
+            (⟨sigma, hodgeMatrixUnit i.1 j alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := q)))
+      ∧ (∀ sigma : Sector, ∀ j : ClassicalHodgeBasisIndex V H q,
+          OmniversalGraph.Reachable
+            (hodgeBranchGraph (V := V) (H := H) (p := q))
+            (⟨Sector.gstPlus, alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := q))
+            (⟨sigma, hodgeMatrixUnit i.1 j alpha⟩ :
+              HodgeBranchNode (V := V) (H := H) (p := q)))
+      ∧ alpha =
+          ∑ j ∈ ((classicalHodgeBasis V H q).repr alpha).support,
+            (((classicalHodgeBasis V H q).repr alpha j) *
+                (hodgeCoordinate i.1 alpha)⁻¹) •
+              hodgeMatrixUnit i.1 j alpha
 
 /-- **A IS A THEOREM.** The intrinsic GST plane is unconditionally complete. -/
 theorem intrinsicGSTPlaneCompleteness
