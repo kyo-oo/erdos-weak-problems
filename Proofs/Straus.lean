@@ -20,17 +20,18 @@ set_option maxHeartbeats 1600000
 /-- Ring-normalization over Nat with core lemmas only. -/
 macro "nr" : tactic =>
   `(tactic| simp [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc, Nat.mul_add,
-                 Nat.add_mul, Nat.mul_one, Nat.one_mul])
+                 Nat.add_mul, Nat.mul_one, Nat.one_mul, Nat.add_comm,
+                 Nat.add_left_comm, Nat.add_assoc])
 
 /-! ## Divisor scaling -/
 
 theorem scale (m k a b c : Nat) (h : Equation m a b c) :
     Equation (m*k) (a*k) (b*k) (c*k) := by
   unfold Equation at h ⊢
-  have e : 4*(a*k)*(b*k)*(c*k) = k^3*(4*a*b*c) := by
+  have e : 4*(a*k)*(b*k)*(c*k) = (4*a*b*c)*(k*k*k) := by
     nr
   have f : (m*k)*((b*k)*(c*k)+(a*k)*(c*k)+(a*k)*(b*k))
-      = k^3*(m*(b*c+a*c+a*b)) := by
+      = (m*(b*c+a*c+a*b))*(k*k*k) := by
     nr
   omega
 
@@ -300,7 +301,10 @@ theorem hard_reduce (n q : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
   · exact hq
   have hs : Solvable q := solv_non1mod24 q hq2 hq
   obtain ⟨k, hk⟩ := hq1
-  have pk : 0 < k := by omega
+  have pk : 0 < k := by
+    by_cases g : k = 0
+    · rw [g, Nat.mul_zero] at hk; omega
+    omega
   have pq : 0 < q := by omega
   have hscaled : Solvable n := by
     rw [hk]; exact scale_solvable q k pq pk hs
