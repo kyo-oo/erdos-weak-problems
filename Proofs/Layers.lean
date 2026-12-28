@@ -82,7 +82,7 @@ theorem one_mod4_all : ∀ n, 1 ≤ n → (∀ q, Prime1 q → q ∣ n → q % 4
         omega
       have hmall : ∀ r, Prime1 r → r ∣ m → r % 4 = 1 := by
         intro r hr1 hrm
-        exact h r hr1 (Nat.dvd_trans hrm hqn)
+        exact h r hr1 (Nat.dvd_trans hrm ⟨q, hm.trans (Nat.mul_comm q m)⟩)
       have hm4 : m % 4 = 1 := ih m hmlt hm1 hmall
       calc n % 4 = (q * m) % 4 := by rw [hm]
       _ = (q % 4) * (m % 4) % 4 := Nat.mul_mod q m 4
@@ -112,7 +112,7 @@ theorem exists_3mod4_prime (n : Nat) (h2 : 2 ≤ n) (h4 : n % 4 = 3) :
       intro r hr1 hr2
       by_cases g2 : r % 4 = 1
       · exact g2
-      · exact g ⟨r, hr1, hr2, g2⟩
+      · exact absurd ⟨r, hr1, hr2, g2⟩ g
     have hfalse : n % 4 = 1 := one_mod4_all n (by omega) hall
     omega
 
@@ -225,7 +225,8 @@ theorem layer_pair (p c x y : Nat) (hp : Prime1 p) (h4 : p % 4 = 1)
     rw [← g] at hq2E
     obtain ⟨e, he⟩ := hq2E
     have hqq : q1*q1 ∣ D*E := ⟨d*e, by rw [hd, he]; nr⟩
-    have hDEp : q1*q1 ∣ p*(p+4*c) := Nat.dvd_trans hqq hDdvd
+    have hDEp : q1*q1 ∣ p*(p+4*c) :=
+      Nat.dvd_trans hqq ⟨1, by rw [Nat.mul_one]; exact hDE.symm⟩
     obtain ⟨w, hw⟩ := hDEp
     obtain ⟨u, hu⟩ := h1
     have hq1pos : 0 < q1 := by omega
@@ -274,7 +275,7 @@ theorem layer_shape (p c x y : Nat) (hp : Prime1 p) (h24 : p % 24 = 1)
   obtain ⟨q1, q2, hq1, hq2, hq13, hq23, hdvd⟩ :=
     layer_pair p c x y hp h4 hc hx hy he
   obtain ⟨w, hw⟩ := hdvd
-  exact ⟨q1, q2, w, hq1, hq2, hq13, hq23, by rw [hw]; nr⟩
+  exact ⟨q1, q2, w, hq1, hq2, hq13, hq23, by rw [hw]⟩
 
 /-- The composite form: every solvable layer of a prime one mod
     twenty four splits into two factors at least three. -/
