@@ -1,0 +1,32 @@
+name: Lean proofs
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and the pinned Lean toolchain
+        run: |
+          set -e
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$(cat lean-toolchain)"
+          elan default "$(cat lean-toolchain)"
+          lean --version
+      - name: Rebuild all proof modules in a fresh directory
+        run: |
+          set -e
+          python3 Checks/rebuild.py
+          python3 -B Checks/test.py
+      - name: Axiom reports
+        run: |
+          set -e
+          for f in Checks/*.log; do
+            echo "== $f =="
+            cat "$f"
+            grep -q "depends on axioms" "$f"
+            ! grep -q "sorryAx" "$f"
+          done
