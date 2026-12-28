@@ -6053,3 +6053,4 @@ S094+ strike-25: run 51822133925 failure T+31min, s2 s5 s6 s7 s8 GREEN, s0 s1 s3
 S094+ strike-25 verdict round: run 51983455740 (head ab9eb7d) healthy in_progress at T+5.9min, re-armed +330s
 S094+ strike-26: run 51983455740 failure T+33min, s2 s5 s6 s7 s8 GREEN, s0 s1 s3 s4 s9 RED; wave 73bf15a: five AxiomStatus opens + IntrinsicGSTPlaneCompleteness body rewritten to the green intrinsic_gst_plane_completeness statement (wrong call forms healed), three GroundPoint opens + zero-map simpa repair, zero statement weakening
 S094+ strike-26 verdict round: run 52145859051 (head 73bf15a) healthy in_progress at T+6.2min, re-armed +330s
+S094+ strike-27 wave: run 52145859051 (strike-26 verdict) failure, one residual error per RED shard at AxiomStatus :295 - lemma-choice swap _mismatch_ne_zero to _ne_target, s3 first green, wave 8df536b
