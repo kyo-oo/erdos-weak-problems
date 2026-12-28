@@ -293,7 +293,7 @@ theorem coherentNativeLayer_misses_ghost_target
         S.hodge.1 ≠
       (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1 := by
   exact
-    ghostSeedTarget_coherentNativeAction_mismatch_ne_zero
+    ghostSeedTarget_coherentNativeAction_ne_target
       G E S i0 U hcolumns hkernel
 
 /-- **SOURCE SURVIVAL FROM A CONSERVED NATIVE CHARGE.**
