@@ -159,7 +159,7 @@ theorem prime_layer_empty (p c x y : Nat) (hp : Prime1 p) (h4 : p % 4 = 1)
     have hL1 : 4*(4*x*y) = (4*x)*(4*y) := by nr
     have hL2 : (D+p)*(E+p) = (4*x)*(4*y) := by rw [hD, hE]
     have hdist : 4*(x+y+c) = 4*x + 4*y + 4*c := by
-      rw [Nat.mul_add, Nat.mul_add]; nr
+      rw [Nat.mul_add, Nat.mul_add]; try nr
     have hsum : 4*(x+y+c) = D+E+2*p+4*c := by
       rw [← hD, ← hE] at hdist
       omega
