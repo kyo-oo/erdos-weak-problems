@@ -17,15 +17,22 @@ open Nine.Fractions
 
 set_option maxHeartbeats 1600000
 
+/-- Ring-normalization over Nat with core lemmas only. -/
+local notation "nr" =>
+  (simp [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc, Nat.mul_add,
+         Nat.add_mul, Nat.mul_one, Nat.one_mul])
+
 /-! ## Divisor scaling -/
 
 theorem scale (m k a b c : Nat) (h : Equation m a b c) :
     Equation (m*k) (a*k) (b*k) (c*k) := by
   unfold Equation at h ⊢
-  have e : 4*(a*k)*(b*k)*(c*k) = k^3*(4*a*b*c) := by grind
+  have e : 4*(a*k)*(b*k)*(c*k) = k^3*(4*a*b*c) := by
+    nr
   have f : (m*k)*((b*k)*(c*k)+(a*k)*(c*k)+(a*k)*(b*k))
-      = k^3*(m*(b*c+a*c+a*b)) := by grind
-  grind
+      = k^3*(m*(b*c+a*c+a*b)) := by
+    nr
+  omega
 
 theorem scale_solvable (m k : Nat) (p : 0 < m) (q : 0 < k)
     (h : Solvable m) : Solvable (m*k) := by
@@ -41,9 +48,9 @@ theorem solv_even (n : Nat) (h2 : 2 ≤ n) (d : 2 ∣ n) : Solvable n := by
   have pk : 0 < k := by omega
   refine ⟨k, 2*k, 2*k, pk, by omega, by omega, ?_⟩
   unfold Equation
-  have e1 : 4*k*(2*k)*(2*k) = 16*k*k*k := by grind
-  have e2 : (2*k)*((2*k)*(2*k) + k*(2*k) + k*(2*k)) = 16*k*k*k := by grind
-  grind
+  have e1 : 4*k*(2*k)*(2*k) = 16*k*k*k := by nr
+  have e2 : (2*k)*((2*k)*(2*k) + k*(2*k) + k*(2*k)) = 16*k*k*k := by nr
+  omega
 
 /-! ## Family: three divides n -/
 
@@ -52,10 +59,10 @@ theorem solv_3div (n : Nat) (h2 : 2 ≤ n) (d : 3 ∣ n) : Solvable n := by
   have pk : 0 < k := by omega
   refine ⟨k, 2*(3*k), 2*(3*k), pk, by omega, by omega, ?_⟩
   unfold Equation
-  have e1 : 4*k*(2*(3*k))*(2*(3*k)) = 48*k*k*k := by grind
+  have e1 : 4*k*(2*(3*k))*(2*(3*k)) = 144*k*k*k := by nr
   have e2 : (3*k)*((2*(3*k))*(2*(3*k)) + k*(2*(3*k)) + k*(2*(3*k)))
-      = 48*k*k*k := by grind
-  grind
+      = 144*k*k*k := by nr
+  omega
 
 /-! ## Family: n is three mod four (splitting law) -/
 
@@ -64,22 +71,28 @@ theorem solv_3mod4 (n : Nat) (h2 : 2 ≤ n) (h : n % 4 = 3) : Solvable n := by
   have h4x : 4*x = n + 1 := by omega
   have px : 0 < x := by omega
   have pn : 0 < n := by omega
-  refine ⟨x, n*x+1, (n*x)*(n*x+1), px, by omega, by omega, ?_⟩
+  have pnx : 0 < n*x := Nat.mul_pos pn px
+  refine ⟨x, n*x+1, (n*x)*(n*x+1), px, by omega,
+    Nat.mul_pos pnx (by omega), ?_⟩
   unfold Equation
   have inner : (n*x)*(n*x+1)*(4*x) = n*((n*x+x)*(n*x+1)) := by
-    have LA : (n*x)*(n*x+1)*(4*x) = (n*x+1)*((n*x)*(4*x)) := by grind
-    have RB : n*((n*x+x)*(n*x+1)) = (n*x+1)*(n*(n*x+x)) := by grind
+    have LA : (n*x)*(n*x+1)*(4*x) = (n*x+1)*((n*x)*(4*x)) := by nr
+    have RB : n*((n*x+x)*(n*x+1)) = (n*x+1)*(n*(n*x+x)) := by nr
     rw [LA, RB]
     have inner2 : (n*x)*(4*x) = n*(n*x+x) := by
-      have L4 : (n*x)*(4*x) = (4*x)*(n*x) := by grind
-      have R4 : n*(n*x+x) = (n+1)*(n*x) := by grind
+      have L4 : (n*x)*(4*x) = (4*x)*(n*x) := by nr
+      have R4 : n*(n*x+x) = (n+1)*(n*x) := by nr
       rw [L4, R4]
       exact congrArg (fun t : Nat => t*(n*x)) h4x
     exact congrArg (fun t : Nat => (n*x+1)*t) inner2
   have eL : 4*x*(n*x+1)*((n*x)*(n*x+1))
-      = (n*x+1)*((n*x)*(n*x+1)*(4*x)) := by grind
+      = (n*x+1)*((n*x)*(n*x+1)*(4*x)) := by nr
   have eR : n*((n*x+1)*((n*x)*(n*x+1)) + x*((n*x)*(n*x+1)) + x*(n*x+1))
-      = (n*x+1)*(n*((n*x+x)*(n*x+1))) := by grind
+      = (n*x+1)*(n*((n*x+x)*(n*x+1))) := by
+    have r1 : (n*x+1)*((n*x)*(n*x+1)) + x*((n*x)*(n*x+1)) + x*(n*x+1)
+        = (n*x+1)*((n*x)*(n*x+1) + x*(n*x) + x) := by nr
+    have r2 : (n*x)*(n*x+1) + x*(n*x) + x = (n*x+x)*(n*x+1) := by nr
+    nr
   rw [eL, eR]
   exact congrArg (fun t : Nat => (n*x+1)*t) inner
 
@@ -88,6 +101,9 @@ theorem solv_3mod4 (n : Nat) (h2 : 2 ≤ n) (h : n % 4 = 3) : Solvable n := by
 theorem solv_5mod12 (n : Nat) (h : n % 12 = 5) : Solvable n := by
   have h2 : 2 ≤ n := by omega
   obtain ⟨x, hx⟩ : ∃ x, n + 3 = 4*x := ⟨(n+3)/4, by omega⟩
+  have h12 : (n*(n+7)) % 12 = 0 := by
+    have m1 : (n*(n+7)) % 12 = ((n%12)*((n+7)%12)) % 12 := Nat.mul_mod n (n+7) 12
+    omega
   obtain ⟨y, hy⟩ : ∃ y, n*(n+7) = 12*y := ⟨n*(n+7)/12, by omega⟩
   have h4x : 4*x = n + 3 := by omega
   have h12y : 12*y = n*(n+7) := by omega
@@ -95,23 +111,26 @@ theorem solv_5mod12 (n : Nat) (h : n % 12 = 5) : Solvable n := by
   have py : 0 < y := by
     have h0 : 0 < n*(n+7) := Nat.mul_pos (by omega) (by omega)
     omega
-  refine ⟨x, y, x*y, px, py, by omega, ?_⟩
+  refine ⟨x, y, x*y, px, py, Nat.mul_pos px py, ?_⟩
   unfold Equation
   have inner : 4*x*y = n*(x+y+1) := by
     have h42 : 4*(x+1) = n+7 := by omega
-    have h41 : n*(4*(x+1)) = 4*(n*(x+1)) := by grind
+    have h41 : n*(4*(x+1)) = 4*(n*(x+1)) := by nr
     have conn : n*(n+7) = n*(4*(x+1)) := by rw [← h42]
     have key : 4*(3*y) = 4*(n*(x+1)) := by
-      have s : 4*(3*y) = 12*y := by grind
+      have s : 4*(3*y) = 12*y := by nr
       omega
     have h3y : 3*y = n*(x+1) := by omega
-    have k1 : 4*x*y = (n+3)*y := by grind
-    have k2 : (n+3)*y = n*y + 3*y := by grind
-    have k3 : n*y + n*(x+1) = n*(y+x+1) := by grind
+    have k1 : 4*x*y = (n+3)*y := by
+      have c := congrArg (fun t : Nat => t*y) h4x
+      have d : (4*x)*y = 4*x*y := by nr
+      omega
+    have k2 : (n+3)*y = n*y + 3*y := by nr
+    have k3 : n*y + n*(x+1) = n*(y+x+1) := by nr
     omega
-  have h1 : y*(x*y) + x*(x*y) + x*y = (x*y)*(x+y+1) := by grind
-  have h2' : 4*x*y*(x*y) = (x*y)*(4*x*y) := by grind
-  have h3 : n*((x*y)*(x+y+1)) = (x*y)*(n*(x+y+1)) := by grind
+  have h1 : y*(x*y) + x*(x*y) + x*y = (x*y)*(x+y+1) := by nr
+  have h2' : 4*x*y*(x*y) = (x*y)*(4*x*y) := by nr
+  have h3 : n*((x*y)*(x+y+1)) = (x*y)*(n*(x+y+1)) := by nr
   rw [h2', h1, h3]
   exact congrArg (fun t : Nat => (x*y)*t) inner
 
@@ -126,51 +145,59 @@ theorem solv_13mod24 (n : Nat) (h : n % 24 = 13) : Solvable n := by
   have pnx : 0 < n*x := Nat.mul_pos pn px
   have hn3 : n % 3 = 1 := by omega
   have hx3 : x % 3 = 1 := by omega
-  have hw3 : (n*x) % 3 = 1 := by rw [Nat.mul_mod]; omega
+  have hw3 : (n*x) % 3 = 1 := by
+    have m1 : (n*x) % 3 = ((n%3)*(x%3)) % 3 := Nat.mul_mod n x 3
+    omega
+  have hny3 : (n*x+2) % 3 = 0 := by omega
   obtain ⟨y, hy⟩ : ∃ y, n*x + 2 = 3*y := ⟨(n*x+2)/3, by omega⟩
   have h3y : 3*y = n*x + 2 := by omega
   have py : 0 < y := by omega
-  have hw2 : (n*x) % 2 = 0 := by rw [Nat.mul_mod]; omega
-  have hwy2 : ((n*x)*y) % 2 = 0 := by rw [Nat.mul_mod]; omega
+  have hw2 : (n*x) % 2 = 0 := by
+    have m1 : (n*x) % 2 = ((n%2)*(x%2)) % 2 := Nat.mul_mod n x 2
+    omega
+  have hwy2 : ((n*x)*y) % 2 = 0 := by
+    have m1 : ((n*x)*y) % 2 = (((n*x)%2)*(y%2)) % 2 := Nat.mul_mod (n*x) y 2
+    omega
   obtain ⟨z, hz⟩ : ∃ z, (n*x)*y = 2*z := ⟨(n*x)*y/2, by omega⟩
   have h2z : 2*z = (n*x)*y := by omega
   have pz : 0 < z := by
-    have : 0 < (n*x)*y := Nat.mul_pos pnx py
+    have h0 : 0 < (n*x)*y := Nat.mul_pos pnx py
     omega
   refine ⟨x, y, z, px, py, pz, ?_⟩
   unfold Equation
-  -- the cleared core identity
   have inner : 4*x*((n*x)*y) = n*((n*x)*y + x*(n*x) + 2*x) := by
-    have a1 : 4*x*((n*x)*y) = (4*x)*((n*x)*y) := by grind
     have a2 : (4*x)*((n*x)*y) = (n+3)*((n*x)*y) :=
       congrArg (fun t : Nat => t*((n*x)*y)) h4x
-    have a3 : (n+3)*((n*x)*y) = n*((n*x)*y) + 3*((n*x)*y) := by grind
+    have a1 : 4*x*((n*x)*y) = (4*x)*((n*x)*y) := by nr
+    have a3 : (n+3)*((n*x)*y) = n*((n*x)*y) + 3*((n*x)*y) := by nr
     have a4 : n*((n*x)*y + x*(n*x) + 2*x)
-        = n*((n*x)*y) + n*(x*(n*x)) + n*(2*x) := by grind
-    have a5 : n*(x*(n*x)) = (n*x)*(n*x) := by grind
-    have a6 : n*(2*x) = 2*(n*x) := by grind
+        = n*((n*x)*y) + n*(x*(n*x)) + n*(2*x) := by nr
+    have a5 : n*(x*(n*x)) = (n*x)*(n*x) := by nr
+    have a6 : n*(2*x) = 2*(n*x) := by nr
     have inner2 : 3*((n*x)*y) = (n*x)*(n*x) + 2*(n*x) := by
-      have e1 : 3*((n*x)*y) = (3*y)*(n*x) := by grind
+      have e1 : 3*((n*x)*y) = (3*y)*(n*x) := by nr
       have e2 : (3*y)*(n*x) = ((n*x)+2)*(n*x) :=
         congrArg (fun t : Nat => t*(n*x)) h3y
-      have e3 : ((n*x)+2)*(n*x) = (n*x)*(n*x) + 2*(n*x) := by grind
+      have e3 : ((n*x)+2)*(n*x) = (n*x)*(n*x) + 2*(n*x) := by nr
       omega
     omega
-  -- lift by the factor two
   have gL2 : 2*(4*x*y*z) = 4*x*y*((n*x)*y) := by
-    rw [← h2z]; grind
+    rw [show (n*x)*y = 2*z from h2z.symm]
+    nr
   have gR2 : 2*(n*(y*z + x*z + x*y))
       = n*(y*((n*x)*y) + x*((n*x)*y) + 2*(x*y)) := by
-    rw [← h2z]; grind
+    rw [show (n*x)*y = 2*z from h2z.symm]
+    nr
   have lifted : 4*x*y*((n*x)*y)
       = n*(y*((n*x)*y) + x*((n*x)*y) + 2*(x*y)) := by
-    have Lf : 4*x*y*((n*x)*y) = y*(4*x*((n*x)*y)) := by grind
+    have Lf : 4*x*y*((n*x)*y) = y*(4*x*((n*x)*y)) := by nr
     have Rf : n*(y*((n*x)*y) + x*((n*x)*y) + 2*(x*y))
-        = y*(n*((n*x)*y + x*(n*x) + 2*x)) := by grind
+        = y*(n*((n*x)*y + x*(n*x) + 2*x)) := by nr
     rw [Lf, Rf]
     exact congrArg (fun t : Nat => y*t) inner
   have both : 2*(4*x*y*z) = 2*(n*(y*z + x*z + x*y)) := by
-    grind
+    rw [gL2, gR2]
+    exact lifted
   omega
 
 /-! ## Family: d divides n+1 (no primality) -/
@@ -186,9 +213,9 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
   have px : 0 < x := by omega
   have pnx : 0 < n*x := Nat.mul_pos pn px
   obtain ⟨y, hy⟩ : ∃ y, d*y = x*(n+1) := ⟨x*k, by
-    rw [hk']; grind⟩
+    rw [hk']; nr⟩
   obtain ⟨z, hz⟩ : ∃ z, d*z = n*x*(n+1) := ⟨n*x*k, by
-    rw [hk']; grind⟩
+    rw [hk']; nr⟩
   have py : 0 < y := by
     have h0 : 0 < x*(n+1) := Nat.mul_pos px (by omega)
     by_cases g : y = 0
@@ -201,26 +228,32 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
     omega
   refine ⟨x, y, z, px, py, pz, ?_⟩
   unfold Equation
-  have C : 4*n*x*x*x*(n+1)*(n+1) = n*(4*x*x*x*(n+1)*(n+1)) := by grind
-  have ddL : d*d*(4*x*y*z) = 4*x*(d*y)*(d*z) := by grind
+  have ddL : d*d*(4*x*y*z) = 4*x*(d*y)*(d*z) := by nr
   have ddL' : d*d*(4*x*y*z) = n*(4*x*x*x*(n+1)*(n+1)) := by
-    rw [ddL, hy, hz]; grind
-  have BC : (d*x)*(n*x*(n+1)) + (d*x)*(x*(n+1)) = d*(x*x*(n+1)*(n+1)) := by grind
+    rw [ddL, hy, hz]; nr
+  have BC : (d*x)*(n*x*(n+1)) + (d*x)*(x*(n+1)) = d*(x*x*(n+1)*(n+1)) := by
+    have f3 : n*x+x = x*(n+1) := by nr
+    have f1 : (n*x+x)*(n+1) = (n*x)*(n+1) + x*(n+1) := by nr
+    have f2 : (d*x)*((n*x+x)*(n+1)) = (d*x)*((n*x)*(n+1)) + (d*x)*(x*(n+1)) := by
+      rw [f1, Nat.mul_add]
+    have f4 : (d*x)*((n*x)*(n+1)) + (d*x)*(x*(n+1)) = (d*x)*((n*x+x)*(n+1)) := f2.symm
+    rw [f4, f3]; nr
   have ddR : d*d*(n*(y*z + x*z + x*y)) = n*(4*x*x*x*(n+1)*(n+1)) := by
-    have p0 : d*d*(n*(y*z + x*z + x*y)) = n*(d*d*(y*z + x*z + x*y)) := by grind
+    have p0 : d*d*(n*(y*z + x*z + x*y)) = n*(d*d*(y*z + x*z + x*y)) := by nr
     have p1 : d*d*(y*z + x*z + x*y)
-        = (d*y)*(d*z) + (d*x)*(d*z) + (d*x)*(d*y) := by grind
-    have A1 : x*(n+1)*(n*x*(n+1)) = n*(x*x*(n+1)*(n+1)) := by grind
+        = (d*y)*(d*z) + (d*x)*(d*z) + (d*x)*(d*y) := by nr
+    have A1 : x*(n+1)*(n*x*(n+1)) = n*(x*x*(n+1)*(n+1)) := by nr
     have sum : n*(x*x*(n+1)*(n+1)) + d*(x*x*(n+1)*(n+1))
-        = (n+d)*(x*x*(n+1)*(n+1)) := by grind
+        = (n+d)*(x*x*(n+1)*(n+1)) := by nr
     have nd4 : (n+d)*(x*x*(n+1)*(n+1)) = 4*x*(x*x*(n+1)*(n+1)) := by
-      rw [← h4x]; grind
+      rw [show n+d = 4*x from h4x.symm]
+      nr
     rw [p0, p1, hy, hz, A1, BC, sum, nd4]
-    grind
+    nr
   have inner : 4*x*y*z = n*(y*z + x*z + x*y) := by
     have pdd : 0 < d*d := Nat.mul_pos pd pd
     have H : d*d*(4*x*y*z) = d*d*(n*(y*z + x*z + x*y)) := by
-      grind
+      rw [ddL', ddR]
     exact Nat.eq_of_mul_eq_mul_left pdd H
   exact inner
 
@@ -232,11 +265,12 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
 theorem master (n x y c z : Nat) (px : 0 < x) (py : 0 < y)
     (hK : n*(x+y+c) = 4*x*y) (hz : c*z = x*y) : Equation n x y z := by
   unfold Equation
-  have e1 : 4*x*y*z = (n*(x+y+c))*z := by grind
-  have e2 : (n*(x+y+c))*z = n*((x+y+c)*z) := by grind
-  have e3 : (x+y+c)*z = x*z + y*z + c*z := by grind
+  have e1 : 4*x*y*z = (n*(x+y+c))*z := by
+    rw [← hK]; nr
+  have e2 : (n*(x+y+c))*z = n*((x+y+c)*z) := by nr
+  have e3 : (x+y+c)*z = x*z + y*z + c*z := by nr
   rw [e1, e2, e3, hz]
-  grind
+  nr
 
 /-! ## The split: any n at least two not one mod twenty four -/
 
@@ -265,7 +299,9 @@ theorem hard_reduce (n q : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
   obtain ⟨k, hk⟩ := hq1
   have pk : 0 < k := by omega
   have pq : 0 < q := by omega
-  exact absurd (scale_solvable q k pq pk hs) h
+  have hscaled : Solvable n := by
+    rw [hk]; exact scale_solvable q k pq pk hs
+  exact absurd hscaled h
 
 #print axioms scale
 #print axioms solv_even
