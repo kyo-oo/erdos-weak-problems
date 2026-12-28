@@ -17,6 +17,12 @@ import Init
 namespace Nine.Prime
 set_option maxHeartbeats 900000
 
+/-- Ring-normalization over Nat with core lemmas only. -/
+macro "nr" : tactic =>
+  `(tactic| simp [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc, Nat.mul_add,
+                 Nat.add_mul, Nat.mul_one, Nat.one_mul, Nat.add_comm,
+                 Nat.add_left_comm, Nat.add_assoc])
+
 /-- A prime is at least two with no divisor strictly between one and
     itself. -/
 def Prime1 (p : Nat) : Prop := 2 ≤ p ∧ ∀ m, m ∣ p → m = 1 ∨ m = p
@@ -24,7 +30,7 @@ def Prime1 (p : Nat) : Prop := 2 ≤ p ∧ ∀ m, m ∣ p → m = 1 ∨ m = p
 theorem dvd_le (m n : Nat) (hn : 0 < n) (h : m ∣ n) : m ≤ n := by
   obtain ⟨k, hk⟩ := h
   by_cases g : k = 0
-  · rw [g, Nat.zero_mul] at hk; omega
+  · rw [g, Nat.mul_zero] at hk; omega
   · have h1 := Nat.mul_le_mul_left m (show 1 ≤ k by omega)
     omega
 
@@ -58,7 +64,7 @@ theorem prime_dvd_mul (p : Nat) (hp : Prime1 p) :
         exact absurd h hd
       · omega
     by_cases hge : p ≤ a
-    · obtain ⟨t, r, he, hrp⟩ := divmod_exist a p h2
+    · obtain ⟨t, r, he, hrp⟩ := divmod_exist a p (by omega)
       have hr1 : 1 ≤ r := by
         by_cases g : r = 0
         · exact absurd (⟨t, by omega⟩ : p ∣ a) hd
@@ -104,6 +110,7 @@ theorem prime_dvd_mul (p : Nat) (hp : Prime1 p) :
 /-- Every divisor of a product of two primes. -/
 theorem div_prime_pair (p q d s : Nat) (hp : Prime1 p) (hq : Prime1 q)
     (h : d*s = p*q) : d = 1 ∨ d = p ∨ d = q ∨ d = p*q := by
+  have h2p : 2 ≤ p := hp.1
   have pp : 0 < p := by omega
   rcases prime_dvd_mul p hp d s ⟨q, h⟩ with hpd | hps
   · obtain ⟨t, ht⟩ := hpd
@@ -121,6 +128,7 @@ theorem div_prime_pair (p q d s : Nat) (hp : Prime1 p) (hq : Prime1 q)
 theorem prime_layer_empty (p c x y : Nat) (hp : Prime1 p) (h4 : p % 4 = 1)
     (hc : 1 ≤ c) (hq : Prime1 (p + 4*c)) (hx : 0 < x) (hy : 0 < y)
     (he : p*(x+y+c) = 4*x*y) : False := by
+  have h2p : 2 ≤ p := hp.1
   have pp : 0 < p := by omega
   have hq4 : (p + 4*c) % 4 = 1 := by omega
   have hxp : p < 4*x := by
