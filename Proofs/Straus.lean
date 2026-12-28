@@ -48,11 +48,11 @@ theorem solv_even (n : Nat) (h2 : 2 ≤ n) (d : 2 ∣ n) : Solvable n := by
   have pk : 0 < k := by omega
   refine ⟨k, 2*k, 2*k, pk, by omega, by omega, ?_⟩
   unfold Equation
-  have e1 : 4*k*(2*k)*(2*k) = 16*k*k*k := by nr
+  have e1 : 4*k*(2*k)*(2*k) = 16*(k*k*k) := by nr
   have d1 : (2*k)*((2*k)*(2*k) + k*(2*k) + k*(2*k))
       = (2*k)*((2*k)*(2*k)) + (2*k)*(k*(2*k)) + (2*k)*(k*(2*k)) := by nr
-  have d2 : (2*k)*((2*k)*(2*k)) = 8*k*k*k := by nr
-  have d3 : (2*k)*(k*(2*k)) = 4*k*k*k := by nr
+  have d2 : (2*k)*((2*k)*(2*k)) = 8*(k*k*k) := by nr
+  have d3 : (2*k)*(k*(2*k)) = 4*(k*k*k) := by nr
   rw [e1, d1, d2, d3]
   omega
 
@@ -63,11 +63,11 @@ theorem solv_3div (n : Nat) (h2 : 2 ≤ n) (d : 3 ∣ n) : Solvable n := by
   have pk : 0 < k := by omega
   refine ⟨k, 2*(3*k), 2*(3*k), pk, by omega, by omega, ?_⟩
   unfold Equation
-  have e1 : 4*k*(2*(3*k))*(2*(3*k)) = 144*k*k*k := by nr
+  have e1 : 4*k*(2*(3*k))*(2*(3*k)) = 144*(k*k*k) := by nr
   have d1 : (3*k)*((2*(3*k))*(2*(3*k)) + k*(2*(3*k)) + k*(2*(3*k)))
       = (3*k)*((2*(3*k))*(2*(3*k))) + (3*k)*(k*(2*(3*k))) + (3*k)*(k*(2*(3*k))) := by nr
-  have d2 : (3*k)*((2*(3*k))*(2*(3*k))) = 108*k*k*k := by nr
-  have d3 : (3*k)*(k*(2*(3*k))) = 18*k*k*k := by nr
+  have d2 : (3*k)*((2*(3*k))*(2*(3*k))) = 108*(k*k*k) := by nr
+  have d3 : (3*k)*(k*(2*(3*k))) = 18*(k*k*k) := by nr
   rw [e1, d1, d2, d3]
   omega
 
@@ -111,7 +111,7 @@ theorem solv_5mod12 (n : Nat) (h : n % 12 = 5) : Solvable n := by
   have h12 : (n*(n+7)) % 12 = 0 := by
     have z : (n+7) % 12 = 0 := by omega
     rw [Nat.mul_mod n (n+7) 12, z, Nat.mul_zero]
-    omega
+    try omega
   obtain ⟨y, hy⟩ : ∃ y, n*(n+7) = 12*y := ⟨n*(n+7)/12, by omega⟩
   have h4x : 4*x = n + 3 := by omega
   have h12y : 12*y = n*(n+7) := by omega
@@ -152,7 +152,7 @@ theorem solv_13mod24 (n : Nat) (h : n % 24 = 13) : Solvable n := by
   have hx3 : x % 3 = 1 := by omega
   have hw3 : (n*x) % 3 = 1 := by
     rw [Nat.mul_mod n x 3, hn3, hx3]
-    omega
+    try omega
   have hny3 : (n*x+2) % 3 = 0 := by omega
   obtain ⟨y, hy⟩ : ∃ y, n*x + 2 = 3*y := ⟨(n*x+2)/3, by omega⟩
   have h3y : 3*y = n*x + 2 := by omega
@@ -161,10 +161,10 @@ theorem solv_13mod24 (n : Nat) (h : n % 24 = 13) : Solvable n := by
     have n2 : n % 2 = 1 := by omega
     have x2 : x % 2 = 0 := by omega
     rw [Nat.mul_mod n x 2, n2, x2]
-    omega
+    try omega
   have hwy2 : ((n*x)*y) % 2 = 0 := by
     rw [Nat.mul_mod (n*x) y 2, hw2, Nat.zero_mul]
-    omega
+    try omega
   obtain ⟨z, hz⟩ : ∃ z, (n*x)*y = 2*z := ⟨(n*x)*y/2, by omega⟩
   have h2z : 2*z = (n*x)*y := by omega
   have pz : 0 < z := by
@@ -218,7 +218,7 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
   have pn : 0 < n := by omega
   have pd : 0 < d := by
     by_cases g : d = 0
-    · rw [g, Nat.mul_zero] at hk'; omega
+    · rw [g, Nat.zero_mul] at hk'; omega
     omega
   have px : 0 < x := by omega
   have pnx : 0 < n*x := Nat.mul_pos pn px
@@ -258,8 +258,21 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
     have nd4 : (n+d)*(x*x*(n+1)*(n+1)) = 4*x*(x*x*(n+1)*(n+1)) := by
       rw [show n+d = 4*x from h4x.symm]
       nr
-    rw [p0, p1, hy, hz, A1, BC, sum, nd4]
-    try nr
+    have eN : n*((x*(n+1))*(n*x*(n+1)) + (d*x)*(n*x*(n+1)) + (d*x)*(x*(n+1)))
+        = n*((x*(n+1))*(n*x*(n+1))) + n*((d*x)*(n*x*(n+1))) + n*((d*x)*(x*(n+1))) := by nr
+    have c1 : n*((x*(n+1))*(n*x*(n+1))) = n*(n*(x*x*(n+1)*(n+1))) :=
+      congrArg (fun t : Nat => n*t) A1
+    have c2 : n*((d*x)*(n*x*(n+1)) + (d*x)*(x*(n+1)))
+        = n*(d*(x*x*(n+1)*(n+1))) := congrArg (fun t : Nat => n*t) BC
+    have c3 : n*(n*(x*x*(n+1)*(n+1))) + n*(d*(x*x*(n+1)*(n+1)))
+        = n*((n+d)*(x*x*(n+1)*(n+1))) := congrArg (fun t : Nat => n*t) sum
+    have c4 : n*((n+d)*(x*x*(n+1)*(n+1))) = n*(4*x*(x*x*(n+1)*(n+1))) :=
+      congrArg (fun t : Nat => n*t) nd4
+    have c5 : n*(4*x*(x*x*(n+1)*(n+1))) = n*(4*x*x*x*(n+1)*(n+1)) := by nr
+    have c6 : n*((d*x)*(n*x*(n+1))) + n*((d*x)*(x*(n+1)))
+        = n*((d*x)*(n*x*(n+1)) + (d*x)*(x*(n+1))) := by nr
+    rw [p0, p1, hy, hz]
+    omega
   have inner : 4*x*y*z = n*(y*z + x*z + x*y) := by
     have pdd : 0 < d*d := Nat.mul_pos pd pd
     have H : d*d*(4*x*y*z) = d*d*(n*(y*z + x*z + x*y)) := by
