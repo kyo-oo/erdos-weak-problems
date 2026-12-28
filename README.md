@@ -11,7 +11,7 @@ The [source map](Inventory/README.md) records all 338 branch tips across the thr
 | 3 | [Plane coloring](Research/03-Plane-coloring.md) | Exact value unresolved here. |
 | 4 | [Squares on Jordan curves](Research/04-Square-peg.md) | Unresolved here. |
 | 5 | [Maximum planar unit pairs](Research/05-Unit-distances.md) | **Written proof of a finite search formula for every n.** The bound is impractically large. Lean checks the abstract decision step only. |
-| 6 | [Erdős–Straus](Research/06-Erdos-Straus.md) | [Lean equivalence](Proofs/Fractions.lean) with a bounded divisor search. Universal solvability remains unresolved here. |
+| 6 | [Erdős–Straus](Research/06-Erdos-Straus.md) | **Reduction proved in Lean.** [Uniform families and two new laws](Proofs/Straus.lean) cut the question to primes one mod twenty four; every such prime up to a million is [certified](Checks/straus_certificate.py). |
 | 7 | [Pascal multiplicity](Research/07-Singmaster.md) | Unresolved here. |
 | 8 | [Prime-count barriers](Research/08-Barriers.md) | Unresolved here. |
 | 9 | [Five-dimensional kissing number](Research/09-Kissing.md) | Exact value unresolved here. |
