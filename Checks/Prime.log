@@ -1,0 +1,6 @@
+'Nine.Prime.dvd_le' depends on axioms: [propext, Quot.sound]
+'Nine.Prime.divmod_exist' depends on axioms: [propext, Quot.sound]
+'Nine.Prime.prime_dvd_mul' depends on axioms: [propext, Quot.sound]
+'Nine.Prime.div_prime_pair' depends on axioms: [propext, Quot.sound]
+'Nine.Prime.prime_layer_empty' depends on axioms: [propext, Quot.sound]
+'Nine.Prime.prime_layer_campaign' depends on axioms: [propext, Quot.sound]
