@@ -257,7 +257,7 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
         = (n+d)*(x*x*(n+1)*(n+1)) := by nr
     have nd4 : (n+d)*(x*x*(n+1)*(n+1)) = 4*x*(x*x*(n+1)*(n+1)) := by
       rw [show n+d = 4*x from h4x.symm]
-      nr
+      try nr
     have eN : n*((x*(n+1))*(n*x*(n+1)) + (d*x)*(n*x*(n+1)) + (d*x)*(x*(n+1)))
         = n*((x*(n+1))*(n*x*(n+1))) + n*((d*x)*(n*x*(n+1))) + n*((d*x)*(x*(n+1))) := by nr
     have c1 : n*((x*(n+1))*(n*x*(n+1))) = n*(n*(x*x*(n+1)*(n+1))) :=
@@ -265,7 +265,11 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
     have c2 : n*((d*x)*(n*x*(n+1)) + (d*x)*(x*(n+1)))
         = n*(d*(x*x*(n+1)*(n+1))) := congrArg (fun t : Nat => n*t) BC
     have c3 : n*(n*(x*x*(n+1)*(n+1))) + n*(d*(x*x*(n+1)*(n+1)))
-        = n*((n+d)*(x*x*(n+1)*(n+1))) := congrArg (fun t : Nat => n*t) sum
+        = n*((n+d)*(x*x*(n+1)*(n+1))) := by
+      have s' := congrArg (fun t : Nat => n*t) sum
+      have dist : n*(n*(x*x*(n+1)*(n+1)) + d*(x*x*(n+1)*(n+1)))
+          = n*(n*(x*x*(n+1)*(n+1))) + n*(d*(x*x*(n+1)*(n+1))) := by nr
+      omega
     have c4 : n*((n+d)*(x*x*(n+1)*(n+1))) = n*(4*x*(x*x*(n+1)*(n+1))) :=
       congrArg (fun t : Nat => n*t) nd4
     have c5 : n*(4*x*(x*x*(n+1)*(n+1))) = n*(4*x*x*x*(n+1)*(n+1)) := by nr
