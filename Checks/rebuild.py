@@ -7,7 +7,7 @@ with TemporaryDirectory() as scratch:
     tmp=Path(scratch)
     (tmp/'Proofs').mkdir()
     shutil.copy(base/'lean-toolchain',tmp)
-    for module in ['Mahler','Order','Count','Grid','Fractions','Prime','Straus']:
+    for module in ['Mahler','Order','Count','Grid','Fractions','Prime','Layers','Straus']:
         src='Proofs/'+module+'.lean'
         shutil.copy(base/src,tmp/src)
         run=sp.run(['lean','-j1','-o',src[:-5]+'.olean',src],
