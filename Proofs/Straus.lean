@@ -9,7 +9,10 @@ import Proofs.Fractions
    - the even-numerator family for n thirteen mod twenty four,
    - the d divides n+1 family (no primality needed),
    - the master identity: from n*(x+y+c) = 4*x*y and c | x*y a solution,
-   - the reduction: a counterexample has every divisor one mod twenty four.
+   - the reduction: a counterexample has every divisor one mod twenty four,
+   - the least counterexample: one mod twenty four and no factorization
+     into two factors at least two, hence a prime p one mod twenty four,
+   - no self-covering row: no divisor of h*h is minus h modulo 4*h - 1.
 
    Lean core only, in the style of Proofs/Fractions.lean. -/
 namespace Nine.Straus
@@ -332,6 +335,108 @@ theorem hard_reduce (n q : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
     rw [hk]; exact scale_solvable q k pq pk hs
   exact absurd hscaled h
 
+/-! ## The least counterexample is prime -/
+
+/-- A least counterexample is one mod twenty four and admits no
+    factorization into two factors at least two: a least counterexample
+    is a prime p one mod twenty four. -/
+theorem least_reduce (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
+    (hmin : ∀ m, 2 ≤ m → m < n → Solvable m) :
+    n % 24 = 1 ∧ ∀ a b, 2 ≤ a → 2 ≤ b → a * b ≠ n := by
+  have hres : n % 24 = 1 :=
+    hard_reduce n n hn h ⟨1, (Nat.mul_one n).symm⟩ hn
+  refine ⟨hres, ?_⟩
+  intro a b ha hb hab
+  have h2b : 2*b ≤ a*b := Nat.mul_le_mul_right b ha
+  rw [hab] at h2b
+  have hbn : b < n := by omega
+  have hs : Solvable b := hmin b hb hbn
+  have hba : b*a = n := by rw [Nat.mul_comm b a]; exact hab
+  have hscaled : Solvable n := by
+    rw [← hba]
+    exact scale_solvable b a (by omega) (by omega) hs
+  exact h hscaled
+
+/-! ## No self-covering row -/
+
+/-- No divisor e of h*h is minus h modulo 4*h - 1. Writing h*h = e*f,
+    both e and f would be at least 3*h - 1, so e*f would exceed h*h.
+    In an aligned layer 4*x - p = 4*h - 1 this forbids every row
+    divisor drawn from the forced square h*h alone. -/
+theorem no_self_covering (h e : Nat) (hp : 1 ≤ h)
+    (hd : e ∣ h*h) (hc : (4*h - 1) ∣ e + h) : False := by
+  obtain ⟨f, hf⟩ := hd
+  have phh : 0 < h*h := Nat.mul_pos (by omega) (by omega)
+  have pe : 0 < e := by
+    by_cases g : e = 0
+    · rw [g, Nat.zero_mul] at hf; omega
+    omega
+  -- e + h is a positive multiple of 4*h - 1, so e is at least 3*h - 1
+  obtain ⟨j, hj⟩ := hc
+  have pj : 1 ≤ j := by
+    by_cases g : j = 0
+    · rw [g, Nat.zero_mul] at hj; omega
+    omega
+  have hJ : 4*h - 1 ≤ (4*h - 1) * j := by
+    obtain ⟨t, ht⟩ : ∃ t, j = t + 1 := ⟨j - 1, by omega⟩
+    rw [ht]
+    have e1 : (4*h - 1)*(t + 1) = (4*h - 1)*t + (4*h - 1) := by
+      rw [Nat.mul_add, Nat.mul_one]
+    omega
+  have he1 : h + 1 ≤ e := by omega
+  -- the complementary factor f satisfies the same congruence, because
+  -- 4*h is one above 4*h - 1 and 4*(h*(h+f)) collapses via h*(h+f)
+  have key : h * (h + f) = (4*h - 1) * (j * f) := by
+    have u1 : h * (h + f) = h*h + h*f := by nr
+    have u2 : h*h = e * f := hf
+    have u3 : e*f + h*f = (e + h) * f := by nr
+    have u4 : (e + h) * f = ((4*h - 1) * j) * f := by rw [hj]
+    have u5 : ((4*h - 1)*j)*f = (4*h - 1)*(j*f) := by nr
+    omega
+  have chain : (4*h - 1)*(h + f) + (h + f) = (4*h - 1) * (4*(j*f)) := by
+    have c1 : (4*h - 1)*(h + f) + (h + f) = (4*h)*(h + f) := by
+      have s1 : (4*h - 1)*(h + f) + (h + f) = ((4*h - 1) + 1)*(h + f) := by nr
+      have s2 : (4*h - 1) + 1 = 4*h := by omega
+      rw [s1, s2]
+    have c2 : (4*h)*(h + f) = 4*(h*(h + f)) := by nr
+    have c3 : 4*(h*(h + f)) = 4*((4*h - 1)*(j*f)) :=
+      congrArg (fun t : Nat => 4*t) key
+    have c4 : 4*((4*h - 1)*(j*f)) = (4*h - 1)*(4*(j*f)) := by nr
+    omega
+  -- h + f stays below the multiple, by an additive size comparison
+  have hKX : h + f ≤ 4*(j*f) := by
+    by_cases g : h + f ≤ 4*(j*f)
+    · exact g
+    have hK : (4*(j*f)) + 1 ≤ h + f := by omega
+    have e1 : (4*h - 1)*((4*(j*f)) + 1)
+        = (4*h - 1)*(4*(j*f)) + (4*h - 1) := by
+      rw [Nat.mul_add, Nat.mul_one]
+    have e2 : (4*h - 1)*((4*(j*f)) + 1) ≤ (4*h - 1)*(h + f) :=
+      Nat.mul_le_mul_left (4*h - 1) hK
+    omega
+  obtain ⟨w, hw⟩ : ∃ w, h + f = (4*h - 1) * w :=
+    ⟨4*(j*f) - (h + f), by
+      have r2 : (4*h - 1)*(4*(j*f))
+          = (4*h - 1)*(4*(j*f) - (h+f)) + (4*h - 1)*(h + f) := by
+        have r := Nat.mul_add (4*h - 1) (4*(j*f) - (h+f)) (h+f)
+        rw [Nat.sub_add_cancel hKX] at r
+        exact r
+      omega⟩
+  have hW : 4*h - 1 ≤ (4*h - 1) * w := by
+    by_cases g : w = 0
+    · rw [g, Nat.zero_mul] at hw; omega
+    obtain ⟨t, ht⟩ : ∃ t, w = t + 1 := ⟨w - 1, by omega⟩
+    rw [ht]
+    have e1 : (4*h - 1)*(t + 1) = (4*h - 1)*t + (4*h - 1) := by
+      rw [Nat.mul_add, Nat.mul_one]
+    omega
+  have hf1 : h + 1 ≤ f := by omega
+  -- now both factors are above h, contradicting h*h = e*f
+  have b1 : (h+1)*(h+1) ≤ e*(h+1) := Nat.mul_le_mul_right (h+1) he1
+  have b2 : e*(h+1) ≤ e*f := Nat.mul_le_mul_left e hf1
+  have expand : (h+1)*(h+1) = h*h + (h + h) + 1 := by nr
+  omega
+
 #print axioms scale
 #print axioms solv_even
 #print axioms solv_3div
@@ -342,5 +447,7 @@ theorem hard_reduce (n q : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
 #print axioms master
 #print axioms solv_non1mod24
 #print axioms hard_reduce
+#print axioms least_reduce
+#print axioms no_self_covering
 
 end Nine.Straus
