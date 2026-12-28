@@ -18,9 +18,9 @@ open Nine.Fractions
 set_option maxHeartbeats 1600000
 
 /-- Ring-normalization over Nat with core lemmas only. -/
-local notation "nr" =>
-  (simp [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc, Nat.mul_add,
-         Nat.add_mul, Nat.mul_one, Nat.one_mul])
+macro "nr" : tactic =>
+  `(tactic| simp [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc, Nat.mul_add,
+                 Nat.add_mul, Nat.mul_one, Nat.one_mul])
 
 /-! ## Divisor scaling -/
 
@@ -209,7 +209,10 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
   have h4x : 4*x = n+d := by omega
   have hk' : n+1 = d*k := by omega
   have pn : 0 < n := by omega
-  have pd : 0 < d := by omega
+  have pd : 0 < d := by
+    by_cases g : d = 0
+    · rw [g, Nat.mul_zero] at hk'; omega
+    omega
   have px : 0 < x := by omega
   have pnx : 0 < n*x := Nat.mul_pos pn px
   obtain ⟨y, hy⟩ : ∃ y, d*y = x*(n+1) := ⟨x*k, by
