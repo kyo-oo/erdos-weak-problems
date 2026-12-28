@@ -375,7 +375,7 @@ theorem no_self_covering (h e : Nat) (hp : 1 ≤ h)
   obtain ⟨j, hj⟩ := hc
   have pj : 1 ≤ j := by
     by_cases g : j = 0
-    · rw [g, Nat.zero_mul] at hj; omega
+    · rw [g, Nat.mul_zero] at hj; omega
     omega
   have hJ : 4*h - 1 ≤ (4*h - 1) * j := by
     obtain ⟨t, ht⟩ : ∃ t, j = t + 1 := ⟨j - 1, by omega⟩
@@ -424,7 +424,7 @@ theorem no_self_covering (h e : Nat) (hp : 1 ≤ h)
       omega⟩
   have hW : 4*h - 1 ≤ (4*h - 1) * w := by
     by_cases g : w = 0
-    · rw [g, Nat.zero_mul] at hw; omega
+    · rw [g, Nat.mul_zero] at hw; omega
     obtain ⟨t, ht⟩ : ∃ t, w = t + 1 := ⟨w - 1, by omega⟩
     rw [ht]
     have e1 : (4*h - 1)*(t + 1) = (4*h - 1)*t + (4*h - 1) := by
