@@ -28,12 +28,11 @@ macro "nr" : tactic =>
 theorem scale (m k a b c : Nat) (h : Equation m a b c) :
     Equation (m*k) (a*k) (b*k) (c*k) := by
   unfold Equation at h ⊢
-  have e : 4*(a*k)*(b*k)*(c*k) = (4*a*b*c)*(k*k*k) := by
-    nr
-  have f : (m*k)*((b*k)*(c*k)+(a*k)*(c*k)+(a*k)*(b*k))
-      = (m*(b*c+a*c+a*b))*(k*k*k) := by
-    nr
-  omega
+  have eL : 4*(a*k)*(b*k)*(c*k) = (4*a*b*c)*(k*k*k) := by nr
+  have eR : (m*k)*((b*k)*(c*k)+(a*k)*(c*k)+(a*k)*(b*k))
+      = m*(b*c+a*c+a*b)*(k*k*k) := by nr
+  rw [eL, eR]
+  exact congrArg (fun t : Nat => t*(k*k*k)) h
 
 theorem scale_solvable (m k : Nat) (p : 0 < m) (q : 0 < k)
     (h : Solvable m) : Solvable (m*k) := by
@@ -51,7 +50,7 @@ theorem solv_even (n : Nat) (h2 : 2 ≤ n) (d : 2 ∣ n) : Solvable n := by
   unfold Equation
   have e1 : 4*k*(2*k)*(2*k) = 16*k*k*k := by nr
   have e2 : (2*k)*((2*k)*(2*k) + k*(2*k) + k*(2*k)) = 16*k*k*k := by nr
-  omega
+  rw [e1, e2]
 
 /-! ## Family: three divides n -/
 
@@ -63,7 +62,7 @@ theorem solv_3div (n : Nat) (h2 : 2 ≤ n) (d : 3 ∣ n) : Solvable n := by
   have e1 : 4*k*(2*(3*k))*(2*(3*k)) = 144*k*k*k := by nr
   have e2 : (3*k)*((2*(3*k))*(2*(3*k)) + k*(2*(3*k)) + k*(2*(3*k)))
       = 144*k*k*k := by nr
-  omega
+  rw [e1, e2]
 
 /-! ## Family: n is three mod four (splitting law) -/
 
@@ -116,11 +115,8 @@ theorem solv_5mod12 (n : Nat) (h : n % 12 = 5) : Solvable n := by
   unfold Equation
   have inner : 4*x*y = n*(x+y+1) := by
     have h42 : 4*(x+1) = n+7 := by omega
-    have h41 : n*(4*(x+1)) = 4*(n*(x+1)) := by nr
-    have conn : n*(n+7) = n*(4*(x+1)) := by rw [← h42]
-    have key : 4*(3*y) = 4*(n*(x+1)) := by
-      have s : 4*(3*y) = 12*y := by nr
-      omega
+    have q2 : n*(4*(x+1)) = n*(n+7) := (congrArg (fun t : Nat => n*t) h42).symm
+    have q1 : n*(4*(x+1)) = 4*(n*(x+1)) := by nr
     have h3y : 3*y = n*(x+1) := by omega
     have k1 : 4*x*y = (n+3)*y := by
       have c := congrArg (fun t : Nat => t*y) h4x
@@ -128,7 +124,7 @@ theorem solv_5mod12 (n : Nat) (h : n % 12 = 5) : Solvable n := by
       omega
     have k2 : (n+3)*y = n*y + 3*y := by nr
     have k3 : n*y + n*(x+1) = n*(y+x+1) := by nr
-    omega
+    rw [k1, k2, h3y, k3]; nr
   have h1 : y*(x*y) + x*(x*y) + x*y = (x*y)*(x+y+1) := by nr
   have h2' : 4*x*y*(x*y) = (x*y)*(4*x*y) := by nr
   have h3 : n*((x*y)*(x+y+1)) = (x*y)*(n*(x+y+1)) := by nr
@@ -269,8 +265,7 @@ theorem solv_shift (n d : Nat) (hn : 2 ≤ n)
 theorem master (n x y c z : Nat) (px : 0 < x) (py : 0 < y)
     (hK : n*(x+y+c) = 4*x*y) (hz : c*z = x*y) : Equation n x y z := by
   unfold Equation
-  have e1 : 4*x*y*z = (n*(x+y+c))*z := by
-    rw [← hK]; nr
+  have e1 : 4*x*y*z = (n*(x+y+c))*z := by rw [← hK]
   have e2 : (n*(x+y+c))*z = n*((x+y+c)*z) := by nr
   have e3 : (x+y+c)*z = x*z + y*z + c*z := by nr
   rw [e1, e2, e3, hz]
