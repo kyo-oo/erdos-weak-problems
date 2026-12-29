@@ -221,11 +221,11 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   obtain ⟨u, hu⟩ : ∃ u, c * k = u := ⟨_, rfl⟩
   have hk' : a + 1 = 4 * u := by rw [hk]; rw [← hu]; nr
   by_cases hc0 : c = 0
-  · rw [hc0, Nat.mul_zero] at hu
+  · rw [hc0, Nat.zero_mul] at hu
     rw [← hu] at hk'
     omega
   have h1 : n + a + 1 = 8*v + 1 + 4*u := by rw [← hk']; omega
-  have h2 : 4 * (2*v + u) = 8*v + 4*u := by rw [Nat.mul_add]
+  have h2 : 4 * (2*v + u) = 8*v + 4*u := by nr
   have hx : n + a = 4 * (2*v + u) := by rw [h2]; omega
   obtain ⟨x, hx'⟩ : 4 ∣ n + a := ⟨_, hx⟩
   have hxe : x = 2*v + u := by omega
@@ -240,8 +240,10 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have g5 : (u * m) * 4 = 4 * (u * m) := by nr
     rw [g5, e]; omega
   have hm4 : (m + 1) % 4 = 0 := by
-    rw [← Nat.add_mod_left (m + 1) (2*v + c) 4, ← e']
-    exact Nat.mul_mod_left (u * m) 4
+    have r1 : (m + 1 + (2*v + c) * 4) % 4
+        = ((m + 1) % 4 + ((2*v + c) * 4) % 4) % 4 := Nat.add_mod (m + 1) ((2*v + c) * 4) 4
+    rw [Nat.mul_mod_right (2*v + c) 4, Nat.zero_add, Nat.mod_mod] at r1
+    rw [← r1, ← e', Nat.mul_mod_right (u * m) 4]
   obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
     have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
@@ -268,15 +270,24 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have r1 : a * (x * y) = x * (a * y) := by nr
     rw [r1, hy'] <;> nr
   have hxx : x + c = 2*v + (u + c) := by omega
+  have hP : (2*v + u) * (2*v + (u + c)) = 4*v*v + u*(4*v + u + c) + 2*v*c := by nr
+  have stepA : x * n * (x + c) = n * ((2*v + u) * (2*v + (u + c))) := by
+    rw [hxx, hxe] <;> nr
+  have stepB : n * ((2*v + u) * (2*v + (u + c)))
+      = n * (4*v*v + u*(4*v + u + c) + 2*v*c) := by rw [hP]
+  have stepC : n * (4*v*v + u*(4*v + u + c) + 2*v*c)
+      = 4*n*v*v + c * (n * (k*(4*v + u + c) + 2*v)) := by
+    have c1 : u * (4*v + u + c) = c * (k * (4*v + u + c)) := by rw [← hu] <;> nr
+    rw [c1] <;> nr
   have eN2 : x * n * (x + c) = 4*n*v*v + c * (n * (k*(4*v + u + c) + 2*v)) := by
-    rw [hxx, hxe, ← hu] <;> nr
+    rw [stepA, stepB, stepC]
   have dN : c ∣ x * n * (x + c) := by
     rw [eN2]
     exact Nat.dvd_add hc (Nat.dvd_mul_right c _)
   have dxy : c ∣ x * y := by
     refine dvd_of_dvd_add c a (x * y) (by rw [eN]; exact dN) ?_
     have r1 : a * (x * y) + x * y = (a + 1) * (x * y) := by rw [Nat.add_mul, Nat.one_mul]
-    have r2 : (a + 1) * (x * y) = 4 * (c * k) * (x * y) := by rw [hk]
+    have r2 : (a + 1) * (x * y) = 4 * (c * k) * (x * y) := by rw [hk] <;> nr
     have r3 : 4 * (c*k) * (x * y) = c * (4 * k * (x * y)) := by nr
     rw [r1, r2, r3]
     exact Nat.dvd_mul_right c _
