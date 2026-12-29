@@ -1,0 +1,9 @@
+'Nine.Stage2.family_odd' depends on axioms: [propext, Quot.sound]
+'Nine.Stage2.mod_residue2' depends on axioms: [propext]
+'Nine.Stage2.bridge2' depends on axioms: [propext, Quot.sound]
+'Nine.Stage2.enum2' depends on axioms: [propext, Quot.sound]
+'Nine.Stage2.reduce_mod120120' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Stage2.residualClasses2_length' does not depend on any axioms
+'Nine.Stage2.residualClasses2_mod9240' depends on axioms: [propext, Quot.sound]
+'Nine.Stage2.residualClasses2_nodup' does not depend on any axioms
+'Nine.Stage2.least_reduce_mod120120' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -65,3 +65,5 @@ print("First successful offset for 118801 is 14.",x,y,z)
 # The uniform cover of the hard class (Proofs/Cover.lean), second method.
 import cover_certificate
 cover_certificate.main()
+import stage2_certificate
+stage2_certificate.main()
