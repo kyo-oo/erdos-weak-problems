@@ -1,0 +1,34 @@
+name: Draft probe
+on:
+  push:
+    branches: ['research/nine-questions-cover**']
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and the pinned Lean toolchain
+        run: |
+          set -e
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$(cat lean-toolchain)"
+          elan default "$(cat lean-toolchain)"
+          lean --version
+      - name: Compile draft probes (never fails)
+        run: |
+          export PATH="$HOME/.elan/bin:$PATH"
+          rm -rf Drafts/build && mkdir -p Drafts/build/Proofs
+          cp lean-toolchain Drafts/build/
+          for m in Fractions Straus Residual; do
+            cp Proofs/$m.lean Drafts/build/Proofs/
+            (cd Drafts/build && lean -j1 -o Proofs/$m.olean Proofs/$m.lean > Proofs/$m.out 2>&1 || true)
+          done
+          for f in Drafts/*.lean; do
+            b=$(basename "$f")
+            cp "$f" Drafts/build/$b
+            echo "=================== $b ==================="
+            (cd Drafts/build && LEAN_PATH=. lean -j1 -o ${b%.lean}.olean $b 2>&1 || true)
+          done
