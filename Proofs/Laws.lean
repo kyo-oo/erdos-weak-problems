@@ -201,6 +201,128 @@ theorem least_profile (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
   have h1 : LayerSol n 1 := (layer_one_iff n hp h4).mpr ⟨q, hq, hq4, hd⟩
   exact h (layer_one_solvable h1)
 
+/-! ## The congruent divisor law -/
+
+/-- If c divides a*u and a*u + u, then c divides u. -/
+theorem dvd_of_dvd_add (c a u : Nat) (h : c ∣ a*u) (h' : c ∣ a*u + u) : c ∣ u := by
+  apply Nat.dvd_of_mod_eq_zero
+  have e1 : (a*u + u) % c = 0 := Nat.mod_eq_zero_of_dvd h'
+  have e2 : (a*u + u) % c = ((a*u) % c + u % c) % c := Nat.add_mod (a*u) u c
+  have e3 : (a*u) % c = 0 := Nat.mod_eq_zero_of_dvd h
+  rw [e2, e3, Nat.zero_add, Nat.mod_mod] at e1
+  exact e1
+
+/-- The congruent divisor law, core form. If n = 8v + 1, c divides 4*n*v*v,
+    a + 1 is a multiple of 4c and a divides n + 4c, then n is solvable:
+    x = (n+a)/4 and y = n*(x+c)/a are integers and c divides their product.
+    No primality is used. -/
+theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
+    (hk : a + 1 = 4 * c * k) (hc : c ∣ 4*n*v*v) (hd : a ∣ n + 4*c) : Solvable n := by
+  have hk' : a + 1 = 4 * (c * k) := by rw [hk] <;> nr
+  by_cases hc0 : c = 0
+  · rw [hc0, Nat.mul_zero, Nat.mul_zero] at hk'; omega
+  have hx : n + a = 4 * (2*v + c*k) := by omega
+  obtain ⟨x, hx'⟩ : 4 ∣ n + a := ⟨_, hx⟩
+  have hxe : x = 2*v + c*k := by omega
+  obtain ⟨m, hm⟩ := hd
+  have e : 4 * ((c*k) * m) = 8*v + 4*c + 1 + m := by
+    have h1 : (a + 1) * m = (4 * (c*k)) * m := by rw [hk']
+    have h2 : (4 * (c*k)) * m = 4 * ((c*k) * m) := by nr
+    have h3 : (a + 1) * m = a * m + m := by rw [Nat.add_mul, Nat.one_mul]
+    have h4 : a * m = n + 4 * c := hm.symm
+    omega
+  obtain ⟨t, ht⟩ : 4 ∣ m + 1 := ⟨(c*k) * m - 2*v - c, by omega⟩
+  have e2 : n + a + 4 * c = a * (m + 1) := by
+    have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
+    rw [r1, hm]; nr
+  -- a*y = n*(x+c)
+  have ey : 4 * (n * (x + c)) = a * (n * (m + 1)) := by
+    have q1 : 4 * (n * (x + c)) = n * (4 * x + 4 * c) := by nr
+    have q2 : n * (4 * x + 4 * c) = n * (n + a + 4 * c) := by rw [← hx']
+    have q3 : n * (n + a + 4 * c) = n * (a * (m + 1)) := by rw [e2]
+    have q4 : n * (a * (m + 1)) = a * (n * (m + 1)) := by nr
+    omega
+  have hodd : a % 2 = 1 := by omega
+  have dy1 : a ∣ 4 * (n * (x + c)) := by
+    rw [ey]
+    exact Nat.dvd_mul_right a (n * (m + 1))
+  have e6 : 4 * (n * (x + c)) = 2 * (2 * (n * (x + c))) := by omega
+  rw [e6] at dy1
+  have dy2 : a ∣ 2 * (n * (x + c)) := odd_dvd_two_mul a (2 * (n * (x + c))) hodd dy1
+  have dy : a ∣ n * (x + c) := odd_dvd_two_mul a (n * (x + c)) hodd dy2
+  obtain ⟨y, hy⟩ := dy
+  have hy' : a * y = n * (x + c) := hy.symm
+  -- c divides x*y
+  have eN : a * (x * y) = x * n * (x + c) := by
+    have r1 : a * (x * y) = x * (a * y) := by nr
+    rw [r1, hy'] <;> nr
+  have hxx : x + c = 2*v + c*(k+1) := by omega
+  have eN2 : x * n * (x + c) = 4*n*v*v + c * (n * (2*v*(k+1) + 2*v*k + c*k*(k+1))) := by
+    rw [hxe, hxx] <;> nr
+  have dN : c ∣ x * n * (x + c) := by
+    rw [eN2]
+    exact Nat.dvd_add hc (Nat.dvd_mul_right c _)
+  have dxy : c ∣ x * y := by
+    refine dvd_of_dvd_add c a (x * y) (by rw [eN]; exact dN) ?_
+    have r1 : a * (x * y) + x * y = (a + 1) * (x * y) := by rw [Nat.add_mul, Nat.one_mul]
+    have r2 : (a + 1) * (x * y) = 4 * (c * k) * (x * y) := by rw [hk']
+    rw [r1, r2]
+    exact ⟨4 * k * (x * y), by nr⟩
+  obtain ⟨z, hz⟩ := dxy
+  have hz' : c * z = x * y := hz.symm
+  have px : 0 < x := by omega
+  have pnx : 0 < n * (x + c) := Nat.mul_pos (by omega) (by omega)
+  have py : 0 < y := by
+    by_cases g : y = 0
+    · rw [g, Nat.mul_zero] at hy'; omega
+    · omega
+  have pxy : 0 < x * y := Nat.mul_pos px py
+  have pz : 0 < z := by
+    by_cases g : z = 0
+    · rw [g, Nat.mul_zero] at hz'; omega
+    · omega
+  have s1 : 4 * x * y = (n + a) * y := by rw [hx']
+  have s2 : (n + a) * y = n * y + a * y := @Nat.add_mul n a y
+  have s3 : n * y + a * y = n * y + n * (x + c) := by rw [hy']
+  have s4 : n * y + n * (x + c) = n * (y + (x + c)) := (Nat.mul_add n y (x + c)).symm
+  have s5 : y + (x + c) = x + y + c := by omega
+  have hK : n * (x + y + c) = 4 * x * y := by rw [s1, s2, s3, s4, s5]
+  exact ⟨x, y, z, px, py, pz, master n x y c z px py hK hz'⟩
+
+/-- The congruent divisor law. For n one mod twenty four and c dividing
+    thirty six: if a + 1 is a multiple of 4c and a divides n + 4c, then n is
+    solvable. -/
+theorem layer_law (n a c : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1) (hc : c ∣ 36)
+    (hk : ∃ k, a + 1 = 4 * c * k) (hd : a ∣ n + 4 * c) : Solvable n := by
+  obtain ⟨v, hv⟩ : ∃ v, n = 8*v + 1 := ⟨(n-1)/8, by omega⟩
+  obtain ⟨w, hw⟩ : ∃ w, v = 3*w := ⟨v/3, by omega⟩
+  obtain ⟨k, hk⟩ := hk
+  refine congruent_divisor n a c k v hn hv hk ?_ hd
+  have e : 4*n*v*v = 36*n*w*w := by rw [hw] <;> nr
+  rw [e]
+  exact Nat.dvd_trans hc (Nat.dvd_mul_right 36 (n*w*w))
+
+/-- The residue form of the congruent divisor law: a congruent to minus
+    one modulo 4c, dividing the layer n + 4c, solves n. -/
+theorem layer_law_residue (n a c : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1)
+    (hc : c ∣ 36) (ha : a % (4*c) = 4*c - 1) (hd : a ∣ n + 4 * c) : Solvable n := by
+  refine layer_law n a c hn h24 hc ⟨a / (4*c) + 1, ?_⟩ hd
+  have hmd : a % (4*c) + (4*c) * (a / (4*c)) = a := Nat.mod_add_div a (4*c)
+  have e : a + 1 = (4*c) * (a / (4*c)) + 4*c := by omega
+  rw [e] <;> nr
+
+/-- The second layer: a divisor of n + 8 congruent to seven mod eight
+    solves every n one mod twenty four. -/
+theorem layer_two (n a : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1) (ha : a % 8 = 7)
+    (hd : a ∣ n + 8) : Solvable n :=
+  layer_law_residue n a 2 hn h24 (by decide) (by simpa using ha) (by simpa using hd)
+
+/-- The third layer: a divisor of n + 12 congruent to eleven mod twelve
+    solves every n one mod twenty four. -/
+theorem layer_three (n a : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1) (ha : a % 12 = 11)
+    (hd : a ∣ n + 12) : Solvable n :=
+  layer_law_residue n a 3 hn h24 (by decide) (by simpa using ha) (by simpa using hd)
+
 #print axioms least_prime1
 #print axioms hard_reduce_mod9240
 #print axioms residual_six
@@ -211,5 +333,11 @@ theorem least_profile (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
 #print axioms layer_one_solvable
 #print axioms layer_one_iff
 #print axioms least_profile
+#print axioms dvd_of_dvd_add
+#print axioms congruent_divisor
+#print axioms layer_law
+#print axioms layer_law_residue
+#print axioms layer_two
+#print axioms layer_three
 
 end Nine.Laws
