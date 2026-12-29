@@ -24,7 +24,8 @@ jobs:
           cp lean-toolchain Drafts/build/
           for m in Fractions Straus Residual; do
             cp Proofs/$m.lean Drafts/build/Proofs/
-            (cd Drafts/build && lean -j1 -o Proofs/$m.olean Proofs/$m.lean > Proofs/$m.out 2>&1 || true)
+            (cd Drafts/build && LEAN_PATH=. lean -j1 -o Proofs/$m.olean Proofs/$m.lean > Proofs/$m.out 2>&1 || true)
+            cat Drafts/build/Proofs/$m.out
           done
           for f in Drafts/*.lean; do
             b=$(basename "$f")
