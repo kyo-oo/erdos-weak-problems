@@ -22,7 +22,7 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           rm -rf Drafts/build && mkdir -p Drafts/build/Proofs
           cp lean-toolchain Drafts/build/
-          for m in Fractions Straus Residual; do
+          for m in Fractions Straus Residual Cover; do
             cp Proofs/$m.lean Drafts/build/Proofs/
             (cd Drafts/build && LEAN_PATH=. lean -j1 -o Proofs/$m.olean Proofs/$m.lean > Proofs/$m.out 2>&1 || true)
             cat Drafts/build/Proofs/$m.out
