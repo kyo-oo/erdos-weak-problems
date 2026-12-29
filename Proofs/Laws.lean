@@ -374,11 +374,12 @@ theorem layer_odd (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (hc : c % 2 = 1)
       rw [r1a, ← hm]; omega
     rw [r1, Nat.add_mod, hna, Nat.mul_mod_right 4 c, Nat.add_zero, Nat.zero_mod]
   have hmul : (a * (m + 1)) % 4 = (a % 4 * ((m + 1) % 4)) % 4 := Nat.mul_mod a (m + 1) 4
+  rw [ha] at hmul
   have hm4 : (m + 1) % 4 = 0 := by omega
   obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
     have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
-    rw [r1, hm, ← Nat.mul_one a, ← Nat.mul_add]
+    rw [r1, hm, ← Nat.mul_add, Nat.mul_one]
   have e2' : n + a + 4 * c = a * (4 * t) := by rw [e2, ht]
   have d2 : 4 * a ∣ n * (n + a + 4 * c) := ⟨n * t, by rw [e2'] <;> nr⟩
   -- a*y = n*(x+c)
@@ -388,12 +389,10 @@ theorem layer_odd (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (hc : c % 2 = 1)
     have q3 : x * 4 = 4 * x := Nat.mul_comm x 4
     have q5 : x * 4 + c * 4 = (n + a) + 4 * c := by
       rw [q3, ← hx', Nat.mul_comm c 4]
-    have q6 : n * ((n + a) + 4 * c) = n * (n + a + 4 * c) := by
-      congr 1
-      omega
+    have q6 : n * ((n + a) + 4 * c) = n * (n + a + 4 * c) := rfl
     have q7 : n * (n + a + 4 * c) = n * (a * (4 * t)) := by rw [e2']
     have q8 : n * (a * (4 * t)) = a * (n * (4 * t)) := by nr
-    omega
+    rw [q1, q2, q5, q7, q8]
   have ha2 : a % 2 = 1 := by omega
   have dy1 : a ∣ 4 * (n * (x + c)) := by
     rw [ey]
@@ -410,7 +409,7 @@ theorem layer_odd (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (hc : c % 2 = 1)
     ⟨s * n * (m + 1), by rw [hs] <;> nr⟩
   have hc2 : c % 2 = 1 := hc
   have d16 : c ∣ 16 * (n * x * t) := by
-    have h : c * N₁ = 16 * (n * x * t) := by omega
+    have h : 16 * (n * x * t) = N₁ * c := by omega
     exact ⟨N₁, h⟩
   have e16 : 16 * (n * x * t) = 2 * (8 * (n * x * t)) := by omega
   rw [e16] at d16
