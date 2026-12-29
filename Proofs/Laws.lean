@@ -73,7 +73,7 @@ theorem hard_reduce_mod9240 (n q : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
     have hscaled : Solvable n := by
       rw [hk]
       exact scale_solvable q k (by omega) pk hs
-    exact h hscaled
+    exact absurd hscaled h
 
 /-- A residual integer modulo 9240 reduces to one of the six classes
     modulo 840. -/
@@ -181,7 +181,7 @@ theorem layer_one_iff (p : Nat) (hp : Prime1 p) (h4 : p % 4 = 1) :
     obtain ⟨x, y, hx, hy, he⟩ := h
     simpa [Nat.mul_one] using layer_3mod4 p 1 x y hp h4 (by omega) hx hy he
   · rintro ⟨q, hq, hq4, hd⟩
-    have hd' : q ∣ p*(p+4) := hd.trans (Nat.dvd_mul_left (p + 4) p)
+    have hd' : q ∣ p*(p+4) := Nat.dvd_trans hd (Nat.dvd_mul_left (p + 4) p)
     exact free_layer p q hp.1 h4 hq4 hd'
 
 /-- The profile of a least counterexample: prime, one mod twenty four, in
@@ -198,7 +198,7 @@ theorem least_profile (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
   refine ⟨hp, h24, residual_six n hres, hres, ?_⟩
   intro q hq hq4 hd
   have h4 : n % 4 = 1 := by omega
-  have h1 : LayerSol n 1 := (layer_one_iff n hp h4).mp ⟨q, hq, hq4, hd⟩
+  have h1 : LayerSol n 1 := (layer_one_iff n hp h4).mpr ⟨q, hq, hq4, hd⟩
   exact h (layer_one_solvable h1)
 
 #print axioms least_prime1
