@@ -184,8 +184,8 @@ theorem reduce_mod120120 (n : Nat) (hn : 2 ≤ n)
       exact hres
   · exact reduce_mod9240 n hn h9
 
-/-- The list has 369 distinct classes, all reducing to one of the thirty six
-    classes modulo 9240. -/
+-- The list has 369 distinct classes, all reducing to one of the thirty six
+-- classes modulo 9240.
 set_option maxRecDepth 40000 in
 theorem residualClasses2_length : residualClasses2.length = 369 := rfl
 
