@@ -93,7 +93,7 @@ theorem general_family (n a c : Nat) (hn : 2 ≤ n) (ha : 0 < a) (hc : 0 < c)
     Nat.eq_of_mul_eq_mul_left (n := 16 * a) (by omega) key.symm
   -- n*(x+y+c) = 4*x*y
   have step1 : 4 * x * y = (n + a) * y := by rw [hx]
-  have step2 : (n + a) * y = n * y + a * y := Nat.add_mul (n + a) y
+  have step2 : (n + a) * y = n * y + a * y := @Nat.add_mul n a y
   have step3 : n * y + a * y = n * y + n * (x + c) := by rw [hy'']
   have step4 : n * y + n * (x + c) = n * (y + (x + c)) := (Nat.mul_add n y (x + c)).symm
   have step5 : y + (x + c) = x + y + c := by omega
@@ -182,6 +182,7 @@ theorem bridge (n r a c : Nat) (hn : 2 ≤ n) (hr : n % 73920 = r) (hv : Valid a
 /-- Every integer one mod twenty four is covered by one of the twelve pairs
     or has its residue modulo 9240 among the thirty six residual classes.
     The period 73920 is scanned in blocks of 250. -/
+set_option maxRecDepth 40000 in
 theorem enum : ∀ k < 296, ∀ r < 250, (k * 250 + r) % 24 = 1 →
     Covers (k * 250 + r) = true ∨ (k * 250 + r) % 9240 ∈ residualClasses := by
   decide
@@ -205,7 +206,8 @@ theorem reduce_mod9240 (n : Nat) (hn : 2 ≤ n)
       obtain ⟨p, _, hd⟩ := List.any_eq_true.mp hcov
       have hv : Valid p.1 p.2 r := of_decide_eq_true hd
       exact bridge n r p.1 p.2 hn hr hv
-    · apply h
+    · exfalso
+      apply h
       have e : n % 9240 = r % 9240 := by omega
       rw [e]
       exact hres
@@ -213,6 +215,7 @@ theorem reduce_mod9240 (n : Nat) (hn : 2 ≤ n)
 
 /-- Every residual class modulo 9240 reduces to one of the six classes
     1, 121, 169, 289, 361, 529 modulo 840. -/
+set_option maxRecDepth 40000 in
 theorem residual_mod840 : ∀ k < 19, ∀ r < 500, (k * 500 + r) % 9240 ∈ residualClasses →
     (k * 500 + r) % 840 ∈ [1, 121, 169, 289, 361, 529] := by
   decide
@@ -240,7 +243,7 @@ theorem least_reduce_mod9240 (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
     (hmin : ∀ m, 2 ≤ m → m < n → Solvable m) :
     n % 24 = 1 ∧ n % 9240 ∈ residualClasses ∧
       ∀ a b, 2 ≤ a → 2 ≤ b → a * b ≠ n :=
-  ⟨(least_reduce n hn h hmin).1, not_not.mp (fun hc => h (reduce_mod9240 n hn hc)),
+  ⟨(least_reduce n hn h hmin).1, Classical.byContradiction (fun hc => h (reduce_mod9240 n hn hc)),
     (least_reduce n hn h hmin).2⟩
 
 #print axioms general_family
