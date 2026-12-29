@@ -231,8 +231,10 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have h3 : (a + 1) * m = a * m + m := by rw [Nat.add_mul, Nat.one_mul]
     have h4 : a * m = n + 4 * c := hm.symm
     omega
-  have hm4 : (m + 1) % 4 = 0 := by omega
-  obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
+  have hle : 2*v + c ≤ (c*k) * m :=
+    Nat.le_of_mul_le_mul_left (a := 4) (by omega) (by omega)
+  obtain ⟨t, ht0⟩ : ∃ t, (c*k) * m = (2*v + c) + t := ⟨_, by omega⟩
+  have ht : m + 1 = 4 * t := by omega
   have e2 : n + a + 4 * c = a * (m + 1) := by
     have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
     rw [r1, hm]; nr
@@ -314,7 +316,7 @@ theorem layer_law_residue (n a c : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1)
     have hc1 : 1 ≤ c := by
       obtain ⟨d, hd'⟩ := hc
       by_cases g : c = 0
-      · rw [g, Nat.mul_zero] at hd'; omega
+      · rw [g, Nat.zero_mul] at hd'; omega
       · omega
     omega
   rw [e] <;> nr
