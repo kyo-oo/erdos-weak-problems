@@ -221,8 +221,9 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   obtain ⟨u, hu⟩ : ∃ u, c * k = u := ⟨_, rfl⟩
   have hk' : a + 1 = 4 * u := by rw [hk]; rw [← hu]; nr
   by_cases hc0 : c = 0
-  · rw [hc0, Nat.zero_mul] at hu
-    rw [← hu, Nat.mul_zero] at hk'; omega
+  · rw [hc0, Nat.mul_zero] at hu
+    rw [← hu] at hk'
+    omega
   have h1 : n + a + 1 = 8*v + 1 + 4*u := by rw [← hk']; omega
   have h2 : 4 * (2*v + u) = 8*v + 4*u := by rw [Nat.mul_add]
   have hx : n + a = 4 * (2*v + u) := by rw [h2]; omega
@@ -239,7 +240,7 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have g5 : (u * m) * 4 = 4 * (u * m) := by nr
     rw [g5, e]; omega
   have hm4 : (m + 1) % 4 = 0 := by
-    rw [← Nat.add_mod_right (m + 1) (2*v + c) 4, ← e']
+    rw [← Nat.add_mod_left (m + 1) (2*v + c) 4, ← e']
     exact Nat.mul_mod_left (u * m) 4
   obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
@@ -267,8 +268,8 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have r1 : a * (x * y) = x * (a * y) := by nr
     rw [r1, hy'] <;> nr
   have hxx : x + c = 2*v + (u + c) := by omega
-  have eN2 : x * n * (x + c) = 4*n*v*v + n * (2*v*(u + c) + 2*v*u + u*(u + c)) := by
-    rw [hxe, hxx] <;> nr
+  have eN2 : x * n * (x + c) = 4*n*v*v + c * (n * (k*(4*v + u + c) + 2*v)) := by
+    rw [hxx, hxe, ← hu] <;> nr
   have dN : c ∣ x * n * (x + c) := by
     rw [eN2]
     exact Nat.dvd_add hc (Nat.dvd_mul_right c _)
@@ -276,8 +277,9 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     refine dvd_of_dvd_add c a (x * y) (by rw [eN]; exact dN) ?_
     have r1 : a * (x * y) + x * y = (a + 1) * (x * y) := by rw [Nat.add_mul, Nat.one_mul]
     have r2 : (a + 1) * (x * y) = 4 * (c * k) * (x * y) := by rw [hk]
-    rw [r1, r2]
-    exact ⟨4 * k * (x * y), by nr⟩
+    have r3 : 4 * (c*k) * (x * y) = c * (4 * k * (x * y)) := by nr
+    rw [r1, r2, r3]
+    exact Nat.dvd_mul_right c _
   obtain ⟨z, hz⟩ := dxy
   have hz' : c * z = x * y := hz.symm
   have px : 0 < x := by omega
