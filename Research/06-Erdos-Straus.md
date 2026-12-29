@@ -2,7 +2,7 @@
 
 For each n ≥ 2, do there exist positive integers x, y, z with 4/n = 1/x + 1/y + 1/z? Repetitions are allowed.
 
-**Reduction to primes one mod twenty four, proved in Lean.** The [new module](../Proofs/Straus.lean) proves, unconditionally and with no outside theorems:
+**Reduction to primes one mod twenty four, proved in Lean.** The [Straus module](../Proofs/Straus.lean) proves, unconditionally and with no outside theorems:
 
 - **Uniform families.** A solution exists whenever n is even, or 3 divides n, or n ≡ 3 (mod 4), or n ≡ 5 (mod 12), or n ≡ 13 (mod 24). The witnesses are explicit polynomials in n; for example n ≡ 5 (mod 12) takes x = (n+3)/4, y = n(n+7)/12, z = xy, and n ≡ 13 (mod 24) takes x = (n+3)/4, w = nx, y = (w+2)/3, z = w(w+2)/6.
 - **Divisor scaling.** If m has a solution then every multiple mk has one, by multiplying all denominators by k.

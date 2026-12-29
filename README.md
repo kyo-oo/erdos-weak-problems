@@ -25,7 +25,7 @@ py -3.13 Checks/rebuild.py
 py -3.13 -B Checks/test.py
 ```
 
-The proof modules use Lean core. The five logs in [Checks](Checks/) report the axiom dependencies. The Wolfram inputs have text outputs of the same name. Run each input in a fresh kernel. The [counting note](Research/01-Counting.md) explains the height and order checks. No computational output is assumed in a proof.
+The proof modules use Lean core. The logs in [Checks](Checks/) report the axiom dependencies of the proof modules. The Wolfram inputs have text outputs of the same name. Run each input in a fresh kernel. The [counting note](Research/01-Counting.md) explains the height and order checks. No computational output is assumed in a proof.
 
 The prefix output columns are depth, live intervals, zero-width intervals, largest signed width and smallest signed width, using the common scale 2·3^depth. The determinant example reports the matrix size, the two degrees, the number of terms, coefficient norm, leading coefficient in t and eighth-power sum. The fractions calculation uses 99 as a failure sentinel, absent in the recorded run. The diagnostics output lists the five-dimensional count and minimum squared separation, the number of short displacements and surviving color rules, a Pascal count, and the barrier count and odd members in the checked interval.
 
