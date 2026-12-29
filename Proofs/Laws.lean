@@ -45,14 +45,15 @@ theorem least_prime1 (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
   by_cases h2 : 2 ≤ m
   · have hk1 : k = 1 := by
       by_cases hk2 : 2 ≤ k
-      · exact absurd hk.symm ((least_reduce n hn h hmin).2 k m hk2 h2)
+      · have hkm : k * m = n := by rw [hk, Nat.mul_comm]
+        exact absurd hkm ((least_reduce n hn h hmin).2 k m hk2 h2)
       · by_cases hk0 : k = 0
         · rw [hk0, Nat.mul_zero] at hk; omega
         · omega
-    rw [hk1, Nat.one_mul] at hk
+    rw [hk1, Nat.mul_one] at hk
     exact Or.inr hk.symm
   · by_cases hm0 : m = 0
-    · rw [hm0, Nat.mul_zero] at hk; omega
+    · rw [hm0, Nat.zero_mul] at hk; omega
     · omega
 
 /-! ## Divisors of a counterexample -/
@@ -61,17 +62,18 @@ theorem least_prime1 (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
     9240 among the thirty six residual classes. -/
 theorem hard_reduce_mod9240 (n q : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
     (hq1 : q ∣ n) (hq2 : 2 ≤ q) : q % 9240 ∈ residualClasses := by
-  by_contra hc
-  have hs : Solvable q := reduce_mod9240 q hq2 hc
-  obtain ⟨k, hk⟩ := hq1
-  have pk : 0 < k := by
-    by_cases g : k = 0
-    · rw [g, Nat.mul_zero] at hk; omega
-    omega
-  have hscaled : Solvable n := by
-    rw [hk, Nat.mul_comm]
-    exact scale_solvable q k (by omega) pk hs
-  exact h hscaled
+  by_cases hc : q % 9240 ∈ residualClasses
+  · exact hc
+  · have hs : Solvable q := reduce_mod9240 q hq2 hc
+    obtain ⟨k, hk⟩ := hq1
+    have pk : 0 < k := by
+      by_cases g : k = 0
+      · rw [g, Nat.mul_zero] at hk; omega
+      omega
+    have hscaled : Solvable n := by
+      rw [hk]
+      exact scale_solvable q k (by omega) pk hs
+    exact h hscaled
 
 /-- A residual integer modulo 9240 reduces to one of the six classes
     modulo 840. -/
@@ -100,8 +102,8 @@ def LayerSol (p c : Nat) : Prop := ∃ x y, 0 < x ∧ 0 < y ∧ p*(x+y+c) = 4*x*
 theorem prime1_two : Prime1 2 := by
   refine ⟨by omega, ?_⟩
   intro m hm
-  obtain ⟨k, hk⟩ := hm
   have hle : m ≤ 2 := dvd_le m 2 (by omega) hm
+  obtain ⟨k, hk⟩ := hm
   have h0 : m ≠ 0 := by
     intro g
     rw [g, Nat.zero_mul] at hk
@@ -111,17 +113,17 @@ theorem prime1_two : Prime1 2 := by
 /-- An odd number dividing a double divides the number itself. -/
 theorem odd_dvd_two_mul (a m : Nat) (h2 : a % 2 = 1) (h : a ∣ 2*m) : a ∣ m := by
   obtain ⟨k, hk⟩ := h
-  have hd : 2 ∣ k * a := by
+  have hd : 2 ∣ a * k := by
     rw [← hk]
     exact Nat.dvd_mul_right 2 m
   have hk2 : 2 ∣ k := by
-    rcases prime_dvd_mul 2 prime1_two k a hd with hk2 | ha2
-    · exact hk2
+    rcases prime_dvd_mul 2 prime1_two a k hd with ha2 | hk2
     · obtain ⟨t, ht⟩ := ha2
       omega
+    · exact hk2
   obtain ⟨t, ht⟩ := hk2
   rw [ht] at hk
-  have hk' : 2 * m = 2 * (t * a) := by rw [hk] <;> nr
+  have hk' : 2 * m = 2 * (a * t) := by rw [hk] <;> nr
   exact ⟨t, Nat.eq_of_mul_eq_mul_left (n := 2) (by omega) hk'⟩
 
 /-- The free layer law. If a three mod four divides n*(n+4), then every n at
@@ -132,24 +134,24 @@ theorem free_layer (n a : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (ha : a % 4 = 3)
     (hd : a ∣ n*(n+4)) : LayerSol n 1 := by
   have h2 : a % 2 = 1 := by omega
   obtain ⟨x, hx⟩ : 4 ∣ n + a := ⟨(n+a)/4, by omega⟩
-  have hx' : 4 * x = n + a := by rw [hx]; exact Nat.mul_comm 4 x
+  have hx' : 4 * x = n + a := hx.symm
   obtain ⟨b, hb⟩ := hd
-  have step : 4 * (n * (x+1)) = (b + n) * a := by
+  have step : 4 * (n * (x+1)) = a * (b + n) := by
     have e1 : 4 * (n * (x+1)) = n * (4*x + 4) := by nr
     have e2 : n * (4*x + 4) = n * (n + a + 4) := by rw [hx']
     have e3 : n * (n + a + 4) = n*(n+4) + n*a := by nr
-    have e4 : n*(n+4) + n*a = b*a + n*a := by rw [hb]
-    have e5 : b*a + n*a = (b + n)*a := by nr
+    have e4 : n*(n+4) + n*a = a*b + n*a := by rw [hb]
+    have e5 : a*b + n*a = a*(b + n) := by nr
     omega
   have d1 : a ∣ 4 * (n * (x+1)) := by
     rw [step]
-    exact Nat.dvd_mul_left a (b + n)
+    exact Nat.dvd_mul_right a (b + n)
   have e6 : 4 * (n * (x+1)) = 2 * (2 * (n * (x+1))) := by omega
   rw [e6] at d1
   have d2 : a ∣ 2 * (n * (x+1)) := odd_dvd_two_mul a (2 * (n * (x+1))) h2 d1
   have d3 : a ∣ n * (x+1) := odd_dvd_two_mul a (n * (x+1)) h2 d2
   obtain ⟨y, hy⟩ := d3
-  have hy' : a * y = n * (x+1) := by rw [hy, Nat.mul_comm y a]
+  have hy' : a * y = n * (x+1) := hy.symm
   have pxy : 0 < n * (x+1) := Nat.mul_pos (by omega) (by omega)
   refine ⟨x, y, ?_, ?_, ?_⟩
   · omega
@@ -179,9 +181,7 @@ theorem layer_one_iff (p : Nat) (hp : Prime1 p) (h4 : p % 4 = 1) :
     obtain ⟨x, y, hx, hy, he⟩ := h
     simpa [Nat.mul_one] using layer_3mod4 p 1 x y hp h4 (by omega) hx hy he
   · rintro ⟨q, hq, hq4, hd⟩
-    have hd' : q ∣ p*(p+4) := by
-      rw [Nat.mul_comm]
-      exact Nat.dvd_mul_of_dvd_left hd p
+    have hd' : q ∣ p*(p+4) := hd.trans (Nat.dvd_mul_left (p + 4) p)
     exact free_layer p q hp.1 h4 hq4 hd'
 
 /-- The profile of a least counterexample: prime, one mod twenty four, in
