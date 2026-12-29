@@ -179,9 +179,9 @@ theorem bridge (n r a c : Nat) (hn : 2 ≤ n) (hr : n % 73920 = r) (hv : Valid a
 
 /-! ## The enumeration of the period -/
 
-/-- Every integer one mod twenty four is covered by one of the twelve pairs
-    or has its residue modulo 9240 among the thirty six residual classes.
-    The period 73920 is scanned in blocks of 250. -/
+-- Every integer one mod twenty four is covered by one of the twelve pairs
+-- or has its residue modulo 9240 among the thirty six residual classes.
+-- The period 73920 is scanned in blocks of 250.
 set_option maxRecDepth 40000 in
 theorem enum : ∀ k < 296, ∀ r < 250, (k * 250 + r) % 24 = 1 →
     Covers (k * 250 + r) = true ∨ (k * 250 + r) % 9240 ∈ residualClasses := by
@@ -213,8 +213,8 @@ theorem reduce_mod9240 (n : Nat) (hn : 2 ≤ n)
       exact hres
   · exact solv_non1mod24 n hn h24
 
-/-- Every residual class modulo 9240 reduces to one of the six classes
-    1, 121, 169, 289, 361, 529 modulo 840. -/
+-- Every residual class modulo 9240 reduces to one of the six classes
+-- 1, 121, 169, 289, 361, 529 modulo 840.
 set_option maxRecDepth 40000 in
 theorem residual_mod840 : ∀ k < 19, ∀ r < 500, (k * 500 + r) % 9240 ∈ residualClasses →
     (k * 500 + r) % 840 ∈ [1, 121, 169, 289, 361, 529] := by
