@@ -448,7 +448,10 @@ theorem layer_odd_residue (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1)
 theorem two_pow_pos (j : Nat) : 0 < 2 ^ j := by
   induction j with
   | zero => decide
-  | succ k ih => rw [Nat.pow_succ]; exact Nat.mul_pos (by decide) ih
+  | succ k ih =>
+    have h2 : (0 : Nat) < 2 := by decide
+    rw [Nat.pow_succ]
+    exact Nat.mul_pos h2 ih
 
 /-- An odd number extracts every power of two from a product. -/
 theorem odd_dvd_pow_two_mul {d : Nat} (hd : d % 2 = 1) :
