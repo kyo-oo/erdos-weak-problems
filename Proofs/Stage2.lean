@@ -50,7 +50,7 @@ theorem family_odd (n a c : Nat) (hn : 2 ≤ n) (ha4 : a % 4 = 3) (hc2 : c % 2 =
   have d3' : 16 * a * c ∣ n * (n + a) * (n + a + 4 * c) := by
     refine ⟨t₁, ?_⟩
     rw [ht, ht₁, show (2 : Nat) ^ 4 = 16 from rfl] <;> nr
-  exact general_family n a c hn ha hc d1 d2 d3'
+  exact general_family n a c hn ha hc ⟨x, hx⟩ d2 d3'
 
 /-! ## Residue certificates of the second stage -/
 
@@ -186,11 +186,14 @@ theorem reduce_mod120120 (n : Nat) (hn : 2 ≤ n)
 
 /-- The list has 369 distinct classes, all reducing to one of the thirty six
     classes modulo 9240. -/
+set_option maxRecDepth 40000 in
 theorem residualClasses2_length : residualClasses2.length = 369 := rfl
 
+set_option maxRecDepth 40000 in
 theorem residualClasses2_mod9240 : ∀ s ∈ residualClasses2, s % 9240 ∈ residualClasses := by
   decide
 
+set_option maxRecDepth 40000 in
 theorem residualClasses2_nodup : residualClasses2.Nodup := by decide
 
 /-- A least counterexample is a prime p one mod twenty four whose residue
