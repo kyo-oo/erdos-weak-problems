@@ -221,9 +221,16 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   have hk' : a + 1 = 4 * (c * k) := by rw [hk] <;> nr
   by_cases hc0 : c = 0
   · rw [hc0, Nat.zero_mul, Nat.mul_zero] at hk'; omega
-  have hx : n + a = 4 * (2*v + c*k) := by omega
+  have h1 : n + a + 1 = 8*v + 1 + 4 * (c*k) := by rw [← hk']; omega
+  have h2 : 4 * (2*v + c*k) = 8*v + 4 * (c*k) := by nr
+  have hx : n + a = 4 * (2*v + c*k) := by rw [h2]; omega
   obtain ⟨x, hx'⟩ : 4 ∣ n + a := ⟨_, hx⟩
-  have hxe : x = 2*v + c*k := by omega
+  have hxe : x = 2*v + c*k := by
+    apply Nat.eq_of_mul_eq_mul_left (n := 4) (by omega)
+    have hz : 4 * (2*v + c*k) = 4 * (2*v) + 4 * (c*k) := by rw [Nat.mul_add]
+    have hx'' : 4 * x = 8*v + 4 * (c*k) := by rw [← hx']; omega
+    rw [hz]
+    omega
   obtain ⟨m, hm⟩ := hd
   have e : 4 * ((c*k) * m) = 8*v + 4*c + 1 + m := by
     have h1 : (a + 1) * m = (4 * (c*k)) * m := by rw [hk']
@@ -259,7 +266,10 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   have eN : a * (x * y) = x * n * (x + c) := by
     have r1 : a * (x * y) = x * (a * y) := by nr
     rw [r1, hy'] <;> nr
-  have hxx : x + c = 2*v + c*(k+1) := by omega
+  have hxx : x + c = 2*v + c*(k+1) := by
+    have hz : c*(k+1) = c*k + c := by rw [Nat.mul_add, Nat.mul_one]
+    rw [hxe]
+    omega
   have eN2 : x * n * (x + c) = 4*n*v*v + c * (n * (2*v*(k+1) + 2*v*k + c*k*(k+1))) := by
     rw [hxx, hxe] <;> nr
   have dN : c ∣ x * n * (x + c) := by
