@@ -218,29 +218,25 @@ theorem dvd_of_dvd_add (c a u : Nat) (h : c ∣ a*u) (h' : c ∣ a*u + u) : c �
     No primality is used. -/
 theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     (hk : a + 1 = 4 * c * k) (hc : c ∣ 4*n*v*v) (hd : a ∣ n + 4*c) : Solvable n := by
-  have hk' : a + 1 = 4 * (c * k) := by rw [hk] <;> nr
+  obtain ⟨u, hu⟩ : ∃ u, c * k = u := ⟨_, rfl⟩
+  have hk' : a + 1 = 4 * u := by rw [hk]; rw [← hu]; nr
   by_cases hc0 : c = 0
-  · rw [hc0, Nat.zero_mul, Nat.mul_zero] at hk'; omega
-  have h1 : n + a + 1 = 8*v + 1 + 4 * (c*k) := by rw [← hk']; omega
-  have h2 : 4 * (2*v + c*k) = 8*v + 4 * (c*k) := by nr
-  have hx : n + a = 4 * (2*v + c*k) := by rw [h2]; omega
+  · rw [hc0, Nat.zero_mul] at hu
+    rw [hu, Nat.mul_zero] at hk'; omega
+  have h1 : n + a + 1 = 8*v + 1 + 4*u := by rw [← hk']; omega
+  have h2 : 4 * (2*v + u) = 8*v + 4*u := by rw [Nat.mul_add]
+  have hx : n + a = 4 * (2*v + u) := by rw [h2]; omega
   obtain ⟨x, hx'⟩ : 4 ∣ n + a := ⟨_, hx⟩
-  have hxe : x = 2*v + c*k := by
-    apply Nat.eq_of_mul_eq_mul_left (n := 4) (by omega)
-    have hz : 4 * (2*v + c*k) = 4 * (2*v) + 4 * (c*k) := by rw [Nat.mul_add]
-    have hx'' : 4 * x = 8*v + 4 * (c*k) := by rw [← hx']; omega
-    rw [hz]
-    omega
+  have hxe : x = 2*v + u := by omega
   obtain ⟨m, hm⟩ := hd
-  have e : 4 * ((c*k) * m) = 8*v + 4*c + 1 + m := by
-    have h1 : (a + 1) * m = (4 * (c*k)) * m := by rw [hk']
-    have h2 : (4 * (c*k)) * m = 4 * ((c*k) * m) := by nr
-    have h3 : (a + 1) * m = a * m + m := by rw [Nat.add_mul, Nat.one_mul]
-    have h4 : a * m = n + 4 * c := hm.symm
+  have e : 4 * (u * m) = 8*v + 4*c + 1 + m := by
+    have g1 : (a + 1) * m = (4 * u) * m := by rw [hk']
+    have g2 : (4 * u) * m = 4 * (u * m) := by nr
+    have g3 : (a + 1) * m = a * m + m := by rw [Nat.add_mul, Nat.one_mul]
+    have g4 : a * m = n + 4 * c := hm.symm
     omega
-  have hle : 2*v + c ≤ (c*k) * m :=
-    Nat.le_of_mul_le_mul_left (a := 4) (by omega) (by omega)
-  obtain ⟨t, ht0⟩ : ∃ t, (c*k) * m = (2*v + c) + t := ⟨_, by omega⟩
+  have hle : 2*v + c ≤ u * m := Nat.le_of_mul_le_mul_left (a := 4) (by omega) (by omega)
+  obtain ⟨t, ht0⟩ : ∃ t, u * m = (2*v + c) + t := ⟨_, by omega⟩
   have ht : m + 1 = 4 * t := by omega
   have e2 : n + a + 4 * c = a * (m + 1) := by
     have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
@@ -266,19 +262,16 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   have eN : a * (x * y) = x * n * (x + c) := by
     have r1 : a * (x * y) = x * (a * y) := by nr
     rw [r1, hy'] <;> nr
-  have hxx : x + c = 2*v + c*(k+1) := by
-    have hz : c*(k+1) = c*k + c := by rw [Nat.mul_add, Nat.mul_one]
-    rw [hxe]
-    omega
-  have eN2 : x * n * (x + c) = 4*n*v*v + c * (n * (2*v*(k+1) + 2*v*k + c*k*(k+1))) := by
-    rw [hxx, hxe] <;> nr
+  have hxx : x + c = 2*v + (u + c) := by omega
+  have eN2 : x * n * (x + c) = 4*n*v*v + n * (2*v*(u + c) + 2*v*u + u*(u + c)) := by
+    rw [hxe, hxx] <;> nr
   have dN : c ∣ x * n * (x + c) := by
     rw [eN2]
     exact Nat.dvd_add hc (Nat.dvd_mul_right c _)
   have dxy : c ∣ x * y := by
     refine dvd_of_dvd_add c a (x * y) (by rw [eN]; exact dN) ?_
     have r1 : a * (x * y) + x * y = (a + 1) * (x * y) := by rw [Nat.add_mul, Nat.one_mul]
-    have r2 : (a + 1) * (x * y) = 4 * (c * k) * (x * y) := by rw [hk']
+    have r2 : (a + 1) * (x * y) = 4 * (c * k) * (x * y) := by rw [hk]
     rw [r1, r2]
     exact ⟨4 * k * (x * y), by nr⟩
   obtain ⟨z, hz⟩ := dxy
