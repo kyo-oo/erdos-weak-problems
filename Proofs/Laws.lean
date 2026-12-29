@@ -242,7 +242,8 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   have hm4 : (m + 1) % 4 = 0 := by
     have r1 : (m + 1 + (2*v + c) * 4) % 4
         = ((m + 1) % 4 + ((2*v + c) * 4) % 4) % 4 := Nat.add_mod (m + 1) ((2*v + c) * 4) 4
-    rw [Nat.mul_mod_left (2*v + c) 4, Nat.add_zero, Nat.mod_mod] at r1
+    rw [Nat.mul_mod_left (2*v + c) 4] at r1
+    simp only [Nat.add_zero, Nat.mod_mod] at r1
     rw [← r1, ← e', Nat.mul_mod_left (u * m) 4]
   obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
