@@ -451,7 +451,7 @@ theorem two_pow_pos (j : Nat) : 0 < 2 ^ j := by
   | succ k ih =>
     have h2 : (0 : Nat) < 2 := by decide
     rw [Nat.pow_succ]
-    exact Nat.mul_pos h2 ih
+    exact Nat.mul_pos ih h2
 
 /-- An odd number extracts every power of two from a product. -/
 theorem odd_dvd_pow_two_mul {d : Nat} (hd : d % 2 = 1) :
