@@ -441,6 +441,196 @@ theorem layer_odd_residue (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1)
     (hd : a ∣ n + 4 * c) : Solvable n :=
   layer_odd n a c hn h4 hc ha (Nat.dvd_of_mod_eq_zero hca) hd
 
+
+/-! ## The unified layer law: every layer c = 2^j * c' with c' odd -/
+
+/-- Every power of two is positive. -/
+theorem two_pow_pos (j : Nat) : 0 < 2 ^ j := by
+  induction j with
+  | zero => decide
+  | succ k ih => rw [Nat.pow_succ]; exact Nat.mul_pos (by decide) ih
+
+/-- An odd number extracts every power of two from a product. -/
+theorem odd_dvd_pow_two_mul {d : Nat} (hd : d % 2 = 1) :
+    ∀ k e : Nat, 2 ^ k ∣ d * e → 2 ^ k ∣ e := by
+  intro k
+  induction k with
+  | zero => intro e _; exact Nat.one_dvd _
+  | succ k ih =>
+    intro e h
+    obtain ⟨q, hq⟩ := h
+    have hq' : d * e = 2 * (2 ^ k * q) := by rw [Nat.pow_succ] at hq; rw [hq]; nr
+    obtain ⟨m, hm⟩ : 2 ∣ d * e := ⟨2 ^ k * q, hq'⟩
+    obtain ⟨d₁, hd'⟩ : ∃ d₁, d = 2 * d₁ + 1 := ⟨d / 2, by omega⟩
+    have hprod : d * e = 2 * (d₁ * e) + e := by rw [hd', Nat.add_mul, Nat.one_mul] <;> nr
+    have key : 2 * (d₁ * e) + e = 2 * m := by rw [← hm, hprod]
+    have h2e : e % 2 = 0 := by omega
+    obtain ⟨e₁, he₁⟩ : 2 ∣ e := Nat.dvd_of_mod_eq_zero h2e
+    have hq'' : d * e₁ = 2 ^ k * q := by
+      apply Nat.eq_of_mul_eq_mul_left (n := 2) (by omega)
+      rw [← hq', he₁] <;> nr
+    obtain ⟨k', hk'⟩ := ih e₁ ⟨q, hq''⟩
+    exact ⟨k', by rw [he₁, hk', Nat.pow_succ] <;> nr⟩
+
+/-- A power of two divides every larger power of two. -/
+theorem pow_two_dvd_pow_two {k l : Nat} (h : k ≤ l) : 2 ^ k ∣ 2 ^ l := by
+  obtain ⟨d, hd⟩ : ∃ d, l = k + d := ⟨l - k, by omega⟩
+  rw [hd, Nat.pow_add]
+  exact Nat.dvd_mul_right _ _
+
+/-- The kernel table: a square divisible by sixteen rests on a multiple of four. -/
+theorem sq16 : ∀ r < 16, r * r % 16 = 0 → r % 4 = 0 := by decide
+
+/-- A square divisible by sixteen rests on a multiple of four. -/
+theorem four_of_sq (s : Nat) (h : 16 ∣ s * s) : 4 ∣ s := by
+  obtain ⟨m, hm⟩ := h
+  have hm16 : s * s % 16 = 0 := by rw [hm]; exact Nat.mul_mod_right 16 m
+  rw [Nat.mul_mod s s 16] at hm16
+  have h4 : s % 16 % 4 = 0 := sq16 (s % 16) (Nat.mod_lt s (by decide)) hm16
+  have h4' : s % 4 = 0 := by
+    rw [← Nat.mod_mod_of_dvd (c := 4) (b := 16) s (by decide)]
+    exact h4
+  exact Nat.dvd_of_mod_eq_zero h4'
+
+/-- The unified layer law. Write the layer as c = 2^j * c' with c' odd. If c'
+    divides n * (n + a), a divides n + 4c and the square of n + a carries the
+    power 2^(j+4), then n is solvable. At j = 0 this is the odd layer law (the
+    power condition is then exactly 4 | n + a); at j = 1 it is the layer two
+    law. No congruence is imposed on a. -/
+theorem layer_all (n a c j c' : Nat) (hn : 2 ≤ n) (hn2 : n % 2 = 1)
+    (hc' : c' % 2 = 1) (hcc : c = 2 ^ j * c') (hca : c' ∣ n * (n + a))
+    (hd : a ∣ n + 4 * c) (hv : 2 ^ (j + 4) ∣ (n + a) * (n + a)) : Solvable n := by
+  have h16 : 2 ^ (j + 4) = 16 * 2 ^ j := by
+    rw [Nat.pow_add]
+    exact Nat.mul_comm (2 ^ j) 16
+  have h16d : 16 ∣ 2 ^ (j + 4) := by rw [h16]; exact Nat.dvd_mul_right _ _
+  have hs4 : 4 ∣ n + a := four_of_sq _ (Nat.dvd_trans h16d hv)
+  obtain ⟨x, hx⟩ := hs4
+  have ha2 : a % 2 = 1 := by omega
+  have hc'1 : 0 < c' := by omega
+  have hc : 0 < c := by rw [hcc]; exact Nat.mul_pos (two_pow_pos j) hc'1
+  -- a divides n + a + 4c
+  obtain ⟨u₀, hu₀⟩ := hd
+  have hu : n + a + 4 * c = a * (u₀ + 1) := by
+    have e : n + a + 4 * c = (n + 4 * c) + a := by omega
+    rw [e, hu₀, Nat.mul_add, Nat.mul_one]
+  have h4meq : n + a + 4 * c = 4 * (x + c) := by rw [hx, ← Nat.mul_add]
+  have ha4 : a ∣ 4 * (x + c) := ⟨u₀ + 1, by rw [← hu]; exact h4meq.symm⟩
+  have step1 : a ∣ 2 * (2 * (x + c)) := by
+    have e : 2 * (2 * (x + c)) = 4 * (x + c) := by omega
+    rw [e]; exact ha4
+  have step2 : a ∣ 2 * (x + c) := odd_dvd_two_mul a (2 * (x + c)) ha2 step1
+  have step3 : a ∣ x + c := odd_dvd_two_mul a (x + c) ha2 step2
+  obtain ⟨w, hw⟩ := step3
+  have hsum : n + a + 4 * c = 4 * a * w := by
+    rw [h4meq, hw]
+    exact (Nat.mul_assoc 4 a w).symm
+  have d1 : 4 ∣ n + a := ⟨x, hx⟩
+  have d2 : 4 * a ∣ n * (n + a + 4 * c) := ⟨n * w, by rw [hsum]; nr⟩
+  -- the odd part a * c'
+  obtain ⟨v, hv'⟩ := hca
+  have hW : n * ((n + a) * (n + a + 4 * c)) = a * c' * (v * (u₀ + 1)) := by
+    have hW1 : n * ((n + a) * (n + a + 4 * c)) = n * (n + a) * (n + a + 4 * c) := by nr
+    have hW2 : n * (n + a) * (n + a + 4 * c) = c' * v * (a * (u₀ + 1)) := by
+      rw [hv', hu]
+    rw [hW1, hW2]; nr
+  -- the power of two
+  obtain ⟨p, hp⟩ := hv
+  have e2 : (n + a) * (4 * c) = 2 ^ (j + 4) * (x * c') := by rw [hcc, h16, hx]; nr
+  have h2W : (n + a) * (n + a + 4 * c) = 2 ^ (j + 4) * (p + x * c') := by
+    rw [Nat.mul_add (n + a) (n + a) (4 * c), hp, e2, Nat.mul_add (2 ^ (j + 4)) p (x * c')]
+  have hsplit : a * c' * (v * (u₀ + 1)) = 2 ^ (j + 4) * (n * (p + x * c')) := by
+    rw [← hW, h2W] <;> nr
+  obtain ⟨a₁, ha'⟩ : ∃ a₁, a = 2 * a₁ + 1 := ⟨a / 2, by omega⟩
+  have hac'2 : (a * c') % 2 = 1 := by
+    have e : a * c' = 2 * (a₁ * c') + c' := by rw [ha', Nat.add_mul, Nat.one_mul] <;> nr
+    omega
+  obtain ⟨t, ht⟩ := odd_dvd_pow_two_mul (d := a * c') hac'2 (j + 4) (v * (u₀ + 1))
+    ⟨n * (p + x * c'), hsplit⟩
+  have h16ac : 16 * a * c = a * c' * 2 ^ (j + 4) := by rw [hcc, h16] <;> nr
+  have d3 : 16 * a * c ∣ n * (n + a) * (n + a + 4 * c) := by
+    refine ⟨t, ?_⟩
+    have e : n * (n + a) * (n + a + 4 * c) = n * ((n + a) * (n + a + 4 * c)) := by nr
+    rw [e, hW, ht, h16ac] <;> nr
+  exact general_family n a c hn (by omega) hc d1 d2 d3
+
+/-- The unified layer law in valuation form. -/
+theorem layer_val (n a c j c' K : Nat) (hn : 2 ≤ n) (hn2 : n % 2 = 1)
+    (hc' : c' % 2 = 1) (hcc : c = 2 ^ j * c') (hca : c' ∣ n * (n + a))
+    (hd : a ∣ n + 4 * c) (hv : 2 ^ K ∣ n + a) (hK : j + 4 ≤ 2 * K) : Solvable n := by
+  obtain ⟨u, hu⟩ := hv
+  apply layer_all n a c j c' hn hn2 hc' hcc hca hd
+  have hp : 2 ^ (2 * K) = 2 ^ K * 2 ^ K := by rw [Nat.two_mul, Nat.pow_add]
+  have e : (n + a) * (n + a) = 2 ^ (2 * K) * (u * u) := by rw [hu, hp]; nr
+  rw [e]
+  exact Nat.dvd_trans (pow_two_dvd_pow_two hK) (Nat.dvd_mul_right _ _)
+
+/-- The even layer law, in its sharpest valuation form: the layer c = 2^j * c'
+    with c' odd needs exactly the power 2^((j+5)/2) on n + a. -/
+theorem layer_even (n a c j c' : Nat) (hn : 2 ≤ n) (hn2 : n % 2 = 1)
+    (hc' : c' % 2 = 1) (hcc : c = 2 ^ j * c') (hca : c' ∣ n + a) (hd : a ∣ n + 4 * c)
+    (hv : 2 ^ ((j + 5) / 2) ∣ n + a) : Solvable n :=
+  layer_val n a c j c' ((j + 5) / 2) hn hn2 hc' hcc
+    (Nat.dvd_trans hca (Nat.dvd_mul_left (n + a) n)) hd hv (by omega)
+
+/-- The low even layers in residue form: for c = 2c' or c = 4c' the power
+    condition reduces to n one modulo eight and a seven modulo eight. -/
+theorem layer_even_low (n a c c' : Nat) (hn : 2 ≤ n) (h8 : n % 8 = 1) (ha : a % 8 = 7)
+    (hc' : c' % 2 = 1) (hcc : c = 2 * c' ∨ c = 4 * c') (hca : c' ∣ n + a)
+    (hd : a ∣ n + 4 * c) : Solvable n := by
+  have hn2 : n % 2 = 1 := by omega
+  have hs8 : (n + a) % 8 = 0 := by omega
+  have hv : (2 : Nat) ^ 3 ∣ n + a := by
+    rw [show (2 : Nat) ^ 3 = 8 from rfl]; exact Nat.dvd_of_mod_eq_zero hs8
+  have hca' : c' ∣ n * (n + a) := Nat.dvd_trans hca (Nat.dvd_mul_left (n + a) n)
+  rcases hcc with h2 | h4
+  · exact layer_val n a c 1 c' 3 hn hn2 hc' h2 hca' hd hv (by omega)
+  · exact layer_val n a c 2 c' 3 hn hn2 hc' h4 hca' hd hv (by omega)
+
+/-! ## The divisor layer law -/
+
+/-- Any layer c dividing x = (n + a)/4, with a three modulo four dividing
+    n + 4c, solves every n one modulo four. This extends the odd layer law
+    (where c odd divides n + a, hence x) to composite and even layers. -/
+theorem layer_divisor (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (ha : a % 4 = 3)
+    (hcx : c ∣ (n + a) / 4) (hd : a ∣ n + 4 * c) : Solvable n := by
+  have hs4 : (n + a) % 4 = 0 := by omega
+  obtain ⟨x, hx⟩ : 4 ∣ n + a := Nat.dvd_of_mod_eq_zero hs4
+  have hxdef : (n + a) / 4 = x := by omega
+  have hcx' : c ∣ x := by rw [← hxdef]; exact hcx
+  have hc : 0 < c := by
+    by_cases h0 : c = 0
+    · obtain ⟨x₁, hx₁⟩ := hcx'
+      rw [h0, Nat.zero_mul] at hx₁
+      rw [hx₁] at hx
+      omega
+    · omega
+  obtain ⟨x₁, hx₁⟩ := hcx'
+  have ha2 : a % 2 = 1 := by omega
+  obtain ⟨m, hm⟩ := hd
+  have hu : n + a + 4 * c = a * (m + 1) := by
+    have e : n + a + 4 * c = (n + 4 * c) + a := by omega
+    rw [e, hm, Nat.mul_add, Nat.mul_one]
+  have h4meq : n + a + 4 * c = 4 * (x + c) := by rw [hx, ← Nat.mul_add]
+  have ha4 : a ∣ 4 * (x + c) := ⟨m + 1, by rw [← hu]; exact h4meq.symm⟩
+  have step1 : a ∣ 2 * (2 * (x + c)) := by
+    have e : 2 * (2 * (x + c)) = 4 * (x + c) := by omega
+    rw [e]; exact ha4
+  have step2 : a ∣ 2 * (x + c) := odd_dvd_two_mul a (2 * (x + c)) ha2 step1
+  have step3 : a ∣ x + c := odd_dvd_two_mul a (x + c) ha2 step2
+  obtain ⟨t, ht⟩ := step3
+  have hsum : n + a + 4 * c = 4 * a * t := by
+    rw [h4meq, ht]
+    exact (Nat.mul_assoc 4 a t).symm
+  have d1 : 4 ∣ n + a := ⟨x, hx⟩
+  have d2 : 4 * a ∣ n * (n + a + 4 * c) := ⟨n * t, by rw [hsum]; nr⟩
+  have d3 : 16 * a * c ∣ n * (n + a) * (n + a + 4 * c) := by
+    refine ⟨n * x₁ * t, ?_⟩
+    have e : n * (n + a) * (n + a + 4 * c) = 16 * a * (n * x * t) := by
+      rw [hsum, hx]; nr
+    rw [e, hx₁]; nr
+  exact general_family n a c hn (by omega) hc d1 d2 d3
+
 #print axioms least_prime1
 #print axioms hard_reduce_mod9240
 #print axioms residual_six
@@ -459,5 +649,15 @@ theorem layer_odd_residue (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1)
 #print axioms layer_three
 #print axioms layer_odd
 #print axioms layer_odd_residue
+#print axioms two_pow_pos
+#print axioms odd_dvd_pow_two_mul
+#print axioms pow_two_dvd_pow_two
+#print axioms sq16
+#print axioms four_of_sq
+#print axioms layer_all
+#print axioms layer_val
+#print axioms layer_even
+#print axioms layer_even_low
+#print axioms layer_divisor
 
 end Nine.Laws
