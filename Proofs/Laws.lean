@@ -222,7 +222,7 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   have hk' : a + 1 = 4 * u := by rw [hk]; rw [← hu]; nr
   by_cases hc0 : c = 0
   · rw [hc0, Nat.zero_mul] at hu
-    rw [hu, Nat.mul_zero] at hk'; omega
+    rw [← hu, Nat.mul_zero] at hk'; omega
   have h1 : n + a + 1 = 8*v + 1 + 4*u := by rw [← hk']; omega
   have h2 : 4 * (2*v + u) = 8*v + 4*u := by rw [Nat.mul_add]
   have hx : n + a = 4 * (2*v + u) := by rw [h2]; omega
@@ -235,9 +235,13 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have g3 : (a + 1) * m = a * m + m := by rw [Nat.add_mul, Nat.one_mul]
     have g4 : a * m = n + 4 * c := hm.symm
     omega
-  have hle : 2*v + c ≤ u * m := Nat.le_of_mul_le_mul_left (a := 4) (by omega) (by omega)
-  obtain ⟨t, ht0⟩ : ∃ t, u * m = (2*v + c) + t := ⟨_, by omega⟩
-  have ht : m + 1 = 4 * t := by omega
+  have e' : (u * m) * 4 = m + 1 + (2*v + c) * 4 := by
+    have g5 : (u * m) * 4 = 4 * (u * m) := by nr
+    rw [g5, e]; omega
+  have hm4 : (m + 1) % 4 = 0 := by
+    rw [← Nat.add_mod_right (m + 1) (2*v + c) 4, ← e']
+    exact Nat.mul_mod_left (u * m) 4
+  obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
     have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
     rw [r1, hm]; nr
