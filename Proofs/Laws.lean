@@ -220,7 +220,7 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     (hk : a + 1 = 4 * c * k) (hc : c ∣ 4*n*v*v) (hd : a ∣ n + 4*c) : Solvable n := by
   have hk' : a + 1 = 4 * (c * k) := by rw [hk] <;> nr
   by_cases hc0 : c = 0
-  · rw [hc0, Nat.mul_zero, Nat.mul_zero] at hk'; omega
+  · rw [hc0, Nat.zero_mul, Nat.mul_zero] at hk'; omega
   have hx : n + a = 4 * (2*v + c*k) := by omega
   obtain ⟨x, hx'⟩ : 4 ∣ n + a := ⟨_, hx⟩
   have hxe : x = 2*v + c*k := by omega
@@ -231,7 +231,8 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have h3 : (a + 1) * m = a * m + m := by rw [Nat.add_mul, Nat.one_mul]
     have h4 : a * m = n + 4 * c := hm.symm
     omega
-  obtain ⟨t, ht⟩ : 4 ∣ m + 1 := ⟨(c*k) * m - 2*v - c, by omega⟩
+  have hm4 : (m + 1) % 4 = 0 := by omega
+  obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
     have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
     rw [r1, hm]; nr
@@ -258,7 +259,7 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     rw [r1, hy'] <;> nr
   have hxx : x + c = 2*v + c*(k+1) := by omega
   have eN2 : x * n * (x + c) = 4*n*v*v + c * (n * (2*v*(k+1) + 2*v*k + c*k*(k+1))) := by
-    rw [hxe, hxx] <;> nr
+    rw [hxx, hxe] <;> nr
   have dN : c ∣ x * n * (x + c) := by
     rw [eN2]
     exact Nat.dvd_add hc (Nat.dvd_mul_right c _)
@@ -298,7 +299,7 @@ theorem layer_law (n a c : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1) (hc : c ∣ 36
   obtain ⟨w, hw⟩ : ∃ w, v = 3*w := ⟨v/3, by omega⟩
   obtain ⟨k, hk⟩ := hk
   refine congruent_divisor n a c k v hn hv hk ?_ hd
-  have e : 4*n*v*v = 36*n*w*w := by rw [hw] <;> nr
+  have e : 4*n*v*v = 36 * (n*w*w) := by rw [hw] <;> nr
   rw [e]
   exact Nat.dvd_trans hc (Nat.dvd_mul_right 36 (n*w*w))
 
@@ -306,9 +307,16 @@ theorem layer_law (n a c : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1) (hc : c ∣ 36
     one modulo 4c, dividing the layer n + 4c, solves n. -/
 theorem layer_law_residue (n a c : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1)
     (hc : c ∣ 36) (ha : a % (4*c) = 4*c - 1) (hd : a ∣ n + 4 * c) : Solvable n := by
-  refine layer_law n a c hn h24 hc ⟨a / (4*c) + 1, ?_⟩ hd
   have hmd : a % (4*c) + (4*c) * (a / (4*c)) = a := Nat.mod_add_div a (4*c)
-  have e : a + 1 = (4*c) * (a / (4*c)) + 4*c := by omega
+  rw [ha] at hmd
+  refine layer_law n a c hn h24 hc ⟨a / (4*c) + 1, ?_⟩ hd
+  have e : a + 1 = (4*c) * (a / (4*c)) + 4*c := by
+    have hc1 : 1 ≤ c := by
+      obtain ⟨d, hd'⟩ := hc
+      by_cases g : c = 0
+      · rw [g, Nat.mul_zero] at hd'; omega
+      · omega
+    omega
   rw [e] <;> nr
 
 /-- The second layer: a divisor of n + 8 congruent to seven mod eight
