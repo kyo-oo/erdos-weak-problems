@@ -8,7 +8,7 @@ the same facts from the definitions, without Lean:
 1. for every residue r of the period 73920 with r one mod twenty four:
    either some family (a, c) gives positive integer denominators solving
    4/n = 1/x + 1/y + 1/z with exact rational arithmetic at n = r and at
-   n = r + 73920 (two full lifts), or r mod 9240 is in the residual list;
+   n = r + 73920 (both lifts of the period), or r mod 9240 is in the residual list;
 2. the residual list has 36 distinct classes, all coprime to 9240, and each
    reduces modulo 840 to one of 1, 121, 169, 289, 361, 529;
 3. no residual class is solvable by any of the twelve families (so the list is
