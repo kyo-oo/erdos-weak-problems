@@ -242,7 +242,7 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
   have hm4 : (m + 1) % 4 = 0 := by
     have r1 : (m + 1 + (2*v + c) * 4) % 4
         = ((m + 1) % 4 + ((2*v + c) * 4) % 4) % 4 := Nat.add_mod (m + 1) ((2*v + c) * 4) 4
-    rw [Nat.mul_mod_left (2*v + c) 4, Nat.zero_add, Nat.mod_mod] at r1
+    rw [Nat.mul_mod_left (2*v + c) 4, Nat.add_zero, Nat.mod_mod] at r1
     rw [← r1, ← e', Nat.mul_mod_left (u * m) 4]
   obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
@@ -270,18 +270,19 @@ theorem congruent_divisor (n a c k v : Nat) (hn : 2 ≤ n) (hv : n = 8*v + 1)
     have r1 : a * (x * y) = x * (a * y) := by nr
     rw [r1, hy'] <;> nr
   have hxx : x + c = 2*v + (u + c) := by omega
-  have hP : (2*v + u) * (2*v + (u + c)) = 4*v*v + u*(4*v + u + c) + 2*v*c := by nr
+  have hP : (2*v + u) * (2*v + (u + c))
+      = 4*v*v + 2*v*u + 2*v*u + u*u + u*c + 2*v*c := by nr
   have stepA : x * n * (x + c) = n * ((2*v + u) * (2*v + (u + c))) := by
     have a1 : x * n * (x + c) = n * x * (x + c) := by rw [Nat.mul_comm x n]
     have a2 : n * x * (x + c) = n * (x * (x + c)) := Nat.mul_assoc n x (x + c)
     rw [a1, a2, hxx, hxe]
   have stepB : n * ((2*v + u) * (2*v + (u + c)))
-      = n * (4*v*v + u*(4*v + u + c) + 2*v*c) := by rw [hP]
-  have stepC : n * (4*v*v + u*(4*v + u + c) + 2*v*c)
-      = 4*n*v*v + c * (n * (k*(4*v + u + c) + 2*v)) := by
-    have c1 : u * (4*v + u + c) = c * (k * (4*v + u + c)) := by rw [← hu] <;> nr
-    rw [c1] <;> nr
-  have eN2 : x * n * (x + c) = 4*n*v*v + c * (n * (k*(4*v + u + c) + 2*v)) := by
+      = n * (4*v*v + 2*v*u + 2*v*u + u*u + u*c + 2*v*c) := by rw [hP]
+  have stepC : n * (4*v*v + 2*v*u + 2*v*u + u*u + u*c + 2*v*c)
+      = 4*n*v*v + c * (n * (2*v*k + 2*v*k + c*k*k + c*k + 2*v)) := by
+    rw [← hu] <;> nr
+  have eN2 : x * n * (x + c)
+      = 4*n*v*v + c * (n * (2*v*k + 2*v*k + c*k*k + c*k + 2*v)) := by
     rw [stepA, stepB, stepC]
   have dN : c ∣ x * n * (x + c) := by
     rw [eN2]
