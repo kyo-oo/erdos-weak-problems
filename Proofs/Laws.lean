@@ -357,6 +357,91 @@ theorem layer_three (n a : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1) (ha : a % 12 =
     (hd : a ∣ n + 12) : Solvable n :=
   layer_law_residue n a 3 hn h24 (by decide) (by simpa using ha) (by simpa using hd)
 
+/-! ## The odd layer law -/
+
+/-- The odd layer law. For n one mod four, an odd layer c and a three mod
+    four: if c divides n + a and a divides n + 4c, then n is solvable. The
+    congruence links a to n itself, so no restriction on c remains. -/
+theorem layer_odd (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (hc : c % 2 = 1)
+    (ha : a % 4 = 3) (hca : c ∣ n + a) (hd : a ∣ n + 4*c) : Solvable n := by
+  obtain ⟨x, hx'⟩ : 4 ∣ n + a := ⟨(n + a) / 4, by omega⟩
+  obtain ⟨m, hm⟩ := hd
+  obtain ⟨s, hs⟩ := hca
+  have hna : (n + a) % 4 = 0 := by omega
+  have hmod : (a * (m + 1)) % 4 = 0 := by
+    have r1 : a * (m + 1) = (n + a) + 4 * c := by
+      have r1a : a * (m + 1) = a * m + a := by rw [Nat.mul_add, Nat.mul_one]
+      rw [r1a, ← hm]; omega
+    rw [r1, Nat.add_mod, hna, Nat.mul_mod_right 4 c, Nat.add_zero, Nat.zero_mod]
+  have hmul : (a * (m + 1)) % 4 = (a % 4 * ((m + 1) % 4)) % 4 := Nat.mul_mod a (m + 1) 4
+  have hm4 : (m + 1) % 4 = 0 := by omega
+  obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
+  have e2 : n + a + 4 * c = a * (m + 1) := by
+    have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
+    rw [r1, hm, ← Nat.mul_one a, ← Nat.mul_add]
+  have e2' : n + a + 4 * c = a * (4 * t) := by rw [e2, ht]
+  have d2 : 4 * a ∣ n * (n + a + 4 * c) := ⟨n * t, by rw [e2'] <;> nr⟩
+  -- a*y = n*(x+c)
+  have ey : 4 * (n * (x + c)) = a * (n * (4 * t)) := by
+    have q1 : 4 * (n * (x + c)) = n * ((x + c) * 4) := by nr
+    have q2 : (x + c) * 4 = x * 4 + c * 4 := Nat.add_mul x c 4
+    have q3 : x * 4 = 4 * x := Nat.mul_comm x 4
+    have q5 : x * 4 + c * 4 = (n + a) + 4 * c := by
+      rw [q3, ← hx', Nat.mul_comm c 4]
+    have q6 : n * ((n + a) + 4 * c) = n * (n + a + 4 * c) := by
+      congr 1
+      omega
+    have q7 : n * (n + a + 4 * c) = n * (a * (4 * t)) := by rw [e2']
+    have q8 : n * (a * (4 * t)) = a * (n * (4 * t)) := by nr
+    omega
+  have ha2 : a % 2 = 1 := by omega
+  have dy1 : a ∣ 4 * (n * (x + c)) := by
+    rw [ey]
+    exact Nat.dvd_mul_right a (n * (4 * t))
+  have e6 : 4 * (n * (x + c)) = 2 * (2 * (n * (x + c))) := by omega
+  rw [e6] at dy1
+  have dy2 : a ∣ 2 * (n * (x + c)) := odd_dvd_two_mul a (2 * (n * (x + c))) ha2 dy1
+  have dy : a ∣ n * (x + c) := odd_dvd_two_mul a (n * (x + c)) ha2 dy2
+  obtain ⟨y, hy⟩ := dy
+  have hy' : a * y = n * (x + c) := hy.symm
+  -- 16*c divides n*(n+a)*(m+1)
+  have hB : n * (n + a) * (m + 1) = 16 * (n * x * t) := by rw [hx', ht] <;> nr
+  obtain ⟨N₁, hN₁⟩ : c ∣ n * (n + a) * (m + 1) :=
+    ⟨s * n * (m + 1), by rw [hs] <;> nr⟩
+  have hc2 : c % 2 = 1 := hc
+  have d16 : c ∣ 16 * (n * x * t) := by
+    have h : c * N₁ = 16 * (n * x * t) := by omega
+    exact ⟨N₁, h⟩
+  have e16 : 16 * (n * x * t) = 2 * (8 * (n * x * t)) := by omega
+  rw [e16] at d16
+  have dc8 : c ∣ 2 * (8 * (n * x * t)) := d16
+  have dc4 : c ∣ 8 * (n * x * t) := odd_dvd_two_mul c (8 * (n * x * t)) hc2 dc8
+  have e8 : 8 * (n * x * t) = 2 * (4 * (n * x * t)) := by omega
+  rw [e8] at dc4
+  have dc2 : c ∣ 4 * (n * x * t) := odd_dvd_two_mul c (4 * (n * x * t)) hc2 dc4
+  have e4 : 4 * (n * x * t) = 2 * (2 * (n * x * t)) := by omega
+  rw [e4] at dc2
+  have dc1 : c ∣ 2 * (n * x * t) := odd_dvd_two_mul c (2 * (n * x * t)) hc2 dc2
+  have dc0 : c ∣ n * x * t := odd_dvd_two_mul c (n * x * t) hc2 dc1
+  obtain ⟨N₃, hN₃⟩ := dc0
+  have d3 : 16 * a * c ∣ n * (n + a) * (n + a + 4 * c) := by
+    refine ⟨N₃, ?_⟩
+    rw [e2']
+    have r1 : n * (n + a) * (a * (4 * t)) = a * (n * (n + a) * (4 * t)) := by nr
+    rw [r1]
+    have r2 : n * (n + a) * (4 * t) = n * (n + a) * (m + 1) := by rw [ht]
+    rw [r2, hB, hN₃]
+    nr
+  exact general_family n a c hn (by omega) (by omega) ⟨x, hx'⟩ d2 d3
+
+/-- The odd layer law for primes in residue form: for a prime-free statement,
+    an odd layer c and a divisor a of n + 4c congruent to minus n modulo c
+    and to three modulo four solve every n one mod four. -/
+theorem layer_odd_residue (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1)
+    (hc : c % 2 = 1) (ha : a % 4 = 3) (hca : (n + a) % c = 0)
+    (hd : a ∣ n + 4 * c) : Solvable n :=
+  layer_odd n a c hn h4 hc ha (Nat.dvd_of_mod_eq_zero hca) hd
+
 #print axioms least_prime1
 #print axioms hard_reduce_mod9240
 #print axioms residual_six
@@ -373,5 +458,7 @@ theorem layer_three (n a : Nat) (hn : 2 ≤ n) (h24 : n % 24 = 1) (ha : a % 12 =
 #print axioms layer_law_residue
 #print axioms layer_two
 #print axioms layer_three
+#print axioms layer_odd
+#print axioms layer_odd_residue
 
 end Nine.Laws
