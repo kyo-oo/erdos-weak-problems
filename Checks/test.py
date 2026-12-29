@@ -61,3 +61,7 @@ assert all(witness(118801,i) is None for i in range(14))
 x,y,z = witness(118801,14)
 assert 4*x*y*z==118801*(x*y+y*z+z*x)
 print("First successful offset for 118801 is 14.",x,y,z)
+
+# The uniform cover of the hard class (Proofs/Cover.lean), second method.
+import cover_certificate
+cover_certificate.main()

@@ -1,0 +1,8 @@
+'Nine.Cover.general_family' depends on axioms: [propext, Quot.sound]
+'Nine.Cover.mod_residue' depends on axioms: [propext]
+'Nine.Cover.bridge' depends on axioms: [propext, Quot.sound]
+'Nine.Cover.enum' depends on axioms: [propext, Quot.sound]
+'Nine.Cover.reduce_mod9240' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Cover.residual_mod840' depends on axioms: [propext, Quot.sound]
+'Nine.Cover.reduce_mod840' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Cover.least_reduce_mod9240' depends on axioms: [propext, Classical.choice, Quot.sound]
