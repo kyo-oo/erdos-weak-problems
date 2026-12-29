@@ -379,7 +379,7 @@ theorem layer_odd (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (hc : c % 2 = 1)
   obtain ⟨t, ht⟩ : 4 ∣ m + 1 := Nat.dvd_of_mod_eq_zero hm4
   have e2 : n + a + 4 * c = a * (m + 1) := by
     have r1 : n + a + 4 * c = (n + 4 * c) + a := by omega
-    rw [r1, hm, ← Nat.mul_add, Nat.mul_one]
+    rw [r1, hm, Nat.mul_add, Nat.mul_one]
   have e2' : n + a + 4 * c = a * (4 * t) := by rw [e2, ht]
   have d2 : 4 * a ∣ n * (n + a + 4 * c) := ⟨n * t, by rw [e2'] <;> nr⟩
   -- a*y = n*(x+c)
@@ -409,7 +409,7 @@ theorem layer_odd (n a c : Nat) (hn : 2 ≤ n) (h4 : n % 4 = 1) (hc : c % 2 = 1)
     ⟨s * n * (m + 1), by rw [hs] <;> nr⟩
   have hc2 : c % 2 = 1 := hc
   have d16 : c ∣ 16 * (n * x * t) := by
-    have h : 16 * (n * x * t) = N₁ * c := by omega
+    have h : 16 * (n * x * t) = c * N₁ := by omega
     exact ⟨N₁, h⟩
   have e16 : 16 * (n * x * t) = 2 * (8 * (n * x * t)) := by omega
   rw [e16] at d16
