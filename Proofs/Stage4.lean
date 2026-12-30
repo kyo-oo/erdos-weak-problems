@@ -43,7 +43,7 @@ def Covers4 (d : Class4) (i : Nat) : Bool :=
 /-- The index i of the class record d is residual when each of its residues
     modulo 13, 17 and 19 is allowed for d. -/
 def InTables4 (d : Class4) (i : Nat) : Bool :=
-  decide (i % 13 ∈ d.a13) && decide (i % 17 ∈ d.a17) && decide (i % 19 ∈ d.a19)
+  d.a13.contains (i % 13) && d.a17.contains (i % 17) && d.a19.contains (i % 19)
 
 /-- A residue r below the period is residual when its index is residual for
     its base class. Only residues below the period are meant: for them the
