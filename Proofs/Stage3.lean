@@ -949,7 +949,8 @@ abbrev Cond3 (f : Fam3) (r : Nat) : Prop :=
 def Covers3 (s i : Nat) : Bool := (famsFor3 s).any (fun f => decide (Cond3 f (s + 9240 * i)))
 
 /-- A residue r below the period is residual when its index is listed for
-    its base class. -/
+    its base class. Only residues below the period are meant: for them the
+    index is r / 9240 and the base class is r % 9240. -/
 def Residual3 (r : Nat) : Bool := decide (r / 9240 ∈ idx3 (r % 9240))
 
 /-- The constant facts of the families: admissibility at the period and the
@@ -1045,6 +1046,19 @@ set_option maxRecDepth 100000 in
 theorem residual_count3 : (residualClasses.flatMap idx3).length = 3324 := by
   decide
 
+-- The enumeration is exact: a lift is either covered and not listed, or
+-- listed and not covered; 4632 lifts are covered.
+set_option maxRecDepth 100000 in
+theorem enum3_exact : ∀ i < 221, ∀ s ∈ residualClasses,
+    (Covers3 s i = true ∧ i ∉ idx3 s) ∨ (Covers3 s i = false ∧ i ∈ idx3 s) := by
+  decide
+
+set_option maxRecDepth 100000 in
+theorem covered_count3 :
+    (residualClasses.flatMap (fun s => (List.range 221).filter (fun i => Covers3 s i))).length
+      = 4632 := by
+  decide
+
 /-- A least counterexample is a prime p one mod twenty four whose residue
     modulo 2042040 is residual. -/
 theorem least_reduce_mod2042040 (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
@@ -1066,6 +1080,8 @@ theorem least_reduce_mod2042040 (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
 #print axioms reduce_mod2042040
 #print axioms idx3_nodup
 #print axioms residual_count3
+#print axioms enum3_exact
+#print axioms covered_count3
 #print axioms least_reduce_mod2042040
 
 end Nine.Stage3
