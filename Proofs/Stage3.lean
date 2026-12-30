@@ -942,7 +942,7 @@ def famsFor3 : Nat → List Fam3
 
 /-- The residue certificate: the three congruences of the unified layer law
     at the residue r. -/
-def Cond3 (f : Fam3) (r : Nat) : Prop :=
+abbrev Cond3 (f : Fam3) (r : Nat) : Prop :=
   (r + f.a) % f.twoK = 0 ∧ (r + 4 * f.c) % f.a = 0 ∧ (r * (r + f.a)) % f.cp = 0
 
 /-- The lifts of the base class s covered at the index i. -/
@@ -1055,7 +1055,7 @@ theorem least_reduce_mod2042040 (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
     Classical.byContradiction (fun hc => h (reduce_mod2042040 n hn (by
       cases hres : Residual3 (n % 2042040) with
       | true => exact absurd hres hc
-      | false => exact hres))),
+      | false => rfl))),
     (least_reduce n hn h hmin).2⟩
 
 #print axioms mod_residue3
