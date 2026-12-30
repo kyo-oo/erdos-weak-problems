@@ -67,3 +67,5 @@ import cover_certificate
 cover_certificate.main()
 import stage2_certificate
 stage2_certificate.main()
+import stage3_certificate
+stage3_certificate.main()

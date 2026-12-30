@@ -1026,11 +1026,11 @@ theorem reduce_mod2042040 (n : Nat) (hn : 2 ≤ n)
     have key := enum3 (r / 9240) hi (r % 9240) hs
     rcases key with hcov | hres
     · unfold Covers3 at hcov
-      obtain ⟨f, _, hd⟩ := List.any_eq_true.mp hcov
+      obtain ⟨f, hf, hd⟩ := List.any_eq_true.mp hcov
       have hcond : Cond3 f (r % 9240 + 9240 * (r / 9240)) := of_decide_eq_true hd
       have heq : r % 9240 + 9240 * (r / 9240) = r := by omega
       rw [heq] at hcond
-      exact bridge3 n r f hn hn2 (famsFor3_subset _ hs f _) hr hcond
+      exact bridge3 n r f hn hn2 (famsFor3_subset _ hs f hf) hr hcond
     · exfalso
       unfold Residual3 at h
       rw [hr, decide_eq_true hres] at h
