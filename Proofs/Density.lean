@@ -93,19 +93,19 @@ theorem range_add_map (m : Nat) : ∀ a : Nat,
 
 /-- The count over a range splits at a shift. -/
 theorem countB_range_add (q : Nat → Bool) (a m : Nat) :
-    countB q (List.range (a + m))) =
-      countB q (List.range a)) + countB (fun j => q (a + j)) (List.range m) := by
+    countB q (List.range (a + m)) =
+      countB q (List.range a) + countB (fun j => q (a + j)) (List.range m) := by
   rw [range_add_map m a, countB_append, countB_map]
 
 /-- A longer range counts at least as much. -/
 theorem countB_range_le (q : Nat → Bool) (m n : Nat) :
-    countB q (List.range m)) ≤ countB q (List.range (m + n))) := by
+    countB q (List.range m) ≤ countB q (List.range (m + n)) := by
   rw [countB_range_add]
   omega
 
 /-- A predicate with period P: the count below k periods. -/
 theorem countB_periodic (P : Nat) (q : Nat → Bool) (hper : ∀ k r, q (P * k + r) = q r) (k : Nat) :
-    countB q (List.range (P * k))) = countB q (List.range P)) * k := by
+    countB q (List.range (P * k)) = countB q (List.range P) * k := by
   induction k with
   | zero =>
     simp only [Nat.mul_zero, List.range_zero]
@@ -113,12 +113,12 @@ theorem countB_periodic (P : Nat) (q : Nat → Bool) (hper : ∀ k r, q (P * k +
   | succ k ih =>
     rw [Nat.mul_succ P k, countB_range_add,
       countB_congr (fun j => q (P * k + j)) q (List.range P) (fun j _ => hper k j), ih,
-      Nat.mul_succ (countB q (List.range P)) k]
+      Nat.mul_succ (countB q (List.range P) k]
 
 /-- A predicate with period P: the count below N is at most the count of the
     complete periods of N plus the count of the incomplete last one. -/
 theorem countB_periodic_le (P : Nat) (q : Nat → Bool) (hper : ∀ k r, q (P * k + r) = q r) (N : Nat) :
-    countB q (List.range N)) ≤ countB q (List.range P)) * (N / P) + countB q (List.range (N % P))) := by
+    countB q (List.range N) ≤ countB q (List.range P) * (N / P) + countB q (List.range (N % P)) := by
   have h1 : List.range N = List.range (P * (N / P) + N % P) :=
     congrArg List.range (Nat.div_add_mod N P).symm
   rw [h1, countB_range_add,
@@ -389,7 +389,7 @@ theorem count_product (d : Class4) (hd : d ∈ data4) :
       = d.a13.count true * d.a17.count true * d.a19.count true := by
   have h : ∀ e ∈ data4,
       countB (fun i =>
-        e.a13.getD (i % 13) false && e.a17.getD (i % 17) false && e.a19.getD (i % 19) false)) ((List.range 4199))
+        e.a13.getD (i % 13) false && e.a17.getD (i % 17) false && e.a19.getD (i % 19) false) (List.range 4199)
         = e.a13.count true * e.a17.count true * e.a19.count true := by decide
   exact h d hd
 
@@ -551,12 +551,12 @@ theorem undecided4_fraction (N : Nat) :
   omega
 
 /-- One block of twenty four holds one integer one mod twenty four. -/
-theorem mod24_period : countB (fun n => decide (n % 24 = 1)) (List.range 24)) = 1 := by decide
+theorem mod24_period : countB (fun n => decide (n % 24 = 1)) (List.range 24) = 1 := by decide
 
 /-- Below a number of complete periods the integers one mod twenty four are
     1616615 per period. -/
 theorem mod24_count (k : Nat) :
-    countB (fun n => decide (n % 24 = 1)) (List.range (38798760 * k))) = 1616615 * k := by
+    countB (fun n => decide (n % 24 = 1)) (List.range (38798760 * k)) = 1616615 * k := by
   have hper : ∀ j r : Nat, decide ((24 * j + r) % 24 = 1) = decide (r % 24 = 1) := by
     intro j r
     rw [Nat.add_comm (24 * j) r, mod_shift r 24 j 24 (Nat.dvd_refl 24)]
