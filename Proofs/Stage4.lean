@@ -144,7 +144,7 @@ theorem enum4 (d : Class4) (hd : d ∈ data4) (i : Nat) : Face4 d i = true ∨ I
         left
         have hm : p ∈ d.f19.getD (i % 19) ([] : List Prog4) ++ d.f17.getD (i % 17) ([] : List Prog4) :=
           List.mem_append_left _ hp
-        refine List.any_eq_true.mpr ⟨p, List.mem_append_right _ hm, ?_⟩
+        refine List.any_eq_true.mpr ⟨p, List.mem_append_left _ hm, ?_⟩
         rw [hP, hk]
         exact decide_eq_true rfl
     | false =>
@@ -152,7 +152,7 @@ theorem enum4 (d : Class4) (hd : d ∈ data4) (i : Nat) : Face4 d i = true ∨ I
       left
       have hm : p ∈ d.f19.getD (i % 19) ([] : List Prog4) ++ d.f17.getD (i % 17) ([] : List Prog4) :=
         List.mem_append_right _ hp
-      refine List.any_eq_true.mpr ⟨p, List.mem_append_right _ hm, ?_⟩
+      refine List.any_eq_true.mpr ⟨p, List.mem_append_left _ hm, ?_⟩
       rw [hP, hk]
       exact decide_eq_true rfl
   | false =>
