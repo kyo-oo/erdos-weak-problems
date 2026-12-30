@@ -611,4 +611,4 @@ theorem undecided4_density (k : Nat) :
 #print axioms density_decimals
 #print axioms undecided4_density
 
-end Nine.Stage4
+end Nine.Density
