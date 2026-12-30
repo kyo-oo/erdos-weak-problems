@@ -36,7 +36,7 @@ theorem reduce5 (n : Nat) (hn : 2 ≤ n) (h : ¬ Residual5 n) : Solvable n := by
   by_cases h9 : n % 9240 ∈ residualClasses
   · exact face_cover (fun m => Residual4 (m % 38798760) = true)
       (fun m hm hm5 => reduce_mod38798760 m hm hm5) 23 96577 M5 (by decide) (by decide) (by decide)
-      data5 data5_classes data5_facts n hn h9 h
+      data5 data5_classes data5_cells data5_facts n hn h9 h
   · exact reduce_mod9240 n hn h9
 
 /-- A least counterexample is undecided after the fifth stage: a prime one mod

@@ -243,12 +243,16 @@ set_option maxRecDepth 400000 in
 theorem data5_classes : ∀ s ∈ residualClasses, ∃ e ∈ data5, e.s = s := by
   decide
 
--- Every residue that is not allowed stores one progression with period 23,
--- offset the residue, and all its facts.
+-- Every residue that is not allowed stores a progression with period 23 and
+-- offset the residue.
 set_option maxRecDepth 400000 in
-theorem data5_facts : ∀ e ∈ data5, ∀ t < 23, e.a.getD t false = false →
-    ∃ g, g ∈ e.f.getD t ([] : List Nine.Stage4Data.Prog4) ∧ g.P = 23 ∧ g.k = t ∧
-      FaceFacts 23 e.s g := by
+theorem data5_cells : ∀ e ∈ data5, ∀ t < 23, e.a.getD t false = false →
+    ∃ g, g ∈ e.f.getD t ([] : List Nine.Stage4Data.Prog4) ∧ g.P = 23 ∧ g.k = t := by
+  decide
+
+-- The facts of every stored face progression.
+set_option maxRecDepth 400000 in
+theorem data5_facts : ∀ e ∈ data5, ∀ c ∈ e.f, ∀ g ∈ c, FaceFacts 23 e.s g := by
   decide
 
 -- Every table has twenty three entries.
@@ -267,6 +271,7 @@ theorem face_count5 : (data5.flatMap (fun e => e.f.flatMap id)).length = 299 := 
   decide
 
 #print axioms data5_classes
+#print axioms data5_cells
 #print axioms data5_facts
 #print axioms data5_shapes
 #print axioms table_count5

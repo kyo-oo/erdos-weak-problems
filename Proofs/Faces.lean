@@ -61,8 +61,9 @@ theorem mod_residue (n r D M : Nat) (hD : D ∣ M) (h : n % M = r) : n % D = r %
 theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m → Solvable m)
     (p Q M : Nat) (hM : M = 9240 * Q) (hQ : Q = 4199 * p) (hp0 : 0 < p) (data : List FaceRec)
     (hclasses : ∀ s ∈ residualClasses, ∃ e ∈ data, e.s = s)
-    (hfacts : ∀ e ∈ data, ∀ t < p, e.a.getD t false = false →
-      ∃ g, g ∈ e.f.getD t ([] : List Prog4) ∧ g.P = p ∧ g.k = t ∧ FaceFacts p e.s g)
+    (hcells : ∀ e ∈ data, ∀ t < p, e.a.getD t false = false →
+      ∃ g, g ∈ e.f.getD t ([] : List Prog4) ∧ g.P = p ∧ g.k = t)
+    (hfacts : ∀ e ∈ data, ∀ c ∈ e.f, ∀ g ∈ c, FaceFacts p e.s g)
     (n : Nat) (hn : 2 ≤ n) (h9 : n % 9240 ∈ residualClasses)
     (h : ¬ (Prev n ∧ InFaceTables data p M n = true)) : Solvable n := by
   by_cases hp : Prev n
@@ -78,11 +79,13 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
       have hall : InFaceTables data p M n = true :=
         List.any_eq_true.mpr ⟨e, he, by rw [decide_eq_true hes, ht]; rfl⟩
       exact h ⟨hp, hall⟩
-    have hf := hfacts e he ((n % M / 9240) % p) (Nat.mod_lt _ hp0) (by
+    have hf := hcells e he ((n % M / 9240) % p) (Nat.mod_lt _ hp0) (by
       cases hb : e.a.getD ((n % M / 9240) % p) false with
       | true => exact absurd hb hnot
       | false => rfl)
-    obtain ⟨g, hg, hP, hk, hfac⟩ := hf
+    obtain ⟨g, hg, hP, hk⟩ := hf
+    obtain ⟨c, hc, hgc⟩ := mem_of_getD e.f ((n % M / 9240) % p) g hg
+    have hfac := hfacts e he c hc g hgc
     obtain ⟨_, _, hcp2, _, _, hDK, hDa, hDcp, hcond, hcc, htwoK⟩ := hfac
     -- the index of n and the progression
     have hDK' : g.f.twoK ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDK
