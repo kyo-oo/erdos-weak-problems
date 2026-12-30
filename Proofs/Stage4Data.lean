@@ -16,6 +16,7 @@ import Proofs.Stage3
    it. The allowed residues of the index modulo 13, 17 and 19 are small
    tables. See Proofs/Stage4.lean for the enumeration and the theorem. -/
 namespace Nine.Stage4Data
+open Nine.Cover
 
 /-! ## Structures -/
 
@@ -5465,6 +5466,20 @@ abbrev ProgFacts (s : Nat) (p : Prog4) : Prop :=
 
 /-! ## The facts -/
 
+/-- A member of an indexed group is a member of some group. -/
+theorem mem_of_getD {α : Type} : ∀ (l : List (List α)) (t : Nat) (p : α),
+    p ∈ l.getD t [] → ∃ g, g ∈ l ∧ p ∈ g := by
+  intro l
+  induction l with
+  | nil => intro t p h; simp at h
+  | cons g gs ih =>
+    intro t p h
+    cases t with
+    | zero => exact ⟨g, List.mem_cons_self g gs, h⟩
+    | succ t =>
+      obtain ⟨g', hg', hp⟩ := ih t p h
+      exact ⟨g', List.mem_cons_of_mem g hg', hp⟩
+
 set_option maxRecDepth 400000 in
 /-- Every base class has a record. -/
 theorem data4_classes : ∀ s ∈ residualClasses, ∃ d ∈ data4, d.s = s := by
@@ -5476,15 +5491,15 @@ theorem data4_shapes : ∀ d ∈ data4, d.g13.length = 13 ∧ d.g17.length = 17 
   decide
 
 set_option maxRecDepth 400000 in
-theorem facts13 : ∀ d ∈ data4, ∀ t < 13, ∀ p ∈ d.g13.getD t ([] : List Prog4), ProgFacts d.s p := by
+theorem facts13 : ∀ d ∈ data4, ∀ g ∈ d.g13, ∀ p ∈ g, ProgFacts d.s p := by
   decide
 
 set_option maxRecDepth 400000 in
-theorem facts17 : ∀ d ∈ data4, ∀ t < 17, ∀ p ∈ d.g17.getD t ([] : List Prog4), ProgFacts d.s p := by
+theorem facts17 : ∀ d ∈ data4, ∀ g ∈ d.g17, ∀ p ∈ g, ProgFacts d.s p := by
   decide
 
 set_option maxRecDepth 400000 in
-theorem facts19 : ∀ d ∈ data4, ∀ t < 19, ∀ p ∈ d.g19.getD t ([] : List Prog4), ProgFacts d.s p := by
+theorem facts19 : ∀ d ∈ data4, ∀ g ∈ d.g19, ∀ p ∈ g, ProgFacts d.s p := by
   decide
 
 set_option maxRecDepth 400000 in
@@ -5494,6 +5509,7 @@ theorem table_count4 :
       (data4.flatMap (fun d => d.a19)).length = 1187 := by
   decide
 
+#print axioms mem_of_getD
 #print axioms data4_classes
 #print axioms data4_shapes
 #print axioms facts13

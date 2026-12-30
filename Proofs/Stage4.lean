@@ -60,11 +60,14 @@ theorem covered_progression (d : Class4) (hd : d ∈ data4) (i : Nat) (h : Cover
   simp only [Bool.or_eq_true] at h
   rcases h with h | h | h
   · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
-    exact ⟨p, facts19 d hd _ (Nat.mod_lt i (by decide)) p hp, of_decide_eq_true hd2⟩
+    obtain ⟨g, hg, hpg⟩ := mem_of_getD d.g19 (i % 19) p hp
+    exact ⟨p, facts19 d hd g hg p hpg, of_decide_eq_true hd2⟩
   · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
-    exact ⟨p, facts17 d hd _ (Nat.mod_lt i (by decide)) p hp, of_decide_eq_true hd2⟩
+    obtain ⟨g, hg, hpg⟩ := mem_of_getD d.g17 (i % 17) p hp
+    exact ⟨p, facts17 d hd g hg p hpg, of_decide_eq_true hd2⟩
   · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
-    exact ⟨p, facts13 d hd _ (Nat.mod_lt i (by decide)) p hp, of_decide_eq_true hd2⟩
+    obtain ⟨g, hg, hpg⟩ := mem_of_getD d.g13 (i % 13) p hp
+    exact ⟨p, facts13 d hd g hg p hpg, of_decide_eq_true hd2⟩
 
 /-! ## Periodicity and the bridge -/
 
