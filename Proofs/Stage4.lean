@@ -64,13 +64,13 @@ theorem face_progression (d : Class4) (hd : d ∈ data4) (i : Nat) (h : Face4 d 
   rcases h with h | h | h
   · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
     obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f19 (i % 19) p hp
-    exact ⟨p, (facts_face d hd).2.2 g hg p hpg, of_decide_eq_true hd2⟩
+    exact ⟨p, facts19 d hd g hg p hpg, of_decide_eq_true hd2⟩
   · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
     obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f17 (i % 17) p hp
-    exact ⟨p, (facts_face d hd).2.1 g hg p hpg, of_decide_eq_true hd2⟩
+    exact ⟨p, facts17 d hd g hg p hpg, of_decide_eq_true hd2⟩
   · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
     obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f13 (i % 13) p hp
-    exact ⟨p, (facts_face d hd).1 g hg p hpg, of_decide_eq_true hd2⟩
+    exact ⟨p, facts13 d hd g hg p hpg, of_decide_eq_true hd2⟩
 
 /-! ## Periodicity and the bridge -/
 

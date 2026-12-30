@@ -460,9 +460,15 @@ theorem mem_of_getD {α : Type} : ∀ (l : List (List α)) (t : Nat) (p : α), p
 
 -- The facts of every face progression stored in the records.
 set_option maxRecDepth 400000 in
-theorem facts_face : ∀ d ∈ data4,
-    (∀ g ∈ d.f13, ∀ p ∈ g, ProgFacts d.s p) ∧ (∀ g ∈ d.f17, ∀ p ∈ g, ProgFacts d.s p) ∧
-      (∀ g ∈ d.f19, ∀ p ∈ g, ProgFacts d.s p) := by
+theorem facts13 : ∀ d ∈ data4, ∀ g ∈ d.f13, ∀ p ∈ g, ProgFacts d.s p := by
+  decide
+
+set_option maxRecDepth 400000 in
+theorem facts17 : ∀ d ∈ data4, ∀ g ∈ d.f17, ∀ p ∈ g, ProgFacts d.s p := by
+  decide
+
+set_option maxRecDepth 400000 in
+theorem facts19 : ∀ d ∈ data4, ∀ g ∈ d.f19, ∀ p ∈ g, ProgFacts d.s p := by
   decide
 
 -- The face progressions stored in the records are 577 in total (progressions
@@ -481,7 +487,9 @@ theorem table_count4 :
 #print axioms data4_classes
 #print axioms data4_shapes
 #print axioms mem_of_getD
-#print axioms facts_face
+#print axioms facts13
+#print axioms facts17
+#print axioms facts19
 #print axioms prog_count4
 #print axioms table_count4
 
