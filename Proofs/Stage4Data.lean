@@ -433,12 +433,12 @@ abbrev ProgFacts (s : Nat) (p : Prog4) : Prop :=
   (9240 * p.P) % p.f.twoK = 0 ∧ (9240 * p.P) % p.f.a = 0 ∧ (9240 * p.P) % p.f.cp = 0 ∧
   Cond4 p.f (s + 9240 * p.k) ∧ p.f.c = 2 ^ p.f.j * p.f.cp ∧ p.f.twoK = 2 ^ ((p.f.j + 5) / 2)
 
-/-- Every base class has a record. -/
+-- Every base class has a record.
 set_option maxRecDepth 400000 in
 theorem data4_classes : ∀ s ∈ residualClasses, ∃ d ∈ data4, d.s = s := by
   decide
 
-/-- The shapes of the tables of every record. -/
+-- The shapes of the tables of every record.
 set_option maxRecDepth 400000 in
 theorem data4_shapes : ∀ d ∈ data4,
     d.f13.length = 13 ∧ d.f17.length = 17 ∧ d.f19.length = 19 ∧
@@ -458,21 +458,21 @@ theorem mem_of_getD {α : Type} : ∀ (l : List (List α)) (t : Nat) (p : α), p
       obtain ⟨g', hg', hp⟩ := ih t p h
       exact ⟨g', List.mem_cons_of_mem g hg', hp⟩
 
-/-- The facts of every face progression stored in the records. -/
+-- The facts of every face progression stored in the records.
 set_option maxRecDepth 400000 in
 theorem facts_face : ∀ d ∈ data4,
     (∀ g ∈ d.f13, ∀ p ∈ g, ProgFacts d.s p) ∧ (∀ g ∈ d.f17, ∀ p ∈ g, ProgFacts d.s p) ∧
       (∀ g ∈ d.f19, ∀ p ∈ g, ProgFacts d.s p) := by
   decide
 
-/-- The face progressions stored in the records are 577 in total (progressions
-    with the same period and offset are stored once). -/
+-- The face progressions stored in the records are 577 in total (progressions
+-- with the same period and offset are stored once).
 set_option maxRecDepth 400000 in
 theorem prog_count4 :
     (data4.flatMap (fun d => d.f13.flatMap id ++ d.f17.flatMap id ++ d.f19.flatMap id)).length = 577 := by
   decide
 
-/-- The tables hold 1187 allowed residues in total. -/
+-- The tables hold 1187 allowed residues in total.
 set_option maxRecDepth 400000 in
 theorem table_count4 :
     (data4.flatMap (fun d => d.a13 ++ d.a17 ++ d.a19)).count true = 1187 := by
