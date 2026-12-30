@@ -54,14 +54,18 @@ def parse_cases(text, pattern):
 
 
 def read_lean():
+    """Parse the class records: s, progressions, and the three allowed-residue tables."""
     text = open("Proofs/Stage4.lean", encoding="utf8").read()
-    prog = {}
-    for s, body in parse_cases(section(text, "def progFor4"), None).items():
-        prog[s] = [(tuple(int(x) for x in FAM.fullmatch(f).groups()), int(P), int(k))
-                   for f, P, k in PROG.findall(body)]
-    tables = {p: {s: [int(t) for t in re.findall(r"\d+", body)]
-                  for s, body in parse_cases(section(text, f"def A{p} :"), None).items()}
-              for p in (13, 17, 19)}
+    start = text.index("def data4 : List Class4 :=")
+    body = text[start:text.index("\n  ]", start)]
+    prog, tables = {}, {13: {}, 17: {}, 19: {}}
+    for rec in re.finditer(r"\{ s := (\d+),\n    progs :=\n(.*?)\n    a13 :=\n(.*?)\n    a17 :=\n(.*?)\n    a19 :=\n(.*?) \}(?:,|\n)", body, re.S):
+        s_ = int(rec.group(1))
+        prog[s_] = [(tuple(int(x) for x in FAM.fullmatch(f).groups()), int(P), int(k))
+                    for f, P, k in PROG.findall(rec.group(2))]
+        for p, grp in ((13, 3), (17, 4), (19, 5)):
+            tables[p][s_] = [int(t) for t in re.findall(r"\d+", rec.group(grp))]
+    assert len(prog) == 36, len(prog)
     return prog, tables
 
 
