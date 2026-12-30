@@ -1,0 +1,11 @@
+'Nine.Stage4Data.data4_classes' does not depend on any axioms
+'Nine.Stage4Data.data4_shapes' does not depend on any axioms
+'Nine.Stage4Data.mem_of_getD' depends on axioms: [propext]
+'Nine.Stage4Data.facts13' depends on axioms: [propext]
+'Nine.Stage4Data.facts17' depends on axioms: [propext]
+'Nine.Stage4Data.facts19' depends on axioms: [propext]
+'Nine.Stage4Data.face_complete13' depends on axioms: [propext]
+'Nine.Stage4Data.face_complete17' depends on axioms: [propext]
+'Nine.Stage4Data.face_complete19' depends on axioms: [propext]
+'Nine.Stage4Data.prog_count4' does not depend on any axioms
+'Nine.Stage4Data.table_count4' does not depend on any axioms

@@ -166,7 +166,7 @@ theorem enum4 (d : Class4) (hd : d ∈ data4) (i : Nat) : Face4 d i = true ∨ I
 
 /-- A progression covering the index of r in the record of its base class
     solves every n at least two with residue r. -/
-theorem progression_solves (n r : Nat) (d : Class4) (hd : d ∈ data4) (hds : d.s = r % 9240)
+theorem progression_solves (n r : Nat) (d : Class4) (_hd : d ∈ data4) (hds : d.s = r % 9240)
     (hn : 2 ≤ n) (hr : n % 38798760 = r) (h9 : n % 9240 ∈ residualClasses)
     (hcov : ∃ p, ProgFacts d.s p ∧ r / 9240 % p.P = p.k) : Solvable n := by
   have e24 := Nat.mod_mod_of_dvd (c := 24) (b := 9240) n (by decide)

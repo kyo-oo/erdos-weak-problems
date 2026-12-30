@@ -17,7 +17,7 @@ base = Path(__file__).resolve().parent.parent
 build = base / '.lbuild'
 (build / 'Proofs').mkdir(parents=True, exist_ok=True)
 MODULES = ['Mahler', 'Order', 'Count', 'Grid', 'Fractions', 'Prime', 'Layers', 'Straus', 'Cover', 'Laws',
-           'Stage2', 'Stage3', 'Stage4Data', 'Stage4', 'Residual']
+           'Stage2', 'Stage3', 'Stage4Data', 'Stage4', 'Density', 'Residual']
 toolchain = (base / 'lean-toolchain').read_bytes()
 hashes = {}
 

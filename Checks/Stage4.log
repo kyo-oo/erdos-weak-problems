@@ -1,0 +1,15 @@
+Proofs/Stage4.lean:169:53: warning: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Nine.Stage4.mod_residue4' depends on axioms: [propext]
+'Nine.Stage4.mod_shift' depends on axioms: [propext]
+'Nine.Stage4.prog_transfer' depends on axioms: [propext]
+'Nine.Stage4.bridge4' depends on axioms: [propext, Quot.sound]
+'Nine.Stage4.face_progression' depends on axioms: [propext, Quot.sound]
+'Nine.Stage4.progression_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Stage4.enum4' depends on axioms: [propext, Quot.sound]
+'Nine.Stage4.reduce_mod38798760' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Stage4.least_reduce_mod38798760' depends on axioms: [propext, Classical.choice, Quot.sound]
