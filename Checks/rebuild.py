@@ -18,7 +18,8 @@ build = base / '.lbuild'
 (build / 'Proofs').mkdir(parents=True, exist_ok=True)
 MODULES = ['Mahler', 'Order', 'Count', 'Grid', 'Fractions', 'Prime', 'Layers', 'Straus', 'Cover', 'Laws',
            'Stage2', 'Stage3', 'Stage4Data', 'Stage4', 'Density', 'Faces', 'Stage5Data', 'Stage5',
-           'Stage6', 'Stage7', 'Stage8', 'Stage9', 'Stage10', 'Stage11', 'Stage12', 'Stage13', 'Stage14', 'Stage15', 'Residual']
+           'Stage6', 'Stage7', 'Stage8', 'Stage9', 'Stage10', 'Stage11', 'Stage12', 'Stage13', 'Stage14', 'Stage15',
+           'Stage16', 'Stage17', 'Stage18', 'Stage19', 'Stage20', 'Stage21', 'Stage22', 'Stage23', 'Stage24', 'Stage25', 'Residual']
 toolchain = (base / 'lean-toolchain').read_bytes()
 hashes = {}
 

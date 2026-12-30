@@ -1,0 +1,2 @@
+'Nine.Stage5.reduce5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Stage5.least5' depends on axioms: [propext, Classical.choice, Quot.sound]

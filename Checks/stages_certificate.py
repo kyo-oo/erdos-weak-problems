@@ -1,4 +1,4 @@
-"""Independent certificate for the face stages Proofs/Stage6.lean, ..., Proofs/Stage15.lean (exact arithmetic).
+"""Independent certificate for the face stages Proofs/Stage6.lean, ..., Proofs/Stage25.lean (exact arithmetic).
 
 Every stage k adds a prime p by the face cover of Proofs/Faces.lean. Its module
 holds thirty six records (one per residual base class modulo 9240): the
@@ -33,8 +33,12 @@ import re
 
 import cover_certificate as c1
 import stage2_certificate as c2
+import stage4_certificate as c4
+import stage5_certificate as c5
+from math import prod
 
-STAGES = [(6, 29), (7, 31), (8, 37), (9, 41), (10, 43), (11, 47), (12, 53), (13, 59), (14, 61), (15, 67)]
+STAGES = [(6, 29), (7, 31), (8, 37), (9, 41), (10, 43), (11, 47), (12, 53), (13, 59), (14, 61), (15, 67),
+           (16, 71), (17, 73), (18, 79), (19, 83), (20, 89), (21, 97), (22, 101), (23, 103), (24, 107), (25, 109)]
 PROG = re.compile(r"\{ f := \{ a := (\d+), cp := (\d+), j := (\d+), c := (\d+), twoK := (\d+) \}, P := (\d+), k := (\d+) \}")
 
 
@@ -49,6 +53,10 @@ def balanced(text, start, open_c="[", close_c="]"):
             if depth == 0:
                 return text[start:i + 1]
     raise ValueError("unbalanced")
+
+
+def c4_tables(s):
+    return c4.read_lean()[s]['tables'][13], c4.read_lean()[s]['tables'][17], c4.read_lean()[s]['tables'][19], c5.read_lean()[s][0]
 
 
 def read_stage(k):
@@ -95,6 +103,7 @@ def cond(f, r):
 def main():
     rng = random.Random(670)
     Q = 96577
+    allowed_per = {s: [sum(t) for t in c4_tables(s)] for s in c1.RESIDUAL}
     for k, p in STAGES:
         records, q = read_stage(k)
         assert q == Q * p, (k, q, Q * p)
@@ -136,7 +145,15 @@ def main():
                 witnesses += 1
         print(f"Stage {k} certificate (prime {p}): 36 records, {faces} faces, {allowed} allowed residues; "
               f"{checked} random indices of faces certified, {witnesses} with explicit witnesses at both periods.")
+        for s in c1.RESIDUAL:
+            allowed_per[s].append(sum(records[s][0]))
         Q = q
+    # the undecided share: by the Chinese remainder theorem the undecided indices of a
+    # class are the product over the primes of its allowed residues (the tables of
+    # stages 4 to k are tables of residues modulo coprime primes)
+    und = sum(prod(xs) for xs in allowed_per.values())
+    print(f"After stage {STAGES[-1][0]} (prime {STAGES[-1][1]}): {und} of {36 * Q} indices undecided, "
+          f"{und / (36 * Q):.5f} of the integers one mod twenty four, {und / (36 * Q) / 24:.6f} of all integers.")
 
 
 if __name__ == "__main__":

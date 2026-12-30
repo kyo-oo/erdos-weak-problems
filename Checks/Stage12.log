@@ -1,0 +1,6 @@
+'Nine.Stage12.data12_classes' does not depend on any axioms
+'Nine.Stage12.data12_cells' depends on axioms: [propext]
+'Nine.Stage12.data12_facts' does not depend on any axioms
+'Nine.Stage12.counts12' does not depend on any axioms
+'Nine.Stage12.reduce12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Stage12.least12' depends on axioms: [propext, Classical.choice, Quot.sound]

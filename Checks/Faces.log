@@ -1,0 +1,3 @@
+'Nine.Faces.mod_residue' depends on axioms: [propext]
+'Nine.Faces.face_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Faces.face_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
