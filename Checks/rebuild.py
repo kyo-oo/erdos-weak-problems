@@ -26,8 +26,8 @@ def effective(module):
     if module not in hashes:
         src = (base / 'Proofs' / f'{module}.lean').read_bytes()
         imported = re.findall(rb'^import (Proofs\.\w+)$', src, re.M)
-        deps = b''.join(effective(imp.decode().split('.')[1]) for imp in imported)
-        hashes[module] = hashlib.sha256(toolchain + b'\n' + deps + b'\n' + src).hexdigest()
+        deps = ''.join(effective(imp.decode().split('.')[1]) for imp in imported)
+        hashes[module] = hashlib.sha256(toolchain + b'\n' + deps.encode() + b'\n' + src).hexdigest()
     return hashes[module]
 
 
