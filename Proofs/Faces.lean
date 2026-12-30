@@ -69,7 +69,7 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
   · obtain ⟨e, he, hes⟩ := hclasses _ h9
     have h9240 : 9240 ∣ M := by rw [hM]; exact Nat.dvd_mul_right 9240 Q
     have hlt : n % M < M := Nat.mod_lt n (by omega)
-    rw [hM] at hlt
+    have h1 : n % M < 9240 * Q := Nat.lt_of_lt_of_le hlt hM.le
     have hi : n % M / 9240 < Q := by omega
     -- the residue of the index modulo p is not allowed
     have hnot : e.a.getD ((n % M / 9240) % p) false ≠ true := by
