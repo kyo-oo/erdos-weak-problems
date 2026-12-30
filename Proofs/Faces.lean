@@ -54,12 +54,12 @@ theorem mod_residue (n r D M : Nat) (hD : D ∣ M) (h : n % M = r) : n % D = r %
 
 /-- The face cover. Let Prev describe the integers an earlier cover leaves
     undecided, so that every integer at least two without Prev is solvable.
-    Let M = 9240 * Q with Q = 4199 * p, and let the records of the prime p
+    Let M = 9240 * Q with p dividing Q, and let the records of the prime p
     cover every base class, every residue without a face being allowed. Then
     every integer n at least two of a residual base class is solvable unless
     Prev holds for n and the residue of its index modulo p is allowed. -/
 theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m → Solvable m)
-    (p Q M : Nat) (hM : M = 9240 * Q) (hQ : Q = 4199 * p) (hp0 : 0 < p) (data : List FaceRec)
+    (p Q M : Nat) (hM : M = 9240 * Q) (hQ : p ∣ Q) (hp0 : 0 < p) (data : List FaceRec)
     (hclasses : ∀ s ∈ residualClasses, ∃ e ∈ data, e.s = s)
     (hcells : ∀ e ∈ data, ∀ t < p, e.a.getD t false = false →
       ∃ g, g ∈ e.f.getD t ([] : List Prog4) ∧ g.P = p ∧ g.k = t)
@@ -103,7 +103,11 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
       rw [hres]
       exact tr
     -- every modulus of the family divides the period
-    have hstep : 9240 * p ∣ M := ⟨4199, by rw [hM, hQ]; nr⟩
+    have hstep : 9240 * p ∣ M := by
+      obtain ⟨u, hu⟩ := hQ
+      refine ⟨u, ?_⟩
+      rw [hM, hu]
+      nr
     have period_of (D : Nat) (hD : D ∣ 9240 * p) : D ∣ M := Nat.dvd_trans hD hstep
     have mK : n % g.f.twoK = n % M % g.f.twoK :=
       mod_residue n (n % M) g.f.twoK M (period_of _ hDK') rfl
@@ -118,7 +122,7 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
 /-- The face stage: the face cover for every integer at least two, the integers
     of the other base classes being solvable by the uniform cover. -/
 theorem face_stage (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m → Solvable m)
-    (p Q M : Nat) (hM : M = 9240 * Q) (hQ : Q = 4199 * p) (hp0 : 0 < p) (data : List FaceRec)
+    (p Q M : Nat) (hM : M = 9240 * Q) (hQ : p ∣ Q) (hp0 : 0 < p) (data : List FaceRec)
     (hclasses : ∀ s ∈ residualClasses, ∃ e ∈ data, e.s = s)
     (hcells : ∀ e ∈ data, ∀ t < p, e.a.getD t false = false →
       ∃ g, g ∈ e.f.getD t ([] : List Prog4) ∧ g.P = p ∧ g.k = t)

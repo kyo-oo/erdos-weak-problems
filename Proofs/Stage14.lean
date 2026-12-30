@@ -9,7 +9,7 @@ import Proofs.Stage13
    after stage 14 is solvable, and a least counterexample is undecided after
    stage 14. Every statement is unconditional. -/
 namespace Nine.Stage14
-open Nine.Cover Nine.Faces Nine.Stage4Data
+open Nine.Cover Nine.Faces Nine.Stage4Data Nine.Stage13
 
 -- The thirty six records of the prime 61.
 set_option maxRecDepth 400000 in
