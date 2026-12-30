@@ -4909,14 +4909,14 @@ theorem reduce_mod38798760 (n : Nat) (hn : 2 ≤ n)
       have mcp : n % p.f.cp = r % p.f.cp := mod_residue4 n r p.f.cp (period_of p.f.cp hDcp) hr
       exact bridge4 n r p.f hn hn2 mK mA mcp hcp2 hcc htwoK hc2
     · exfalso
-      apply h
-      unfold Residual4
-      rw [hr]
+      unfold Residual4 at h
+      rw [hr] at h
       have hf : data4.find? (fun e => decide (e.s = r % 9240)) = some d := by
-        have := List.find?_eq_some.mpr ⟨hd, by rw [hds]; exact rfl_bool⟩
-        exact this
-      rw [hf]
-      exact hres
+        refine List.find?_eq_some.mpr ⟨hd, ?_⟩
+        rw [hds]
+        exact decide_eq_true rfl
+      rw [hf, hres] at h
+      exact Bool.noConfusion h
   · exact reduce_mod9240 n hn h9
 
 -- The three tables have 1187 entries in total.
