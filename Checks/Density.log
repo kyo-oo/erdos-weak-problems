@@ -1,0 +1,88 @@
+Proofs/Density.lean:133:52: warning: This simp argument is unused:
+  hpa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Proofs/Density.lean:134:65: warning: This simp argument is unused:
+  hpa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Proofs/Density.lean:144:20: warning: This simp argument is unused:
+  hpa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Proofs/Density.lean:145:21: warning: This simp argument is unused:
+  hpa
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Proofs/Density.lean:483:23: warning: This simp argument is unused:
+  hr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [decide_eq_true (residual_mod24 n hr), Bool.and_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Proofs/Density.lean:484:24: warning: This simp argument is unused:
+  hr
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.and_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Nine.Density.countB_cons_eq' does not depend on any axioms
+'Nine.Density.countB_congr' does not depend on any axioms
+'Nine.Density.countB_append' depends on axioms: [propext, Quot.sound]
+'Nine.Density.countB_map' does not depend on any axioms
+'Nine.Density.range_add_map' depends on axioms: [propext, Quot.sound]
+'Nine.Density.countB_range_add' depends on axioms: [propext, Quot.sound]
+'Nine.Density.countB_range_le' depends on axioms: [propext, Quot.sound]
+'Nine.Density.countB_periodic' depends on axioms: [propext, Quot.sound]
+'Nine.Density.countB_periodic_le' depends on axioms: [propext, Quot.sound]
+'Nine.Density.filter_cons_eq' depends on axioms: [propext]
+'Nine.Density.length_filter_countB' depends on axioms: [propext]
+'Nine.Density.append_of_mem' depends on axioms: [propext]
+'Nine.Density.length_le_of_subset' depends on axioms: [propext, Quot.sound]
+'Nine.Density.nodup_append' depends on axioms: [propext]
+'Nine.Density.nodup_map' depends on axioms: [propext, Quot.sound]
+'Nine.Density.nodup_filter' depends on axioms: [propext]
+'Nine.Density.range_nodup' depends on axioms: [propext, Quot.sound]
+'Nine.Density.countB_range_eq_length' depends on axioms: [propext, Quot.sound]
+'Nine.Density.sum_map_congr' does not depend on any axioms
+'Nine.Density.mem_lifts4' depends on axioms: [propext, Quot.sound]
+'Nine.Density.lifts4_mem' depends on axioms: [propext, Quot.sound]
+'Nine.Density.liftsOf4_mem_iff' depends on axioms: [propext]
+'Nine.Density.liftsOf4_length' depends on axioms: [propext]
+'Nine.Density.lifts4_nodup' depends on axioms: [propext, Quot.sound]
+'Nine.Density.liftsOf4_nodup' depends on axioms: [propext, Quot.sound]
+'Nine.Density.data4_s_lt' does not depend on any axioms
+'Nine.Density.data4_s_res' depends on axioms: [propext, Quot.sound]
+'Nine.Density.data4_s_nodup' does not depend on any axioms
+'Nine.Density.count_product' depends on axioms: [propext]
+'Nine.Density.residual_count' does not depend on any axioms
+'Nine.Density.lifts4_length_product' depends on axioms: [propext]
+'Nine.Density.period_count' depends on axioms: [propext, Quot.sound]
+'Nine.Density.residual_mod24' depends on axioms: [propext, Quot.sound]
+'Nine.Density.residual_period' depends on axioms: [propext]
+'Nine.Density.undecided4_eq' depends on axioms: [propext, Quot.sound]
+'Nine.Density.period_count'' depends on axioms: [propext, Quot.sound]
+'Nine.Density.residual_bound' depends on axioms: [propext, Quot.sound]
+'Nine.Density.residual_exact' depends on axioms: [propext, Quot.sound]
+'Nine.Density.undecided4_count' depends on axioms: [propext, Quot.sound]
+'Nine.Density.undecided4_exact' depends on axioms: [propext, Quot.sound]
+'Nine.Density.undecided4_block' depends on axioms: [propext, Quot.sound]
+'Nine.Density.undecided4_fraction' depends on axioms: [propext, Quot.sound]
+'Nine.Density.mod24_period' does not depend on any axioms
+'Nine.Density.mod24_count' depends on axioms: [propext, Quot.sound]
+'Nine.Density.density_decimals' does not depend on any axioms
+'Nine.Density.undecided4_density' depends on axioms: [propext, Classical.choice, Quot.sound]

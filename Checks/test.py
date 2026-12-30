@@ -71,3 +71,5 @@ import stage3_certificate
 stage3_certificate.main()
 import stage4_certificate
 stage4_certificate.main()
+import stage5_certificate
+stage5_certificate.main()
