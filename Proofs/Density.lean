@@ -113,7 +113,7 @@ theorem countB_periodic (P : Nat) (q : Nat → Bool) (hper : ∀ k r, q (P * k +
   | succ k ih =>
     rw [Nat.mul_succ P k, countB_range_add,
       countB_congr (fun j => q (P * k + j)) q (List.range P) (fun j _ => hper k j), ih,
-      Nat.mul_succ (countB q (List.range P) k]
+      Nat.mul_succ (countB q (List.range P)) k]
 
 /-- A predicate with period P: the count below N is at most the count of the
     complete periods of N plus the count of the incomplete last one. -/
@@ -124,6 +124,7 @@ theorem countB_periodic_le (P : Nat) (q : Nat → Bool) (hper : ∀ k r, q (P * 
   rw [h1, countB_range_add,
     countB_congr (fun j => q (P * (N / P) + j)) q (List.range (N % P)) (fun j _ => hper (N / P) j),
     countB_periodic P q hper (N / P)]
+  exact Nat.le_refl _
 
 /-- Filtering keeps the head when the predicate holds. -/
 theorem filter_cons_eq (p : Nat → Bool) (a : Nat) (l : List Nat) :
@@ -402,7 +403,7 @@ theorem residual_count :
 theorem lifts4_length_product : ∀ d ∈ data4,
     (lifts4 d).length = d.a13.count true * d.a17.count true * d.a19.count true := by
   intro d hd
-  have h1 : (lifts4 d).length = (idx4 d).length := List.length_map _ _
+  have h1 : (lifts4 d).length = (idx4 d).length := List.length_map _
   have h2 : (idx4 d).length = countB (fun i => InTables4 d i) (List.range 4199) :=
     length_filter_countB _ _
   rw [h1, h2]
