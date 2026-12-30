@@ -5475,7 +5475,7 @@ theorem mem_of_getD {α : Type} : ∀ (l : List (List α)) (t : Nat) (p : α),
   | cons g gs ih =>
     intro t p h
     cases t with
-    | zero => exact ⟨g, List.mem_cons_self g gs, h⟩
+    | zero => exact ⟨g, List.mem_cons_self, h⟩
     | succ t =>
       obtain ⟨g', hg', hp⟩ := ih t p h
       exact ⟨g', List.mem_cons_of_mem g hg', hp⟩
