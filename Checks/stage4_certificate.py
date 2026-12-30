@@ -5,8 +5,10 @@ indices, that for M = 38798760 = 9240 * 13 * 17 * 19 every lift
 r = s + 9240 * i (i < 4199) of each of the thirty six residual classes s
 modulo 9240 either lies in a progression (f, P, k) of its base class
 (i ≡ k mod P, with the certificate of the family f checked once at k and lifted
-by periodicity) or has its index listed, and concludes that every n at least
-two whose residue modulo M is not residual is solvable. The certificate of a
+by periodicity) or has its residues modulo 13, 17 and 19 all in the allowed
+tables of the base class, and concludes that every n at least two whose
+residue modulo M is not residual (an index in the product of the tables) is
+solvable. The certificate of a
 family (a, cp, j, c, twoK) at r is
 
     (r + a) % twoK == 0,  (r + 4c) % a == 0,  (r * (r + a)) % cp == 0.
@@ -53,13 +55,18 @@ def parse_cases(text, pattern):
 
 def read_lean():
     text = open("Proofs/Stage4.lean", encoding="utf8").read()
-    idx = {s: [int(t) for t in re.findall(r"\d+", body)]
-           for s, body in parse_cases(section(text, "def idx4"), None).items()}
     prog = {}
     for s, body in parse_cases(section(text, "def progFor4"), None).items():
         prog[s] = [(tuple(int(x) for x in FAM.fullmatch(f).groups()), int(P), int(k))
                    for f, P, k in PROG.findall(body)]
-    return idx, prog
+    tables = {p: {s: [int(t) for t in re.findall(r"\d+", body)]
+                  for s, body in parse_cases(section(text, f"def A{p} :"), None).items()}
+              for p in (13, 17, 19)}
+    return prog, tables
+
+
+def in_tables(tables, s, i):
+    return all(i % p in tables[p][s] for p in (13, 17, 19))
 
 
 def cond(f, r):
@@ -73,7 +80,8 @@ def covering(s, i, prog):
 
 
 def main():
-    idx, prog = read_lean()
+    prog, tables = read_lean()
+    assert sum(len(v) for t in tables.values() for v in t.values()) == 1187
     # 1. the progression facts
     total = 0
     for s in c1.RESIDUAL:
@@ -83,26 +91,30 @@ def main():
             assert (9240 * P) % twoK == 0 and (9240 * P) % a == 0 and (9240 * P) % cp == 0
             assert c == 2 ** j * cp and twoK == 2 ** ((j + 5) // 2)
             assert cond(f, s + 9240 * k), (s, f, P, k)
-            # periodicity: the certificate holds all along the progression
             assert all(cond(f, s + 9240 * i) for i in range(k, Q, P)), (s, f, P, k)
             total += 1
-    assert sum(len(v) for v in idx.values()) == 38666
-    assert all(v == sorted(set(v)) and max(v) < Q for v in idx.values())
-    # 2. the lifts
-    covered = 0
+    # 2. the lifts: in a progression, or in the product of the tables
+    covered, residual, product = 0, 0, 0
     rng = random.Random(38798760)
     sample = set()
     for s in c1.RESIDUAL:
         for i in range(Q):
+            if i % 13 in tables[13][s] and i % 17 in tables[17][s] and i % 19 in tables[19][s]:
+                product += 1
             f = covering(s, i, prog)
             if f is not None:
                 covered += 1
-                assert i not in idx[s], (s, i)
                 if i < 40 or rng.random() < 0.02:
                     sample.add((s, i, f))
             else:
-                assert i in idx[s], (s, i)
-    assert covered == 112498, covered
+                residual += 1
+                assert in_tables(tables, s, i), (s, i)
+    assert covered == 112498 and residual == 38666 and product == 45115, (covered, residual, product)
+    # the tables are exact projections: every allowed residue occurs at a residual lift
+    for p in (13, 17, 19):
+        for s in c1.RESIDUAL:
+            occ = {i % p for i in range(Q) if covering(s, i, prog) is None}
+            assert occ == set(tables[p][s]), (p, s)
     for s, i, f in sample:
         r = s + 9240 * i
         for n in (r, r + M):
@@ -116,7 +128,7 @@ def main():
     done = 0
     for s, i in checks:
         n = s + 9240 * i
-        if n < 2 or n % 24 != 1 or i in idx[s]:
+        if n < 2 or n % 24 != 1 or in_tables(tables, s, i):
             continue
         w = c1.certificate(n)
         if w is None and n % c2.P not in residual2:
@@ -129,10 +141,10 @@ def main():
         assert w is not None and c1.solves(n, w), n
         done += 1
     print(f"Stage4 certificate: {36 * Q} lifts of the 36 classes modulo {M}, "
-          f"{covered} covered by {total} progressions, "
-          f"{sum(len(v) for v in idx.values())} residual classes; "
-          f"{len(sample)} covered lifts verified at both periods; "
-          f"{done} integers one mod twenty four below {M} outside the classes all solved.")
+          f"{covered} covered by {total} progressions, {residual} residual lifts inside the product of "
+          f"three tables with {sum(len(v) for t in tables.values() for v in t.values())} entries "
+          f"({product} lifts); {len(sample)} covered lifts verified at both periods; "
+          f"{done} integers one mod twenty four below {M} outside the tables all solved.")
 
 
 if __name__ == "__main__":
