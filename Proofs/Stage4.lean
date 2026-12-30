@@ -7026,13 +7026,21 @@ def Residual4 (r : Nat) : Bool := decide (r / 9240 ∈ idx4 (r % 9240))
     layer as recorded, the index k is below the period P, every modulus of
     the certificate divides 9240 * P, and the certificate holds at k. -/
 theorem prog4_facts : ∀ s ∈ residualClasses, ∀ p ∈ progFor4 s,
-    0 < p.f.a ∧ 0 < p.f.cp ∧ p.f.cp % 2 = 1 ∧ p.k < p.P ∧
+    0 < p.f.a ∧ 0 < p.f.cp ∧ p.f.cp % 2 = 1 ∧ p.k < p.P ∧ p.P ∣ 4199 ∧
     p.f.twoK ∣ 9240 * p.P ∧ p.f.a ∣ 9240 * p.P ∧ p.f.cp ∣ 9240 * p.P ∧
     Cond4 p.f (s + 9240 * p.k) ∧ p.f.c = 2 ^ p.f.j * p.f.cp ∧
     p.f.twoK = 2 ^ ((p.f.j + 5) / 2) := by
   decide
 
 /-! ## Periodicity and the bridge -/
+
+/-- Residues agree with their representatives modulo every divisor of the
+    period. -/
+theorem mod_residue4 (n r D : Nat) (hD : D ∣ 38798760) (h : n % 38798760 = r) :
+    n % D = r % D := by
+  have e := Nat.mod_mod_of_dvd (c := D) (b := 38798760) n hD
+  rw [h] at e
+  exact e.symm
 
 /-- A residue shifts freely by a multiple of the modulus. -/
 theorem mod_shift (r W q D : Nat) (hD : D ∣ W) : (r + W * q) % D = r % D := by
@@ -7118,7 +7126,7 @@ theorem reduce_mod38798760 (n : Nat) (hn : 2 ≤ n)
     · unfold Covers4 at hcov
       obtain ⟨p, hp, hd⟩ := List.any_eq_true.mp hcov
       have facts := prog4_facts _ hs p hp
-      obtain ⟨_, _, hcp2, hkP, hDK, hDa, hDcp, hcond, hcc, htwoK⟩ := facts
+      obtain ⟨_, _, hcp2, hkP, hP, hDK, hDa, hDcp, hcond, hcc, htwoK⟩ := facts
       have himod : r / 9240 % p.P = p.k := of_decide_eq_true hd
       have hdv : p.P * (r / 9240 / p.P) + p.k = r / 9240 := by
         have hdm := Nat.div_add_mod (r / 9240) p.P
@@ -7134,15 +7142,20 @@ theorem reduce_mod38798760 (n : Nat) (hn : 2 ≤ n)
         have := prog_transfer (r % 9240) p.k p.P (r / 9240 / p.P) p.f hDK hDa hDcp hcond
         rw [hr_eq] at this
         exact this
-      have mK : n % p.f.twoK = r % p.f.twoK := Stage3.mod_residue3 n r p.f.twoK (by decide) hr
-      have mDa : p.f.a ∣ 38798760 := by
-        obtain ⟨w, hw⟩ := hDa
-        exact ⟨w, by rw [← hw]; nr⟩
-      have mA : n % p.f.a = r % p.f.a := Stage3.mod_residue3 n r p.f.a mDa hr
-      have mDcp : p.f.cp ∣ 38798760 := by
-        obtain ⟨w, hw⟩ := hDcp
-        exact ⟨w, by rw [← hw]; nr⟩
-      have mcp : n % p.f.cp = r % p.f.cp := Stage3.mod_residue3 n r p.f.cp mDcp hr
+      -- every modulus of a family divides the period
+      have hMu : 38798760 = 9240 * 4199 := by decide
+      obtain ⟨u, hu⟩ := hP
+      have period_of (D : Nat) (hD : D ∣ 9240 * p.P) : D ∣ 38798760 := by
+        obtain ⟨w, hw⟩ := hD
+        refine ⟨w * u, ?_⟩
+        have e1 : 38798760 = 9240 * (p.P * u) := by rw [← hu]; exact hMu
+        have e2 : 9240 * (p.P * u) = (9240 * p.P) * u := by nr
+        rw [e1, e2, ← hw]
+        nr
+      have mK : n % p.f.twoK = r % p.f.twoK :=
+        mod_residue4 n r p.f.twoK (period_of p.f.twoK hDK) hr
+      have mA : n % p.f.a = r % p.f.a := mod_residue4 n r p.f.a (period_of p.f.a hDa) hr
+      have mcp : n % p.f.cp = r % p.f.cp := mod_residue4 n r p.f.cp (period_of p.f.cp hDcp) hr
       exact bridge4 n r p.f hn hn2 mK mA mcp hcp2 hcc htwoK hc2
     · exfalso
       unfold Residual4 at h
@@ -7170,6 +7183,7 @@ theorem least_reduce_mod38798760 (n : Nat) (hn : 2 ≤ n) (h : ¬ Solvable n)
       | false => rfl))),
     (least_reduce n hn h hmin).2⟩
 
+#print axioms mod_residue4
 #print axioms mod_shift
 #print axioms prog_transfer
 #print axioms bridge4
