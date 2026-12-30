@@ -49,9 +49,7 @@ def InTables4 (d : Class4) (i : Nat) : Bool :=
     its base class. Only residues below the period are meant: for them the
     index is r / 9240 and the base class is r % 9240. -/
 def Residual4 (r : Nat) : Bool :=
-  match data4.find? (fun d => decide (d.s = r % 9240)) with
-  | some d => InTables4 d (r / 9240)
-  | none => false
+  data4.any (fun d => decide (d.s = r % 9240) && InTables4 d (r / 9240))
 
 /-- A covered index lies in a progression with all its facts. -/
 theorem covered_progression (d : Class4) (hd : d ∈ data4) (i : Nat) (h : Covers4 d i = true) :
@@ -192,11 +190,9 @@ theorem reduce_mod38798760 (n : Nat) (hn : 2 ≤ n)
     · exfalso
       unfold Residual4 at h
       rw [hr] at h
-      have hf : data4.find? (fun e => decide (e.s = r % 9240)) = some d := by
-        refine List.find?_eq_some.mpr ⟨hd, ?_⟩
-        rw [hds]
-        exact decide_eq_true rfl
-      rw [hf, hres] at h
+      have hall : data4.any (fun e => decide (e.s = r % 9240) && InTables4 e (r / 9240)) = true :=
+        List.any_eq_true.mpr ⟨d, hd, Bool.and_eq_true.mpr ⟨decide_eq_true hds, hres⟩⟩
+      rw [hall] at h
       exact Bool.noConfusion h
   · exact reduce_mod9240 n hn h9
 
