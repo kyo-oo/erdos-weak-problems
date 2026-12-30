@@ -130,7 +130,7 @@ theorem face_stage (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
     (hfacts : ∀ e ∈ data, ∀ c ∈ e.f, ∀ g ∈ c, FaceFacts p e.s g)
     (n : Nat) (hn : 2 ≤ n) (h : ¬ (Prev n ∧ InFaceTables data p M n = true)) : Solvable n := by
   by_cases h9 : n % 9240 ∈ residualClasses
-  · exact face_cover Prev hprev p Q M hM hQ hp0 data hclasses hcells hfacts n hn h9 h
+  · exact face_cover Prev hprev p Q M hM hQ hQ0 hp0 data hclasses hcells hfacts n hn h9 h
   · exact reduce_mod9240 n hn h9
 
 end Nine.Faces
