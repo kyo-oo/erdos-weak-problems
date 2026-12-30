@@ -138,23 +138,26 @@ theorem enum4 (d : Class4) (hd : d ∈ data4) (i : Nat) : Face4 d i = true ∨ I
     cases h17 : d.a17.getD (i % 17) false with
     | true =>
       cases h19 : d.a19.getD (i % 19) false with
-      | true => exact Or.inr (by rw [h13, h17, h19])
+      | true => exact Or.inr rfl
       | false =>
         obtain ⟨p, hp, hP, hk⟩ := face_complete19 d hd (i % 19) (by omega) h19
         left
-        refine List.any_eq_true.mpr ⟨p, List.mem_append_left _ (List.mem_append_left _ hp), ?_⟩
+        refine List.any_eq_true.mpr ⟨p, List.mem_append_right (d.f13.getD (i % 13) ([] : List Prog4))
+          (List.mem_append_left (d.f17.getD (i % 17) ([] : List Prog4)) hp), ?_⟩
         rw [hP, hk]
         exact decide_eq_true rfl
     | false =>
       obtain ⟨p, hp, hP, hk⟩ := face_complete17 d hd (i % 17) (by omega) h17
       left
-      refine List.any_eq_true.mpr ⟨p, List.mem_append_left _ (List.mem_append_right _ hp), ?_⟩
+      refine List.any_eq_true.mpr ⟨p, List.mem_append_right (d.f13.getD (i % 13) ([] : List Prog4))
+          (List.mem_append_right (d.f19.getD (i % 19) ([] : List Prog4)) hp), ?_⟩
       rw [hP, hk]
       exact decide_eq_true rfl
   | false =>
     obtain ⟨p, hp, hP, hk⟩ := face_complete13 d hd (i % 13) (by omega) h13
     left
-    refine List.any_eq_true.mpr ⟨p, List.mem_append_right _ (List.mem_append_right _ hp), ?_⟩
+    refine List.any_eq_true.mpr ⟨p,
+      List.mem_append_right ((d.f19.getD (i % 19) ([] : List Prog4)) ++ d.f17.getD (i % 17) ([] : List Prog4)) hp, ?_⟩
     rw [hP, hk]
     exact decide_eq_true rfl
 
@@ -221,7 +224,7 @@ theorem reduce_mod38798760 (n : Nat) (hn : 2 ≤ n)
       unfold Residual4 at h
       rw [hr] at h
       have hall : data4.any (fun e => decide (e.s = r % 9240) && InTables4 e (r / 9240)) = true :=
-        List.any_eq_true.mpr ⟨d, hd, by rw [decide_eq_true hds, hres]⟩
+        List.any_eq_true.mpr ⟨d, hd, by rw [decide_eq_true hds, hres]; rfl⟩
       rw [hall] at h
       exact Bool.noConfusion h
   · exact reduce_mod9240 n hn h9
