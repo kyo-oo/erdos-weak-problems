@@ -115,7 +115,21 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
     exact bridge4 n (n % M) g.f hn (by omega) mK mA mcp hcp2 hcc htwoK hc2
   · exact hprev n hn hp
 
+/-- The face stage: the face cover for every integer at least two, the integers
+    of the other base classes being solvable by the uniform cover. -/
+theorem face_stage (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m → Solvable m)
+    (p Q M : Nat) (hM : M = 9240 * Q) (hQ : Q = 4199 * p) (hp0 : 0 < p) (data : List FaceRec)
+    (hclasses : ∀ s ∈ residualClasses, ∃ e ∈ data, e.s = s)
+    (hcells : ∀ e ∈ data, ∀ t < p, e.a.getD t false = false →
+      ∃ g, g ∈ e.f.getD t ([] : List Prog4) ∧ g.P = p ∧ g.k = t)
+    (hfacts : ∀ e ∈ data, ∀ c ∈ e.f, ∀ g ∈ c, FaceFacts p e.s g)
+    (n : Nat) (hn : 2 ≤ n) (h : ¬ (Prev n ∧ InFaceTables data p M n = true)) : Solvable n := by
+  by_cases h9 : n % 9240 ∈ residualClasses
+  · exact face_cover Prev hprev p Q M hM hQ hp0 data hclasses hcells hfacts n hn h9 h
+  · exact reduce_mod9240 n hn h9
+
 end Nine.Faces
 
 #print axioms Nine.Faces.mod_residue
 #print axioms Nine.Faces.face_cover
+#print axioms Nine.Faces.face_stage
