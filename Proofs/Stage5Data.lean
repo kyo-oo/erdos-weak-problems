@@ -14,7 +14,7 @@ import Proofs.Faces
    allowed residues. -/
 
 namespace Nine.Stage5Data
-open Nine.Cover Nine.Faces
+open Nine.Cover Nine.Faces Nine.Stage4Data
 
 -- The thirty six records.
 set_option maxRecDepth 400000 in
@@ -247,7 +247,7 @@ theorem data5_classes : ∀ s ∈ residualClasses, ∃ e ∈ data5, e.s = s := b
 -- that is not allowed.
 set_option maxRecDepth 400000 in
 theorem data5_facts : ∀ e ∈ data5, ∀ t < 23, e.a.getD t false = false →
-    ∃ g, g ∈ e.f.getD t ([] : List Prog4) ∧ g.P = 23 ∧ g.k = t ∧ FaceFacts 23 e.s g := by
+    ∃ g, g ∈ e.f.getD t ([] : List Nine.Stage4Data.Prog4) ∧ g.P = 23 ∧ g.k = t ∧ FaceFacts 23 e.s g := by
   decide
 
 -- Every table has twenty three entries.
