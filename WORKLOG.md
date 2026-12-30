@@ -6056,3 +6056,4 @@ S094+ strike-26 verdict round: run 52145859051 (head 73bf15a) healthy in_progres
 S094+ strike-27 wave: run 52145859051 (strike-26 verdict) failure, one residual error per RED shard at AxiomStatus :295 - lemma-choice swap _mismatch_ne_zero to _ne_target, s3 first green, wave 8df536b
 S094+ strike-27 verdict round: run 52347141333 (head 8df536b) healthy in_progress at T+6.4min, re-armed +330s
 S094+ strike-28 wave: BranchPacket first-elaboration 62-error cascade, wave 1 = bogus open removed + OmniversalCore open added, wave c2d1xxx pushed
+S094+ strike-29 wave: BranchPacket 62 to 32, wave 2 = scoped-glyph open + 14 pipe-dot chains + 6 fully-applied call forms, wave pushed
