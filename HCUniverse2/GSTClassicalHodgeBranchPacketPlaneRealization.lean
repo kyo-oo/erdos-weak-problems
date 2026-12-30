@@ -72,6 +72,7 @@ noncomputable section
 
 open scoped BigOperators
 open AlgebraicGeometry
+open CategoryTheory
 
 namespace GSTClassicalHodgeBranchPacketPlaneRealization
 
@@ -330,7 +331,7 @@ theorem quantitative_obstruction_formula
     (T : RightFiniteBettiTrace H.analytification K (2 * E.weight))
     (C : PointCycleCompatibility (n := E.weight) K T) :
     E.separator.detector
-        (T.pushPull S.hodge.1 -
+        (RightFiniteBettiTrace.pushPull H.analytification K (2 * E.weight) T S.hodge.1 -
           (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1) =
       -(hodgeCoordinate S.sourceIndex S.hodge *
         E.separator.detector (classicalHodgeBasis V H E.weight E.sheet).1) :=
@@ -525,7 +526,7 @@ noncomputable def diagonalStrictCarrier
 /-- The left leg of the diagonal carrier is the identity. -/
 theorem diagonalStrictCarrier_left (V : SmoothProjectiveComplexScheme) :
     (diagonalStrictCarrier V).toBiFiniteClosedCorrespondence
-      .toFiniteClosedCorrespondence.left = 𝟙 V.X := by
+      |>.toFiniteClosedCorrespondence.left = 𝟙 V.X := by
   rw [SchemeBiFiniteClosedCorrespondence.toBiFiniteClosedCorrespondence_left,
     SchemeBiFiniteClosedCorrespondence.transpose_left,
     strictGraph_right]
@@ -534,7 +535,7 @@ theorem diagonalStrictCarrier_left (V : SmoothProjectiveComplexScheme) :
 /-- The right leg of the diagonal carrier is the identity. -/
 theorem diagonalStrictCarrier_right (V : SmoothProjectiveComplexScheme) :
     (diagonalStrictCarrier V).toBiFiniteClosedCorrespondence
-      .toFiniteClosedCorrespondence.right = 𝟙 V.X := by
+      |>.toFiniteClosedCorrespondence.right = 𝟙 V.X := by
   rw [SchemeBiFiniteClosedCorrespondence.toBiFiniteClosedCorrespondence_right,
     SchemeBiFiniteClosedCorrespondence.transpose_right,
     strictGraph_left]
@@ -561,7 +562,7 @@ theorem diagonalStrictTrace_pushPull
     (V : SmoothProjectiveComplexScheme)
     (H : HodgeBigradedBettiData V) (p : Nat)
     (alpha : RationalSingularCohomology H.analytification (2 * p)) :
-    (diagonalStrictTrace V H p).pushPull alpha = alpha := by
+    RightFiniteBettiTrace.pushPull H.analytification (diagonalStrictCarrier V) (2 * p) (diagonalStrictTrace V H p) alpha = alpha := by
   have h1 :
       (diagonalStrictTrace V H p).pushPull =
         rationalCohomologyPullback H.analytification
@@ -584,7 +585,7 @@ theorem diagonalStrict_gradedNativePointImage
     (H : HodgeBigradedBettiData V) (p : Nat)
     (x : CodimensionPoint V.X p) :
     (diagonalStrictCarrier V).toBiFiniteClosedCorrespondence
-        .toFiniteClosedCorrespondence.gradedNativePointImage p x =
+        |>.toFiniteClosedCorrespondence.gradedNativePointImage p x =
       codimensionPointCycle V.X p x := by
   rw [gradedNativePointImage_self]
   have hleft :=
@@ -595,20 +596,20 @@ theorem diagonalStrict_gradedNativePointImage
     simpa using x.2
   have hfiber :
       (diagonalStrictCarrier V).toBiFiniteClosedCorrespondence
-        .toFiniteClosedCorrespondence.leftFiberFinset x.1 = {x.1} := by
+        |>.toFiniteClosedCorrespondence.leftFiberFinset x.1 = {x.1} := by
     classical
     ext z
     simp [leftFiberFinset, leftFiber, hleft]
   have htrans :
       (diagonalStrictCarrier V).toBiFiniteClosedCorrespondence
-        .toFiniteClosedCorrespondence.transition p x =
+        |>.toFiniteClosedCorrespondence.transition p x =
         pointPushforwardPresentation (𝟙 V.X) p x := by
     rw [transition_eq_fiber_sum, hfiber]
     classical
     simp [targetAtomPresentation, pointPushforwardPresentation, hright]
   have hnp :
       (diagonalStrictCarrier V).toBiFiniteClosedCorrespondence
-        .toFiniteClosedCorrespondence.nativePointImage p x =
+        |>.toFiniteClosedCorrespondence.nativePointImage p x =
         nativePointPushforward (𝟙 V.X) p x := by
     unfold nativePointImage nativePointPushforward
     rw [htrans]
@@ -663,7 +664,9 @@ theorem diagonalStrictRelationEdgePacket_pushPull
     {V : SmoothProjectiveComplexScheme}
     {H : HodgeBigradedBettiData V} {p : Nat}
     (u : HodgeBranchNode (V := V) (H := H) (p := p)) :
-    (diagonalStrictRelationEdgePacket u).trace.pushPull u.state.1 =
+    RightFiniteBettiTrace.pushPull H.analytification
+      (diagonalStrictRelationEdgePacket u).correspondence (2 * p)
+      (diagonalStrictRelationEdgePacket u).trace u.state.1 =
       u.state.1 :=
   (diagonalStrictRelationEdgePacket u).pushPull_source_eq_target
 
@@ -805,7 +808,7 @@ noncomputable def finiteGraphPointCycleCompatibility
       ∀ x : CodimensionPoint V.X p,
         H.cycleClass p
           ((finiteGraphStrictCarrier F hf).toBiFiniteClosedCorrespondence
-            .toFiniteClosedCorrespondence.gradedNativePointImage p x) =
+            |>.toFiniteClosedCorrespondence.gradedNativePointImage p x) =
         rationalCohomologyPullback H.analytification F (2 * p)
           (H.cycleClass p (codimensionPointCycle V.X p x))) :
     PointCycleCompatibility (n := p) (finiteGraphStrictCarrier F hf)
@@ -830,17 +833,18 @@ theorem finiteGraph_allNativeCycles_natural
       ∀ x : CodimensionPoint V.X p,
         H.cycleClass p
           ((finiteGraphStrictCarrier F hf).toBiFiniteClosedCorrespondence
-            .toFiniteClosedCorrespondence.gradedNativePointImage p x) =
+            |>.toFiniteClosedCorrespondence.gradedNativePointImage p x) =
         rationalCohomologyPullback H.analytification F (2 * p)
           (H.cycleClass p (codimensionPointCycle V.X p x)))
     (Z : codimensionCycles V.X p) :
     H.cycleClass p
       ((finiteGraphStrictCarrier F hf).toBiFiniteClosedCorrespondence
-        .toFiniteClosedCorrespondence.gradedNativeCycleOperator p p Z) =
+        |>.toFiniteClosedCorrespondence.gradedNativeCycleOperator p p Z) =
       rationalCohomologyPullback H.analytification F (2 * p)
         (H.cycleClass p Z) := by
   have h :=
-    (finiteGraphPointCycleCompatibility p F hf hpoint).cycleClass_natural Z
+    PointCycleCompatibility.cycleClass_natural
+      (finiteGraphPointCycleCompatibility p F hf hpoint) Z
   rw [show (finiteGraphStrictTrace p F hf).pushPull =
       rationalCohomologyPullback H.analytification F (2 * p)
     from transposedStrictGraph_pushPull_eq_nativePullback
@@ -877,7 +881,7 @@ noncomputable def finiteGraphStrictPacket
       ∀ x : CodimensionPoint V.X p,
         H.cycleClass p
           ((finiteGraphStrictCarrier F hf).toBiFiniteClosedCorrespondence
-            .toFiniteClosedCorrespondence.gradedNativePointImage p x) =
+            |>.toFiniteClosedCorrespondence.gradedNativePointImage p x) =
         rationalCohomologyPullback H.analytification F (2 * p)
           (H.cycleClass p (codimensionPointCycle V.X p x)))
     (hHodge :
@@ -909,7 +913,7 @@ theorem finiteGraphStrictPacket_pushPull
       ∀ x : CodimensionPoint V.X p,
         H.cycleClass p
           ((finiteGraphStrictCarrier F hf).toBiFiniteClosedCorrespondence
-            .toFiniteClosedCorrespondence.gradedNativePointImage p x) =
+            |>.toFiniteClosedCorrespondence.gradedNativePointImage p x) =
         rationalCohomologyPullback H.analytification F (2 * p)
           (H.cycleClass p (codimensionPointCycle V.X p x)))
     (hHodge :
@@ -918,7 +922,9 @@ theorem finiteGraphStrictPacket_pushPull
           rationalHodgeSubspace (H.hodgeBigrading p))
     (u : HodgeBranchNode (V := V) (H := H) (p := p))
     (sector : Sector) :
-    (finiteGraphStrictPacket F hf hpoint hHodge u sector).trace.pushPull
+    RightFiniteBettiTrace.pushPull H.analytification
+      (finiteGraphStrictPacket F hf hpoint hHodge u sector).correspondence
+      (2 * p) (finiteGraphStrictPacket F hf hpoint hHodge u sector).trace
       u.state.1 =
       (finiteGraphHodgeState F hHodge u.state).1 :=
   (finiteGraphStrictPacket F hf hpoint hHodge u sector).pushPull_source_eq_target
@@ -945,7 +951,7 @@ structure NativeFiniteGraphGenerator
     ∀ x : CodimensionPoint V.X p,
       H.cycleClass p
         ((finiteGraphStrictCarrier analytic finite).toBiFiniteClosedCorrespondence
-          .toFiniteClosedCorrespondence.gradedNativePointImage p x) =
+          |>.toFiniteClosedCorrespondence.gradedNativePointImage p x) =
       rationalCohomologyPullback H.analytification analytic (2 * p)
         (H.cycleClass p (codimensionPointCycle V.X p x))
   hodge_stable :
@@ -961,7 +967,7 @@ noncomputable def nativeOperator
     (F : NativeFiniteGraphGenerator V H p) :
     codimensionCycles V.X p →ₗ[ℚ] codimensionCycles V.X p :=
   (finiteGraphStrictCarrier F.analytic F.finite).toBiFiniteClosedCorrespondence
-    .toFiniteClosedCorrespondence.gradedNativeCycleOperator p p
+    |>.toFiniteClosedCorrespondence.gradedNativeCycleOperator p p
 
 noncomputable def bettiOperator
     {V : SmoothProjectiveComplexScheme}
@@ -1284,7 +1290,7 @@ noncomputable def identityNativeFiniteGraphGenerator
     intro x
     change H.cycleClass p
       ((diagonalStrictCarrier V).toBiFiniteClosedCorrespondence
-        .toFiniteClosedCorrespondence.gradedNativePointImage p x) =
+        |>.toFiniteClosedCorrespondence.gradedNativePointImage p x) =
         rationalCohomologyPullback H.analytification
           (AnalyticEndomorphism.id (A := H.analytification)) (2 * p)
           (H.cycleClass p (codimensionPointCycle V.X p x))
@@ -1557,7 +1563,8 @@ theorem false_of_ghost_monomialSheetSeed
     (hmono : (hodgeMatrixUnit S.sourceIndex E.sheet S.hodge).1 = S.hodge.1) :
     False := by
   have hpush :
-      (diagonalStrictTrace V H E.weight).pushPull S.hodge.1 = S.hodge.1 :=
+      RightFiniteBettiTrace.pushPull H.analytification (diagonalStrictCarrier V)
+        (2 * E.weight) (diagonalStrictTrace V H E.weight) S.hodge.1 = S.hodge.1 :=
     diagonalStrictTrace_pushPull V H E.weight S.hodge.1
   have hmis :=
     ghostSeedTarget_traceMismatch_formula G E S
