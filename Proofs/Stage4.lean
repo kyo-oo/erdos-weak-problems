@@ -41,9 +41,8 @@ set_option maxHeartbeats 32000000
 /-- The faces of the record d: the index i lies in a face progression when
     the progression stored for its residue modulo 19, 17 or 13 contains it. -/
 def Face4 (d : Class4) (i : Nat) : Bool :=
-  ((d.f19.getD (i % 19) ([] : List Prog4)).any (fun p => decide (i % p.P = p.k)) ||
-    (d.f17.getD (i % 17) ([] : List Prog4)).any (fun p => decide (i % p.P = p.k)) ||
-    (d.f13.getD (i % 13) ([] : List Prog4)).any (fun p => decide (i % p.P = p.k)))
+  ((d.f19.getD (i % 19) ([] : List Prog4)) ++ (d.f17.getD (i % 17) ([] : List Prog4)) ++
+    (d.f13.getD (i % 13) ([] : List Prog4))).any (fun p => decide (i % p.P = p.k))
 
 /-- The index i of the class record d is residual when each of its residues
     modulo 13, 17 and 19 is allowed for d. -/
@@ -60,17 +59,15 @@ def Residual4 (r : Nat) : Bool :=
 theorem face_progression (d : Class4) (hd : d ∈ data4) (i : Nat) (h : Face4 d i = true) :
     ∃ p, ProgFacts d.s p ∧ i % p.P = p.k := by
   unfold Face4 at h
-  simp only [Bool.or_eq_true] at h
-  rcases h with h | h | h
-  · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
-    obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f19 (i % 19) p hp
+  obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
+  rcases List.mem_append.mp hp with hp | hp
+  · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f19 (i % 19) p hp
     exact ⟨p, facts19 d hd g hg p hpg, of_decide_eq_true hd2⟩
-  · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
-    obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f17 (i % 17) p hp
-    exact ⟨p, facts17 d hd g hg p hpg, of_decide_eq_true hd2⟩
-  · obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
-    obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f13 (i % 13) p hp
-    exact ⟨p, facts13 d hd g hg p hpg, of_decide_eq_true hd2⟩
+  · rcases List.mem_append.mp hp with hp | hp
+    · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f17 (i % 17) p hp
+      exact ⟨p, facts17 d hd g hg p hpg, of_decide_eq_true hd2⟩
+    · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f13 (i % 13) p hp
+      exact ⟨p, facts13 d hd g hg p hpg, of_decide_eq_true hd2⟩
 
 /-! ## Periodicity and the bridge -/
 
@@ -176,7 +173,7 @@ theorem progression_solves (n r : Nat) (d : Class4) (hd : d ∈ data4) (hds : d.
     refine ⟨w * u, ?_⟩
     have e1 : 38798760 = 9240 * (p.P * u) := by rw [← hu]; exact hMu
     have e2 : 9240 * (p.P * u) = (9240 * p.P) * u := by nr
-    rw [e1, e2, ← hw]
+    rw [e1, e2, hw]
     nr
   have mK : n % p.f.twoK = r % p.f.twoK :=
     mod_residue4 n r p.f.twoK (period_of p.f.twoK hDK') hr
@@ -196,7 +193,7 @@ theorem reduce_mod38798760 (n : Nat) (hn : 2 ≤ n)
     have hs : r % 9240 ∈ residualClasses := by rw [m0]; exact h9
     obtain ⟨d, hd, hds⟩ := data4_classes _ hs
     have hi : r / 9240 < 4199 := by omega
-    have key := enum4 d hd (r / 9240 / 221) (by omega) (r / 9240 % 221)
+    have key := enum4 d hd (r / 9240 / 221) (by omega) (r / 9240 % 221) (by omega)
     have heq : r / 9240 % 221 + 221 * (r / 9240 / 221) = r / 9240 := by omega
     rw [heq] at key
     rcases key with hcov | hres
