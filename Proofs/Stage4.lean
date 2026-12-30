@@ -16,11 +16,13 @@ import Proofs.Stage4Data
    (f, P, k) is checked once by the kernel at k (Proofs/Stage4Data.lean).
    A progression of period 13, 17 or 19 is a face of the box of indices of
    its base class, and the records store every face progression in the cell
-   of its residue (577 progressions). A kernel enumeration shows that every
-   index i < 4199 of every base class lies in a face progression or has, for
-   each of the primes 13, 17 and 19, its residue among the allowed residues
-   of the base class (tables with 1187 entries): 106049 indices lie in a face
-   and 45115 have all three residues allowed. (The independent certificate
+   of its residue (577 progressions). Every index i < 4199 of every base class lies in a face
+   progression or has, for each of the primes 13, 17 and 19, its residue among
+   the allowed residues of the base class (tables with 1187 entries). This
+   needs no enumeration of indices: every residue that is not allowed has its
+   own face progression (face_complete13, 17, 19), which contains every index
+   of that residue. 106049 indices lie in a face and 45115 have all three
+   residues allowed. (The independent certificate
    Checks/stage4_certificate.py shows that progressions of period 221, 247,
    323 and 4199 cover 6449 of the latter indices, so 38666 indices lie in no
    progression at all; the enumeration here does not need them.) The result:
@@ -61,13 +63,13 @@ theorem face_progression (d : Class4) (hd : d ∈ data4) (i : Nat) (h : Face4 d 
   unfold Face4 at h
   obtain ⟨p, hp, hd2⟩ := List.any_eq_true.mp h
   rcases List.mem_append.mp hp with hp | hp
-  · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f19 (i % 19) p hp
-    exact ⟨p, facts19 d hd g hg p hpg, of_decide_eq_true hd2⟩
   · rcases List.mem_append.mp hp with hp | hp
+    · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f19 (i % 19) p hp
+      exact ⟨p, facts19 d hd g hg p hpg, of_decide_eq_true hd2⟩
     · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f17 (i % 17) p hp
       exact ⟨p, facts17 d hd g hg p hpg, of_decide_eq_true hd2⟩
-    · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f13 (i % 13) p hp
-      exact ⟨p, facts13 d hd g hg p hpg, of_decide_eq_true hd2⟩
+  · obtain ⟨g, hg, hpg⟩ := mem_of_getD d.f13 (i % 13) p hp
+    exact ⟨p, facts13 d hd g hg p hpg, of_decide_eq_true hd2⟩
 
 /-! ## Periodicity and the bridge -/
 
@@ -126,14 +128,35 @@ theorem bridge4 (n r : Nat) (f : Fam4) (hn : 2 ≤ n) (hn2 : n % 2 = 1)
 
 /-! ## The enumeration of the 4199 lifts -/
 
--- Every index i = i' + 221 * t (t < 19, i' < 221) of every class record lies
--- in a face progression or has all three residues allowed. The kernel stops at
--- the first alternative that holds: 106049 indices lie in a face and 45115
--- have all three residues allowed.
-set_option maxRecDepth 200000 in
-theorem enum4 : ∀ d ∈ data4, ∀ t < 19, ∀ i' < 221,
-    Face4 d (i' + 221 * t) = true ∨ InTables4 d (i' + 221 * t) = true := by
-  decide
+/-- Every index of every class record lies in a face progression or has all
+    three residues allowed: a residue that is not allowed has its own face
+    progression, which contains every index of that residue. -/
+theorem enum4 (d : Class4) (hd : d ∈ data4) (i : Nat) : Face4 d i = true ∨ InTables4 d i = true := by
+  unfold Face4 InTables4
+  cases h13 : d.a13.getD (i % 13) false with
+  | true =>
+    cases h17 : d.a17.getD (i % 17) false with
+    | true =>
+      cases h19 : d.a19.getD (i % 19) false with
+      | true => exact Or.inr (by rw [h13, h17, h19])
+      | false =>
+        obtain ⟨p, hp, hP, hk⟩ := face_complete19 d hd (i % 19) (by omega) h19
+        left
+        refine List.any_eq_true.mpr ⟨p, List.mem_append_left _ (List.mem_append_left _ hp), ?_⟩
+        rw [hP, hk]
+        exact decide_eq_true rfl
+    | false =>
+      obtain ⟨p, hp, hP, hk⟩ := face_complete17 d hd (i % 17) (by omega) h17
+      left
+      refine List.any_eq_true.mpr ⟨p, List.mem_append_left _ (List.mem_append_right _ hp), ?_⟩
+      rw [hP, hk]
+      exact decide_eq_true rfl
+  | false =>
+    obtain ⟨p, hp, hP, hk⟩ := face_complete13 d hd (i % 13) (by omega) h13
+    left
+    refine List.any_eq_true.mpr ⟨p, List.mem_append_right _ (List.mem_append_right _ hp), ?_⟩
+    rw [hP, hk]
+    exact decide_eq_true rfl
 
 /-! ## The reduction -/
 
@@ -171,7 +194,7 @@ theorem progression_solves (n r : Nat) (d : Class4) (hd : d ∈ data4) (hds : d.
   have period_of (D : Nat) (hD : D ∣ 9240 * p.P) : D ∣ 38798760 := by
     obtain ⟨w, hw⟩ := hD
     refine ⟨w * u, ?_⟩
-    have e1 : 38798760 = 9240 * (p.P * u) := by rw [← hu]; exact hMu
+    have e1 : 38798760 = 9240 * (p.P * u) := by rw [← hu]
     have e2 : 9240 * (p.P * u) = (9240 * p.P) * u := by nr
     rw [e1, e2, hw]
     nr
@@ -192,17 +215,13 @@ theorem reduce_mod38798760 (n : Nat) (hn : 2 ≤ n)
     rw [hr] at m0
     have hs : r % 9240 ∈ residualClasses := by rw [m0]; exact h9
     obtain ⟨d, hd, hds⟩ := data4_classes _ hs
-    have hi : r / 9240 < 4199 := by omega
-    have key := enum4 d hd (r / 9240 / 221) (by omega) (r / 9240 % 221) (by omega)
-    have heq : r / 9240 % 221 + 221 * (r / 9240 / 221) = r / 9240 := by omega
-    rw [heq] at key
-    rcases key with hcov | hres
+    rcases enum4 d hd (r / 9240) with hcov | hres
     · exact progression_solves n r d hd hds hn hr h9 (face_progression d hd (r / 9240) hcov)
     · exfalso
       unfold Residual4 at h
       rw [hr] at h
       have hall : data4.any (fun e => decide (e.s = r % 9240) && InTables4 e (r / 9240)) = true :=
-        List.any_eq_true.mpr ⟨d, hd, Bool.and_eq_true.mpr ⟨decide_eq_true hds, hres⟩⟩
+        List.any_eq_true.mpr ⟨d, hd, by rw [decide_eq_true hds, hres]⟩
       rw [hall] at h
       exact Bool.noConfusion h
   · exact reduce_mod9240 n hn h9

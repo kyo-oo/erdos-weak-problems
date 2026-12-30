@@ -471,6 +471,22 @@ set_option maxRecDepth 400000 in
 theorem facts19 : ∀ d ∈ data4, ∀ g ∈ d.f19, ∀ p ∈ g, ProgFacts d.s p := by
   decide
 
+-- Every residue that is not allowed has its own face progression.
+set_option maxRecDepth 400000 in
+theorem face_complete13 : ∀ d ∈ data4, ∀ t < 13, d.a13.getD t false = false →
+    ∃ p, p ∈ d.f13.getD t ([] : List Prog4) ∧ p.P = 13 ∧ p.k = t := by
+  decide
+
+set_option maxRecDepth 400000 in
+theorem face_complete17 : ∀ d ∈ data4, ∀ t < 17, d.a17.getD t false = false →
+    ∃ p, p ∈ d.f17.getD t ([] : List Prog4) ∧ p.P = 17 ∧ p.k = t := by
+  decide
+
+set_option maxRecDepth 400000 in
+theorem face_complete19 : ∀ d ∈ data4, ∀ t < 19, d.a19.getD t false = false →
+    ∃ p, p ∈ d.f19.getD t ([] : List Prog4) ∧ p.P = 19 ∧ p.k = t := by
+  decide
+
 -- The face progressions stored in the records are 577 in total (progressions
 -- with the same period and offset are stored once).
 set_option maxRecDepth 400000 in
@@ -490,6 +506,9 @@ theorem table_count4 :
 #print axioms facts13
 #print axioms facts17
 #print axioms facts19
+#print axioms face_complete13
+#print axioms face_complete17
+#print axioms face_complete19
 #print axioms prog_count4
 #print axioms table_count4
 
