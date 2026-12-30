@@ -142,24 +142,23 @@ theorem enum4 (d : Class4) (hd : d ∈ data4) (i : Nat) : Face4 d i = true ∨ I
       | false =>
         obtain ⟨p, hp, hP, hk⟩ := face_complete19 d hd (i % 19) (by omega) h19
         left
-        refine List.any_eq_true.mpr ⟨p,
-          List.mem_append_right ((d.f19.getD (i % 19) ([] : List Prog4)) ++ d.f17.getD (i % 17) ([] : List Prog4))
-            (List.mem_append_left (d.f17.getD (i % 17) ([] : List Prog4)) hp), ?_⟩
+        have hm : p ∈ d.f19.getD (i % 19) ([] : List Prog4) ++ d.f17.getD (i % 17) ([] : List Prog4) :=
+          List.mem_append_left _ hp
+        refine List.any_eq_true.mpr ⟨p, List.mem_append_right _ hm, ?_⟩
         rw [hP, hk]
         exact decide_eq_true rfl
     | false =>
       obtain ⟨p, hp, hP, hk⟩ := face_complete17 d hd (i % 17) (by omega) h17
       left
-      refine List.any_eq_true.mpr ⟨p,
-        List.mem_append_right ((d.f19.getD (i % 19) ([] : List Prog4)) ++ d.f17.getD (i % 17) ([] : List Prog4))
-          (List.mem_append_right (d.f19.getD (i % 19) ([] : List Prog4)) hp), ?_⟩
+      have hm : p ∈ d.f19.getD (i % 19) ([] : List Prog4) ++ d.f17.getD (i % 17) ([] : List Prog4) :=
+        List.mem_append_right _ hp
+      refine List.any_eq_true.mpr ⟨p, List.mem_append_right _ hm, ?_⟩
       rw [hP, hk]
       exact decide_eq_true rfl
   | false =>
     obtain ⟨p, hp, hP, hk⟩ := face_complete13 d hd (i % 13) (by omega) h13
     left
-    refine List.any_eq_true.mpr ⟨p,
-      List.mem_append_right ((d.f19.getD (i % 19) ([] : List Prog4)) ++ d.f17.getD (i % 17) ([] : List Prog4)) hp, ?_⟩
+    refine List.any_eq_true.mpr ⟨p, List.mem_append_right _ hp, ?_⟩
     rw [hP, hk]
     exact decide_eq_true rfl
 
