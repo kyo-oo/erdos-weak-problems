@@ -2,3 +2,4 @@
 *.ilean
 __pycache__/
 .lake/
+.lbuild/

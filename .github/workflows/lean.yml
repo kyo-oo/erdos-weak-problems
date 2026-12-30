@@ -8,6 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore up-to-date module builds
+        uses: actions/cache@v4
+        with:
+          path: .lbuild
+          key: lbuild-${{ github.sha }}
+          restore-keys: lbuild-
       - name: Install elan and the pinned Lean toolchain
         run: |
           set -e
@@ -17,7 +23,7 @@ jobs:
           elan toolchain install "$(cat lean-toolchain)"
           elan default "$(cat lean-toolchain)"
           lean --version
-      - name: Rebuild all proof modules in a fresh directory
+      - name: Rebuild the proof modules (cached when up to date)
         run: |
           set -e
           python3 Checks/rebuild.py
