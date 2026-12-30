@@ -36,9 +36,9 @@ set_option maxHeartbeats 32000000
 /-- The index i of the class record d is covered when some progression of
     the groups selected by the residues of i contains it. -/
 def Covers4 (d : Class4) (i : Nat) : Bool :=
-  ((d.g19.getD (i % 19) []).any (fun p => decide (i % p.P = p.k)) ||
-    (d.g17.getD (i % 17) []).any (fun p => decide (i % p.P = p.k)) ||
-    (d.g13.getD (i % 13) []).any (fun p => decide (i % p.P = p.k)))
+  ((d.g19.getD (i % 19) ([] : List Prog4))).any (fun p => decide (i % p.P = p.k)) ||
+    (d.g17.getD (i % 17) ([] : List Prog4))).any (fun p => decide (i % p.P = p.k)) ||
+    (d.g13.getD (i % 13) ([] : List Prog4))).any (fun p => decide (i % p.P = p.k)))
 
 /-- The index i of the class record d is residual when each of its residues
     modulo 13, 17 and 19 is allowed for d. -/

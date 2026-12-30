@@ -49,7 +49,8 @@ structure Class4 where
   a19 : List Nat
   deriving DecidableEq
 
-/-- The thirty six class records (4182 progressions, 1187 table entries). -/
+-- The thirty six class records (4182 progressions, 1187 table entries).
+set_option maxRecDepth 400000 in
 def data4 : List Class4 :=
   [
   { s := 1,
@@ -5464,26 +5465,29 @@ abbrev ProgFacts (s : Nat) (p : Prog4) : Prop :=
 
 /-! ## The facts -/
 
+set_option maxRecDepth 400000 in
 /-- Every base class has a record. -/
 theorem data4_classes : ∀ s ∈ residualClasses, ∃ d ∈ data4, d.s = s := by
   decide
 
+set_option maxRecDepth 400000 in
 /-- Every group list has the length of its prime. -/
 theorem data4_shapes : ∀ d ∈ data4, d.g13.length = 13 ∧ d.g17.length = 17 ∧ d.g19.length = 19 := by
   decide
 
-set_option maxRecDepth 200000 in
-theorem facts13 : ∀ d ∈ data4, ∀ t < 13, ∀ p ∈ d.g13.getD t [], ProgFacts d.s p := by
+set_option maxRecDepth 400000 in
+theorem facts13 : ∀ d ∈ data4, ∀ t < 13, ∀ p ∈ d.g13.getD t ([] : List Prog4), ProgFacts d.s p := by
   decide
 
-set_option maxRecDepth 200000 in
-theorem facts17 : ∀ d ∈ data4, ∀ t < 17, ∀ p ∈ d.g17.getD t [], ProgFacts d.s p := by
+set_option maxRecDepth 400000 in
+theorem facts17 : ∀ d ∈ data4, ∀ t < 17, ∀ p ∈ d.g17.getD t ([] : List Prog4), ProgFacts d.s p := by
   decide
 
-set_option maxRecDepth 200000 in
-theorem facts19 : ∀ d ∈ data4, ∀ t < 19, ∀ p ∈ d.g19.getD t [], ProgFacts d.s p := by
+set_option maxRecDepth 400000 in
+theorem facts19 : ∀ d ∈ data4, ∀ t < 19, ∀ p ∈ d.g19.getD t ([] : List Prog4), ProgFacts d.s p := by
   decide
 
+set_option maxRecDepth 400000 in
 /-- The three tables have 1187 entries in total. -/
 theorem table_count4 :
     (data4.flatMap (fun d => d.a13)).length + (data4.flatMap (fun d => d.a17)).length +
