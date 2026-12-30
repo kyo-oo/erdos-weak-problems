@@ -267,7 +267,7 @@ def Residual11 (n : Nat) : Prop :=
 
 /-- The cover of stage 11. -/
 theorem reduce11 (n : Nat) (hn : 2 ≤ n) (h : ¬ Residual11 n) : Solvable n :=
-  face_stage Residual10 reduce10 47 266186053068611 M11 (by decide) (by decide) (by decide)
+  face_stage Residual10 reduce10 47 266186053068611 M11 (by decide) (by decide) (by decide) (by decide)
     data11 data11_classes data11_cells data11_facts n hn h
 
 /-- A least counterexample is undecided after stage 11. -/

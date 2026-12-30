@@ -38,7 +38,7 @@ theorem reduce5 (n : Nat) (hn : 2 ≤ n) (h : ¬ Residual5 n) : Solvable n := by
       (fun m hm hm5 => reduce_mod38798760 m hm (by
         cases hx : Residual4 (m % 38798760) with
         | true => exact absurd hx hm5
-        | false => rfl)) 23 96577 M5 (by decide) (by decide) (by decide)
+        | false => rfl)) 23 96577 M5 (by decide) (by decide) (by decide) (by decide)
       data5 data5_classes data5_cells data5_facts n hn h9 h
   · exact reduce_mod9240 n hn h9
 

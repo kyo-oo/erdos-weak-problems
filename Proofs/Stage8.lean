@@ -267,7 +267,7 @@ def Residual8 (n : Nat) : Prop :=
 
 /-- The cover of stage 8. -/
 theorem reduce8 (n : Nat) (hn : 2 ≤ n) (h : ¬ Residual8 n) : Solvable n :=
-  face_stage Residual7 reduce7 37 3212440751 M8 (by decide) (by decide) (by decide)
+  face_stage Residual7 reduce7 37 3212440751 M8 (by decide) (by decide) (by decide) (by decide)
     data8 data8_classes data8_cells data8_facts n hn h
 
 /-- A least counterexample is undecided after stage 8. -/

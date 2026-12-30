@@ -267,7 +267,7 @@ def Residual6 (n : Nat) : Prop :=
 
 /-- The cover of stage 6. -/
 theorem reduce6 (n : Nat) (hn : 2 ≤ n) (h : ¬ Residual6 n) : Solvable n :=
-  face_stage Residual5 reduce5 29 2800733 M6 (by decide) (by decide) (by decide)
+  face_stage Residual5 reduce5 29 2800733 M6 (by decide) (by decide) (by decide) (by decide)
     data6 data6_classes data6_cells data6_facts n hn h
 
 /-- A least counterexample is undecided after stage 6. -/

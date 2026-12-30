@@ -267,7 +267,7 @@ def Residual9 (n : Nat) : Prop :=
 
 /-- The cover of stage 9. -/
 theorem reduce9 (n : Nat) (hn : 2 ≤ n) (h : ¬ Residual9 n) : Solvable n :=
-  face_stage Residual8 reduce8 41 131710070791 M9 (by decide) (by decide) (by decide)
+  face_stage Residual8 reduce8 41 131710070791 M9 (by decide) (by decide) (by decide) (by decide)
     data9 data9_classes data9_cells data9_facts n hn h
 
 /-- A least counterexample is undecided after stage 9. -/

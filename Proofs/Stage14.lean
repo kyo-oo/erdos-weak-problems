@@ -267,7 +267,7 @@ def Residual14 (n : Nat) : Prop :=
 
 /-- The cover of stage 14. -/
 theorem reduce14 (n : Nat) (hn : 2 ≤ n) (h : ¬ Residual14 n) : Solvable n :=
-  face_stage Residual13 reduce13 61 50774191064678342417 M14 (by decide) (by decide) (by decide)
+  face_stage Residual13 reduce13 61 50774191064678342417 M14 (by decide) (by decide) (by decide) (by decide)
     data14 data14_classes data14_cells data14_facts n hn h
 
 /-- A least counterexample is undecided after stage 14. -/
