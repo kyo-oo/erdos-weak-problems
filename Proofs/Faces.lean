@@ -36,9 +36,9 @@ structure FaceRec where
     holds at the start of the face, and the layer and the power are
     consistent. -/
 abbrev FaceFacts (p : Nat) (s : Nat) (g : Prog4) : Prop :=
-  0 < g.f.a ∧ 0 < g.f.cp ∧ g.f.cp % 2 = 1 ∧ g.k < g.P ∧ g.P = p ∧
-  (9240 * p) % g.f.twoK = 0 ∧ (9240 * p) % g.f.a = 0 ∧ (9240 * p) % g.f.cp = 0 ∧
-  Cond4 g.f (s + 9240 * g.k) ∧ g.f.c = 2 ^ g.f.j * g.f.cp ∧ g.f.twoK = 2 ^ ((g.f.j + 5) / 2)
+  0 < (faceOf e ((n % M / 9240) % p)).f.a ∧ 0 < (faceOf e ((n % M / 9240) % p)).f.cp ∧ (faceOf e ((n % M / 9240) % p)).f.cp % 2 = 1 ∧ (faceOf e ((n % M / 9240) % p)).k < g.P ∧ g.P = p ∧
+  (9240 * p) % (faceOf e ((n % M / 9240) % p)).f.twoK = 0 ∧ (9240 * p) % (faceOf e ((n % M / 9240) % p)).f.a = 0 ∧ (9240 * p) % (faceOf e ((n % M / 9240) % p)).f.cp = 0 ∧
+  Cond4 g.f (s + 9240 * (faceOf e ((n % M / 9240) % p)).k) ∧ (faceOf e ((n % M / 9240) % p)).f.c = 2 ^ (faceOf e ((n % M / 9240) % p)).f.j * (faceOf e ((n % M / 9240) % p)).f.cp ∧ (faceOf e ((n % M / 9240) % p)).f.twoK = 2 ^ (((faceOf e ((n % M / 9240) % p)).f.j + 5) / 2)
 
 /-- A placeholder progression, the default of list indexing. -/
 def dflt : Prog4 := ⟨⟨0, 0, 0, 0, 0⟩, 0, 0⟩
@@ -91,30 +91,29 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
       | false => rfl)
     obtain ⟨hlen, hP, hk, hfac⟩ := hf
     obtain ⟨_, _, hcp2, _, _, hDK, hDa, hDcp, hcond, hcc, htwoK⟩ := hfac
-    set g := faceOf e ((n % M / 9240) % p) with gdef
     -- the index of n and the progression
-    have hDK' : g.f.twoK ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDK
-    have hDa' : g.f.a ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDa
-    have hDcp' : g.f.cp ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDcp
+    have hDK' : (faceOf e ((n % M / 9240) % p)).f.twoK ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDK
+    have hDa' : (faceOf e ((n % M / 9240) % p)).f.a ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDa
+    have hDcp' : (faceOf e ((n % M / 9240) % p)).f.cp ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDcp
     have hdv : p * ((n % M / 9240) / p) + (n % M / 9240) % p = n % M / 9240 :=
       Nat.div_add_mod (n % M / 9240) p
     have hsplit := Nat.mod_add_div (n % M) 9240
     have hm := Nat.mod_mod_of_dvd (c := 9240) (b := M) n h9240
     have hres : n % M = n % 9240 + 9240 * (n % M / 9240) := by omega
-    have hcond' : Cond4 g.f (n % 9240 + 9240 * g.k) := by rw [← hes]; exact hcond
+    have hcond' : Cond4 g.f (n % 9240 + 9240 * (faceOf e ((n % M / 9240) % p)).k) := by rw [← hes]; exact hcond
     have hc2 : Cond4 g.f (n % M) := by
-      have tr := prog_transfer (n % 9240) g.k p ((n % M / 9240) / p) g.f hDK' hDa' hDcp' hcond'
+      have tr := prog_transfer (n % 9240) (faceOf e ((n % M / 9240) % p)).k p ((n % M / 9240) / p) g.f hDK' hDa' hDcp' hcond'
       rw [hk, Nat.add_comm ((n % M / 9240) % p) (p * ((n % M / 9240) / p)), hdv] at tr
       rw [hres]
       exact tr
     -- every modulus of the family divides the period
     have hstep : 9240 * p ∣ M := ⟨4199, by rw [hM, hQ]; nr⟩
     have period_of (D : Nat) (hD : D ∣ 9240 * p) : D ∣ M := Nat.dvd_trans hD hstep
-    have mK : n % g.f.twoK = n % M % g.f.twoK :=
-      mod_residue n (n % M) g.f.twoK M (period_of _ hDK') rfl
-    have mA : n % g.f.a = n % M % g.f.a := mod_residue n (n % M) g.f.a M (period_of _ hDa') rfl
-    have mcp : n % g.f.cp = n % M % g.f.cp :=
-      mod_residue n (n % M) g.f.cp M (period_of _ hDcp') rfl
+    have mK : n % (faceOf e ((n % M / 9240) % p)).f.twoK = n % M % (faceOf e ((n % M / 9240) % p)).f.twoK :=
+      mod_residue n (n % M) (faceOf e ((n % M / 9240) % p)).f.twoK M (period_of _ hDK') rfl
+    have mA : n % (faceOf e ((n % M / 9240) % p)).f.a = n % M % (faceOf e ((n % M / 9240) % p)).f.a := mod_residue n (n % M) (faceOf e ((n % M / 9240) % p)).f.a M (period_of _ hDa') rfl
+    have mcp : n % (faceOf e ((n % M / 9240) % p)).f.cp = n % M % (faceOf e ((n % M / 9240) % p)).f.cp :=
+      mod_residue n (n % M) (faceOf e ((n % M / 9240) % p)).f.cp M (period_of _ hDcp') rfl
     have e24 := Nat.mod_mod_of_dvd (c := 24) (b := 9240) n (by decide)
     have h24 : n % 24 = 1 := by rw [← e24]; exact Stage2.residual_classes_mod24 _ h9
     exact bridge4 n (n % M) g.f hn (by omega) mK mA mcp hcp2 hcc htwoK hc2
