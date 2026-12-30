@@ -40,6 +40,12 @@ abbrev FaceFacts (p : Nat) (s : Nat) (g : Prog4) : Prop :=
   (9240 * p) % g.f.twoK = 0 ∧ (9240 * p) % g.f.a = 0 ∧ (9240 * p) % g.f.cp = 0 ∧
   Cond4 g.f (s + 9240 * g.k) ∧ g.f.c = 2 ^ g.f.j * g.f.cp ∧ g.f.twoK = 2 ^ ((g.f.j + 5) / 2)
 
+/-- A placeholder progression, the default of list indexing. -/
+def dflt : Prog4 := ⟨⟨0, 0, 0, 0, 0⟩, 0, 0⟩
+
+/-- The progression stored for the residue t of a record. -/
+def faceOf (e : FaceRec) (t : Nat) : Prog4 := (e.f.getD t ([] : List Prog4)).getD 0 dflt
+
 /-- The index of n at the modulus M = 9240 * Q is in the tables of its base
     class when its residue modulo p is allowed there. -/
 def InFaceTables (data : List FaceRec) (p M : Nat) (n : Nat) : Bool :=
@@ -62,7 +68,8 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
     (p Q M : Nat) (hM : M = 9240 * Q) (hQ : Q = 4199 * p) (hp0 : 0 < p) (data : List FaceRec)
     (hclasses : ∀ s ∈ residualClasses, ∃ e ∈ data, e.s = s)
     (hfacts : ∀ e ∈ data, ∀ t < p, e.a.getD t false = false →
-      ∃ g, g ∈ e.f.getD t ([] : List Prog4) ∧ g.P = p ∧ g.k = t ∧ FaceFacts p e.s g)
+      (e.f.getD t ([] : List Prog4)).length = 1 ∧ (faceOf e t).P = p ∧ (faceOf e t).k = t ∧
+      FaceFacts p e.s (faceOf e t))
     (n : Nat) (hn : 2 ≤ n) (h9 : n % 9240 ∈ residualClasses)
     (h : ¬ (Prev n ∧ InFaceTables data p M n = true)) : Solvable n := by
   by_cases hp : Prev n
@@ -82,8 +89,9 @@ theorem face_cover (Prev : Nat → Prop) (hprev : ∀ m, 2 ≤ m → ¬ Prev m �
       cases hb : e.a.getD ((n % M / 9240) % p) false with
       | true => exact absurd hb hnot
       | false => rfl)
-    obtain ⟨g, hg, hP, hk, hfac⟩ := hf
+    obtain ⟨hlen, hP, hk, hfac⟩ := hf
     obtain ⟨_, _, hcp2, _, _, hDK, hDa, hDcp, hcond, hcc, htwoK⟩ := hfac
+    set g := faceOf e ((n % M / 9240) % p) with gdef
     -- the index of n and the progression
     have hDK' : g.f.twoK ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDK
     have hDa' : g.f.a ∣ 9240 * p := Nat.dvd_of_mod_eq_zero hDa
