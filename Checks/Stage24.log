@@ -1,0 +1,6 @@
+'Nine.Stage24.data24_classes' does not depend on any axioms
+'Nine.Stage24.data24_cells' depends on axioms: [propext]
+'Nine.Stage24.data24_facts' does not depend on any axioms
+'Nine.Stage24.counts24' does not depend on any axioms
+'Nine.Stage24.reduce24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Stage24.least24' depends on axioms: [propext, Classical.choice, Quot.sound]

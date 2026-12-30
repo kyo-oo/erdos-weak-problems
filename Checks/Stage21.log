@@ -1,0 +1,6 @@
+'Nine.Stage21.data21_classes' does not depend on any axioms
+'Nine.Stage21.data21_cells' depends on axioms: [propext]
+'Nine.Stage21.data21_facts' does not depend on any axioms
+'Nine.Stage21.counts21' does not depend on any axioms
+'Nine.Stage21.reduce21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Nine.Stage21.least21' depends on axioms: [propext, Classical.choice, Quot.sound]
